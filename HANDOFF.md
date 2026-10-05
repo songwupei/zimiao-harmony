@@ -51,13 +51,12 @@ node tools/preview-render.mjs # 渲染几何预览 PNG（tools/.cache/preview/�
 - [ ] 练习页改版后的视觉复查（绿格 + 淡朱目标笔 + 落墨过渡 220ms）
 - [ ] 评分阈值手感（已放宽一次：PASS_RATIO 0.115 / 端点 0.20），不够松再调
 - [ ] 评分不校验书写方向（倒着描能过）——v2
-- [ ] 列表加拼音/部首筛选（cnchar 构建期抽元数据）——v2
-- [ ] 应用图标仍是奁的占位图（`AppScope/resources/base/media/app_icon.png`）
-- [ ] HAP 30MB（rawfile 未压缩）；要压体积可预压缩分片 + 运行时解压
+- [ ] 上线前核实 MMAH 字典许可条款（README 当时未取到）
+- [ ] HAP 31MB（rawfile 未压缩）；要压体积可预压缩分片 + 运行时解压
 
 ## 四、约定
 
-- 提交历史：`11f889e` 骨架+数据+动画 → `2aca217` 练习页 → `a6f2ca8` 关于页
+- 提交历史：`11f889e` 骨架+数据+动画 → `2aca217` 练习页 → `a6f2ca8` 关于页 → `07121f8` 真机修复一轮 → `2afa416` 练字本设计改版+搜索筛选
 - 动代码前先看 `NOTES.md`（与 ds.md 的偏离、许可义务、设计决策）
 - 离线脚本都通过 `tools/lib/sync-sources.mjs` 自动同步 `.ets` → `.cache/*.ts`，
   测的就是设备端同一份实现
