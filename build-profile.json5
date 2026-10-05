@@ -1,0 +1,29 @@
+{
+  "app": {
+    // 签名不在这里配：命令行环境下 hvigor 拿不到它加密过的密码串。
+    // 签名单走 tools/build-and-sign.sh，用 SDK 自带的 hap-sign-tool.jar。
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        // 本机 SDK 是 5.1.0(18)；目标机 API 26 可正常安装（向后兼容）
+        "compatibleSdkVersion": "5.1.0(18)",
+        "runtimeOS": "HarmonyOS"
+      }
+    ],
+    "buildModeSet": [
+      { "name": "debug" },
+      { "name": "release" }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        { "name": "default", "applyToProducts": ["default"] }
+      ]
+    }
+  ]
+}

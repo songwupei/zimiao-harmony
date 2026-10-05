@@ -1,0 +1,70 @@
+# 字苗 · 汉字笔顺学习（HarmonyOS）
+
+给用常用字表学写字的场景做的 ArkTS 应用：汉字列表 → 详情（田字格 + 逐笔动画）→（v2）手写练习。
+
+- 包名：`com.songwupei.zimiao`
+- 目标：手机（phone）；`compatibleSdkVersion` 5.1.0(18)，可装在 API 26 的设备上
+- 环境：`~/harmony/command-line-tools`（命令行套件，无需 DevEco Studio）
+
+## 目录
+
+```
+entry/src/main/ets/
+├── entryability/EntryAbility.ets
+├── pages/Index.ets                     # Navigation 路由壳（CharDetail）
+├── common/
+│   ├── constants/AppConstants.ets      # 颜色 / 尺寸 / 动画参数
+│   ├── utils/PathParser.ets            # SVG path（M/L/Q/C/Z）→ Path2D；中线采样
+│   ├── utils/StrokeDataLoader.ets      # rawfile 分片加载 + LRU 缓存
+│   └── components/
+│       ├── TianZiGe.ets                # 田字格（外框 + 十字虚线）
+│       └── StrokeCanvas.ets            # 笔顺绘制：静态层 + 动画层
+└── features/
+    ├── char-list/pages/CharListPage.ets
+    └── char-detail/pages/CharDetailPage.ets
+entry/src/main/resources/rawfile/
+├── strokes/index.json                  # 9574 字表 + 笔画数
+├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据
+└── licenses/                           # Arphic Public License + 数据改动说明
+tools/
+├── extract-strokes.mjs                 # 数据管线：hanzi-writer-data → rawfile
+├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
+└── build-and-sign.sh                   # 编译 + 签名（+ 装机）
+```
+
+## 构建 / 装机
+
+```bash
+source ~/harmony/env.sh
+
+# 只编译
+./tools/build-and-sign.sh --unsigned
+
+# 编译 + 签名 + 装到手机（需要 signature/zimiao-debug.p7b，见 signature/README.md）
+./tools/build-and-sign.sh --install
+```
+
+设备用无线调试时先 `hdc tconn <ip>:<端口>`。装机后启动：
+`hdc shell aa start -a EntryAbility -b com.songwupei.zimiao`。
+
+## 数据管线
+
+笔画数据来自 `hanzi-writer-data`（Make Me a Hanzi 衍生，**Arphic Public License**，
+可商用但要附许可文件并注明改动，应用内已随附 `rawfile/licenses/`）。
+
+```bash
+node tools/extract-strokes.mjs               # 自动下载（缓存到 tools/.cache）
+node tools/extract-strokes.mjs --source DIR  # 或指定已解包目录
+```
+
+坐标系 1024×1024、y 轴朝上；每个字有 `strokes`（轮廓 SVG 路径，M/L/Q/C/Z）
+和 `medians`（中线点列）。输出按 64 码点分桶，详情页按需加载单桶（~200KB）并做 LRU 缓存，
+避免启动时解析 29MB 全量数据。
+
+## 离线预览
+
+不装机也能核对渲染几何：用真实数据 + 真实 PathParser 生成 SVG 帧，转成 PNG 看：
+
+```bash
+node tools/preview-render.mjs   # 产物在 tools/.cache/preview/*.png
+```

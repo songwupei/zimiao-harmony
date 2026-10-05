@@ -1,0 +1,10 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "zimiao",
+  "version": "1.0.0",
+  "description": "字苗 · 汉字笔顺学习（HarmonyOS）",
+  "main": "",
+  "author": "songwupei",
+  "license": "MIT",
+  "dependencies": {}
+}

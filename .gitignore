@@ -1,0 +1,13 @@
+/build
+/.hvigor
+/.idea
+/.preview
+/oh_modules
+**/build
+**/.hvigor
+**/.preview
+**/oh_modules
+*.hap
+*.app
+signature/
+tools/.cache/

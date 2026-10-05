@@ -1,0 +1,11 @@
+笔画数据来源与改动说明
+================================
+
+原始数据：hanzi-writer-data 2.0.1（github.com/chanind/hanzi-writer-data，
+衍生自 Make Me a Hanzi 项目，字形数据出自 Arphic 字体，采用 Arphic Public License）。
+
+本应用中的改动：2026-10-05，由 tools/extract-strokes.mjs 将逐字 JSON 文件重新打包为
+按码点分桶的分片格式（strokes/*.json），除此之外笔画路径与中线数据未做任何修改。
+
+许可：Arphic Public License，完整文本见同目录 ARPHICPL.TXT。
+改后的数据同样按 Arphic Public License 提供，可通过重新运行上述脚本获得。

@@ -1,0 +1,209 @@
+import { AppConstants } from '../constants/AppConstants';
+import { CharStrokeData } from '../utils/StrokeDataLoader';
+import { PathCmd, PathParser } from '../utils/PathParser';
+
+/**
+ * 笔顺绘制画布：两层 Canvas——底层画已完成的笔画，顶层只画正在书写的那一笔。
+ * 顶层用 destination-in 把笔画轮廓与“沿中线推进的粗折线”求交，做出运笔效果；
+ * 接近收笔时直接整笔落墨，抹掉遮罩前缘的毛刺。
+ *
+ * 命令接口（父组件通过 @Prop + @Watch 驱动）：
+ *   drawnStrokes  静态绘制前 n 笔
+ *   stopToken     自增 → 停止动画、清空顶层
+ *   playToken     自增 → 从 playFrom 开始逐笔播放（父组件在 onStrokeDone 里接力下一笔）
+ */
+@Component
+export struct StrokeCanvas {
+  /** 不可变数据：数据就绪后才创建本组件，之后不再变化 */
+  charData: CharStrokeData = { strokes: [], medians: [] };
+  @Prop @Watch('onDrawnChanged') drawnStrokes: number = 0;
+  @Prop @Watch('onStopToken') stopToken: number = 0;
+  @Prop @Watch('onPlayToken') playToken: number = 0;
+  @Prop playFrom: number = 0;
+  @Prop speed: number = AppConstants.DEFAULT_SPEED;
+
+  /** 某一笔开始书写 */
+  onStrokeStart: (index: number) => void = (index: number) => {};
+  /** 某一笔书写完成（父组件据此接力下一笔） */
+  onStrokeDone: (index: number) => void = (index: number) => {};
+  /** 超出最后一笔时的兜底事件 */
+  onPlayFinished: () => void = () => {};
+
+  private doneCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
+  private animCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
+  private doneReady: boolean = false;
+  private animReady: boolean = false;
+
+  private paths: Path2D[] = [];
+  private medianLens: number[] = [];
+
+  private timerId: number = -1;
+  private animIndex: number = -1;
+  private animStartMs: number = 0;
+  private animDurMs: number = 0;
+
+  aboutToAppear(): void {
+    this.paths = this.charData.strokes.map((s: string) => {
+      const cmds: PathCmd[] = PathParser.parse(s);
+      return PathParser.buildPath2D(cmds);
+    });
+    this.medianLens = this.charData.medians.map((m: number[][]) => PathParser.medianLength(m));
+  }
+
+  aboutToDisappear(): void {
+    this.stopAnim();
+  }
+
+  build() {
+    Stack() {
+      Canvas(this.doneCtx)
+        .width('100%')
+        .height('100%')
+        .onReady(() => {
+          this.doneReady = true;
+          this.redrawDone();
+        })
+      Canvas(this.animCtx)
+        .width('100%')
+        .height('100%')
+        .onReady(() => {
+          this.animReady = true;
+        })
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  // ---------- 静态层 ----------
+
+  private onDrawnChanged(): void {
+    this.redrawDone();
+  }
+
+  private onStopToken(): void {
+    this.stopAnim();
+  }
+
+  private onPlayToken(): void {
+    this.startAnimation(this.playFrom);
+  }
+
+  private redrawDone(): void {
+    if (!this.doneReady) {
+      return;
+    }
+    const ctx: CanvasRenderingContext2D = this.doneCtx;
+    const size: number = Math.min(ctx.width, ctx.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.width, ctx.height);
+    if (size <= 0) {
+      return;
+    }
+    this.applyTransform(ctx, size);
+    ctx.fillStyle = AppConstants.COLOR_STROKE_DONE;
+    const n: number = Math.min(this.drawnStrokes, this.paths.length);
+    for (let i = 0; i < n; i++) {
+      ctx.fill(this.paths[i]);
+    }
+  }
+
+  // ---------- 动画 ----------
+
+  private startAnimation(from: number): void {
+    this.stopAnim();
+    if (from < 0 || from >= this.paths.length) {
+      this.onPlayFinished();
+      return;
+    }
+    this.animIndex = from;
+    this.animStartMs = Date.now();
+    const len: number = this.medianLens[from];
+    const base: number = Math.min(AppConstants.ANIM_MAX_MS,
+      Math.max(AppConstants.ANIM_MIN_MS, len * AppConstants.ANIM_MS_PER_UNIT));
+    this.animDurMs = base / Math.max(0.25, this.speed);
+    this.onStrokeStart(from);
+    this.drawAnimFrame(0);
+    this.timerId = setInterval(() => {
+      const t: number = (Date.now() - this.animStartMs) / this.animDurMs;
+      if (t >= 1) {
+        this.drawAnimFrame(1);
+        this.clearTimer();
+        const finished: number = this.animIndex;
+        this.animIndex = -1;
+        this.onStrokeDone(finished);
+      } else {
+        this.drawAnimFrame(t);
+      }
+    }, AppConstants.FRAME_INTERVAL_MS);
+  }
+
+  private stopAnim(): void {
+    this.clearTimer();
+    this.animIndex = -1;
+    this.clearAnimLayer();
+  }
+
+  private clearTimer(): void {
+    if (this.timerId !== -1) {
+      clearInterval(this.timerId);
+      this.timerId = -1;
+    }
+  }
+
+  private clearAnimLayer(): void {
+    if (!this.animReady) {
+      return;
+    }
+    const ctx: CanvasRenderingContext2D = this.animCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.width, ctx.height);
+  }
+
+  private drawAnimFrame(progress: number): void {
+    if (!this.animReady || this.animIndex < 0) {
+      return;
+    }
+    const ctx: CanvasRenderingContext2D = this.animCtx;
+    const size: number = Math.min(ctx.width, ctx.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.width, ctx.height);
+    if (size <= 0) {
+      return;
+    }
+    this.applyTransform(ctx, size);
+
+    ctx.save();
+    ctx.fillStyle = AppConstants.COLOR_STROKE_ANIM;
+    ctx.fill(this.paths[this.animIndex]);
+    if (progress < AppConstants.ANIM_SNAP_PROGRESS) {
+      // 只保留“沿中线已扫过”的部分：destination-in 用粗折线的覆盖范围做遮罩
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = AppConstants.STROKE_BAND_WIDTH;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const pts: number[][] = PathParser.prefixUpTo(this.charData.medians[this.animIndex], progress);
+      if (pts.length > 0) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        if (pts.length === 1) {
+          // 只有一个点也要有个圆头，画一段零长度线
+          ctx.lineTo(pts[0][0], pts[0][1]);
+        } else {
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+  }
+
+  /** 字形坐标（1024，y 朝上）→ 画布坐标（size，y 朝下） */
+  private applyTransform(ctx: CanvasRenderingContext2D, size: number): void {
+    const s: number = size / AppConstants.GLYPH_SIZE;
+    ctx.setTransform(s, 0, 0, -s, 0, size);
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "字苗主模块：列表 / 详情 / 笔顺动画",
+  "main": "",
+  "author": "songwupei",
+  "license": "MIT",
+  "dependencies": {}
+}
