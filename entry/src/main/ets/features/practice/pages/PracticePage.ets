@@ -41,6 +41,15 @@ export struct PracticePage {
   /** 板面边长（vp），onReady 时量取 */
   private side: number = 0;
 
+  /** 落墨过渡用的已通过笔迹（屏幕坐标） */
+  private settleTimerId: number = -1;
+  private settleStart: number = 0;
+  private settlePoints: number[][] = [];
+
+  aboutToDisappear(): void {
+    this.stopSettle();
+  }
+
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();
     if (ctx === undefined) {
@@ -130,6 +139,7 @@ export struct PracticePage {
     if (!result.pass) {
       return; // 保留笔迹，让用户看着改
     }
+    const settled: number[][] = this.pendingScreen;
     this.doneTraces.push(glyphPts);
     this.progress++;
     this.pendingScreen = [];
@@ -139,10 +149,11 @@ export struct PracticePage {
       this.hint = `「${this.char}」写完了！`;
     }
     this.redrawBg();
-    this.drawLive();
+    this.startSettle(settled); // 朱砂淡出、露出墨色
   }
 
   private rewrite(): void {
+    this.stopSettle();
     this.pendingScreen = [];
     this.hasPending = false;
     this.hint = '';
@@ -150,12 +161,68 @@ export struct PracticePage {
   }
 
   private again(): void {
+    this.stopSettle();
     this.progress = 0;
     this.doneTraces = [];
     this.finished = false;
     this.hint = '';
     this.redrawBg();
     this.drawLive();
+  }
+
+  /** 成功提示（暖色）还是中性提示 */
+  private isPraise(): boolean {
+    return this.hint.indexOf('漂亮') >= 0 || this.hint.indexOf('继续') >= 0 || this.hint.indexOf('写完') >= 0;
+  }
+
+  // ---------- 落墨过渡：通过后朱砂笔迹淡出，露出底下的墨色 ----------
+
+  private startSettle(trace: number[][]): void {
+    this.stopSettle();
+    if (trace.length < 2) {
+      this.drawLive();
+      return;
+    }
+    this.settlePoints = trace;
+    this.settleStart = Date.now();
+    this.settleTimerId = setInterval(() => {
+      const t: number = (Date.now() - this.settleStart) / 220;
+      if (t >= 1) {
+        this.stopSettle();
+        this.drawLive();
+      } else {
+        this.drawSettle(1 - t);
+      }
+    }, 16);
+  }
+
+  private stopSettle(): void {
+    if (this.settleTimerId !== -1) {
+      clearInterval(this.settleTimerId);
+      this.settleTimerId = -1;
+    }
+    this.settlePoints = [];
+  }
+
+  private drawSettle(alpha: number): void {
+    if (!this.liveReady || this.side <= 0 || this.settlePoints.length < 2) {
+      return;
+    }
+    const ctx: CanvasRenderingContext2D = this.liveCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.width, ctx.height);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = AppConstants.COLOR_VERMILION;
+    ctx.lineWidth = AppConstants.PRACTICE_INK_WIDTH * (this.side / AppConstants.GLYPH_SIZE);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(this.settlePoints[0][0], this.settlePoints[0][1]);
+    for (let i = 1; i < this.settlePoints.length; i++) {
+      ctx.lineTo(this.settlePoints[i][0], this.settlePoints[i][1]);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   // ---------- 绘制 ----------
@@ -204,8 +271,8 @@ export struct PracticePage {
       return;
     }
     const width: number = AppConstants.PRACTICE_INK_WIDTH * (this.side / AppConstants.GLYPH_SIZE);
-    ctx.strokeStyle = AppConstants.COLOR_ACCENT;
-    ctx.fillStyle = AppConstants.COLOR_ACCENT;
+    ctx.strokeStyle = AppConstants.COLOR_VERMILION;
+    ctx.fillStyle = AppConstants.COLOR_VERMILION;
     ctx.lineWidth = width;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -237,7 +304,7 @@ export struct PracticePage {
           .justifyContent(FlexAlign.Center)
         } else if (!this.loaded) {
           Column() {
-            LoadingProgress().width(48).height(48).color(AppConstants.COLOR_ACCENT)
+            LoadingProgress().width(48).height(48).color(AppConstants.COLOR_INK)
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
@@ -272,9 +339,7 @@ export struct PracticePage {
 
           Text(this.hint.length === 0 ? ' ' : this.hint)
             .fontSize(14)
-            .fontColor(this.hint.indexOf('重写') >= 0 || this.hint.indexOf('没写完整') >= 0
-              ? AppConstants.COLOR_TEXT_SECONDARY
-              : AppConstants.COLOR_ACCENT)
+            .fontColor(this.isPraise() ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_SECONDARY)
             .height(20)
             .margin({ top: 12, bottom: 8 })
 
@@ -282,33 +347,37 @@ export struct PracticePage {
 
           if (this.finished) {
             Button('再练一遍')
-              .type(ButtonType.Capsule)
+              .type(ButtonType.Normal)
+              .borderRadius(8)
               .fontSize(16)
               .height(46)
               .width('100%')
-              .backgroundColor(AppConstants.COLOR_ACCENT)
+              .backgroundColor(AppConstants.COLOR_INK)
               .fontColor(Color.White)
               .onClick(() => this.again())
           } else {
             Row() {
               Button('提交')
-                .type(ButtonType.Capsule)
+                .type(ButtonType.Normal)
+                .borderRadius(8)
                 .fontSize(16)
                 .height(46)
                 .layoutWeight(1)
-                .backgroundColor(AppConstants.COLOR_ACCENT)
+                .backgroundColor(AppConstants.COLOR_INK)
                 .fontColor(Color.White)
                 .enabled(this.hasPending)
                 .onClick(() => this.submit())
 
               Button('重写')
+                .type(ButtonType.Normal)
+                .borderRadius(8)
                 .type(ButtonType.Capsule)
                 .fontSize(16)
                 .height(46)
                 .layoutWeight(1)
                 .backgroundColor(AppConstants.COLOR_CARD_BG)
                 .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                .border({ width: 1, color: AppConstants.COLOR_CARD_BORDER })
+                .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
                 .margin({ left: 12 })
                 .enabled(this.hasPending)
                 .onClick(() => this.rewrite())
@@ -320,7 +389,7 @@ export struct PracticePage {
       .height('100%')
       .padding({ left: 8, right: 8, bottom: 20 })
     }
-    .title('练习 · ' + this.char)
+    .title(`写「${this.char}」`)
     .backgroundColor(AppConstants.COLOR_PAGE_BG)
   }
 }

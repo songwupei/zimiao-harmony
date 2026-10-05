@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
-import { CharStrokeData, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
+import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { TianZiGe } from '../../../common/components/TianZiGe';
 import { StrokeCanvas } from '../../../common/components/StrokeCanvas';
@@ -37,6 +37,9 @@ export struct CharDetailPage {
   @State playToken: number = 0;
   @State playFrom: number = 0;
   @State playing: boolean = false;
+  /** 字头小注（拼音 / 部首） */
+  @State pinyin: string = '';
+  @State radical: string = '';
 
   private speed: number = AppConstants.DEFAULT_SPEED;
 
@@ -55,6 +58,11 @@ export struct CharDetailPage {
           return;
         }
         this.dataRef = d;
+        const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(this.char);
+        if (meta !== undefined) {
+          this.pinyin = meta.pinyin;
+          this.radical = meta.radical;
+        }
         this.loaded = true;
       })
       .catch((err: Error) => {
@@ -113,55 +121,72 @@ export struct CharDetailPage {
           .justifyContent(FlexAlign.Center)
         } else if (!this.loaded) {
           Column() {
-            LoadingProgress().width(48).height(48).color(AppConstants.COLOR_ACCENT)
+            LoadingProgress().width(48).height(48).color(AppConstants.COLOR_INK)
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else {
-          // 田字格 + 笔画两层画布
-          Stack() {
-            TianZiGe()
-            StrokeCanvas({
-              charData: this.dataRef,
-              drawnStrokes: this.drawn,
-              stopToken: this.stopToken,
-              playToken: this.playToken,
-              playFrom: this.playFrom,
-              speed: this.speed,
-              onStrokeStart: (index: number) => {
-                this.current = index;
-              },
-              onStrokeDone: (index: number) => {
-                this.drawn = index + 1;
-                if (this.playing) {
-                  if (index + 1 < this.total()) {
-                    this.playFrom = index + 1;
-                    this.playToken++;
-                  } else {
-                    this.playing = false;
-                  }
-                }
-              },
-              onPlayFinished: () => {
-                this.playing = false;
-              }
-            })
-          }
-          .width('88%')
-          .aspectRatio(1)
-          .margin({ top: 12 })
+          // 字与格子整体在上部空间居中，留白上下均分
+          Column() {
+            // 字头小注：拼音 + 部首（像字典页眉）
+            Row() {
+              Text(this.pinyin)
+                .fontSize(14)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .layoutWeight(1)
+              Text(this.radical.length > 0 ? `部首 ${this.radical}` : '')
+                .fontSize(13)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            }
+            .width('88%')
+            .margin({ bottom: 6 })
 
-          Blank()
+            // 田字格 + 笔画两层画布
+            Stack() {
+              TianZiGe()
+              StrokeCanvas({
+                charData: this.dataRef,
+                drawnStrokes: this.drawn,
+                stopToken: this.stopToken,
+                playToken: this.playToken,
+                playFrom: this.playFrom,
+                speed: this.speed,
+                onStrokeStart: (index: number) => {
+                  this.current = index;
+                },
+                onStrokeDone: (index: number) => {
+                  this.drawn = index + 1;
+                  if (this.playing) {
+                    if (index + 1 < this.total()) {
+                      this.playFrom = index + 1;
+                      this.playToken++;
+                    } else {
+                      this.playing = false;
+                    }
+                  }
+                },
+                onPlayFinished: () => {
+                  this.playing = false;
+                }
+              })
+            }
+            .width('88%')
+            .aspectRatio(1)
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
 
           // 笔画控制
           Row() {
             Button('上一笔')
-              .type(ButtonType.Capsule)
+              .type(ButtonType.Normal)
+              .borderRadius(8)
               .fontSize(15)
               .height(40)
               .backgroundColor(AppConstants.COLOR_CARD_BG)
               .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-              .border({ width: 1, color: AppConstants.COLOR_CARD_BORDER })
+              .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
               .enabled(!this.playing && this.drawn > 0)
               .onClick(() => this.prevStroke())
 
@@ -170,12 +195,13 @@ export struct CharDetailPage {
               .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
 
             Button('下一笔')
-              .type(ButtonType.Capsule)
+              .type(ButtonType.Normal)
+              .borderRadius(8)
               .fontSize(15)
               .height(40)
               .backgroundColor(AppConstants.COLOR_CARD_BG)
               .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-              .border({ width: 1, color: AppConstants.COLOR_CARD_BORDER })
+              .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
               .enabled(!this.playing && this.drawn < this.total())
               .onClick(() => this.nextStroke())
           }
@@ -184,26 +210,28 @@ export struct CharDetailPage {
           .padding({ left: 8, right: 8 })
           .margin({ bottom: 16 })
 
-          // 操作按钮
+          // 操作按钮：主动作用墨色，红色只留给“正在写的那一笔”
           Row() {
-            Button('播放动画')
-              .type(ButtonType.Capsule)
+            Button('播放笔顺')
+              .type(ButtonType.Normal)
+              .borderRadius(8)
               .fontSize(16)
               .height(46)
               .layoutWeight(1)
-              .backgroundColor(AppConstants.COLOR_ACCENT)
+              .backgroundColor(AppConstants.COLOR_INK)
               .fontColor(Color.White)
               .enabled(!this.playing)
               .onClick(() => this.play())
 
             Button('重置')
-              .type(ButtonType.Capsule)
+              .type(ButtonType.Normal)
+              .borderRadius(8)
               .fontSize(16)
               .height(46)
               .layoutWeight(1)
               .backgroundColor(AppConstants.COLOR_CARD_BG)
               .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-              .border({ width: 1, color: AppConstants.COLOR_CARD_BORDER })
+              .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
               .margin({ left: 12 })
               .enabled(this.playing || this.drawn > 0)
               .onClick(() => this.reset())
@@ -215,13 +243,14 @@ export struct CharDetailPage {
           // 进入手写练习
           Row() {
             Button('开始练习')
-              .type(ButtonType.Capsule)
+              .type(ButtonType.Normal)
+              .borderRadius(8)
               .fontSize(16)
               .height(46)
               .width('100%')
               .backgroundColor(AppConstants.COLOR_CARD_BG)
-              .fontColor(AppConstants.COLOR_ACCENT)
-              .border({ width: 1.5, color: AppConstants.COLOR_ACCENT })
+              .fontColor(AppConstants.COLOR_INK)
+              .border({ width: 1.5, color: AppConstants.COLOR_INK })
               .onClick(() => {
                 this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
               })

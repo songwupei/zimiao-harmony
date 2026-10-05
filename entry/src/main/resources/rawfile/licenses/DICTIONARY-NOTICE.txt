@@ -1,0 +1,11 @@
+部首与拼音数据来源
+================================
+
+原始数据：Make Me a Hanzi 项目的 dictionary.txt
+（github.com/skishore/makemeahanzi，其字典数据衍生自 CC-CEDICT 与 Unihan 等来源）。
+
+本应用中的改动：2026-10-05，由 tools/extract-meta.mjs 抽取本项目字表所需的
+部首与拼音字段，转写为与字表对齐的 JSON 数组格式，未改动字段内容。
+
+许可：原始字典数据按其来源的许可（CC-CEDICT 系 CC BY-SA）提供，
+本应用据此署名并保持数据以相同许可提供。

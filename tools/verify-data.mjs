@@ -39,6 +39,33 @@ for (const f of shardFiles) {
 }
 console.log(`分片 ${shards.size} 个`);
 
+// meta.json：拼音/部首，与字表按下标对齐
+const metaPath = path.join(DIR, 'meta.json');
+if (fs.existsSync(metaPath)) {
+  const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+  if (meta.count !== index.chars.length) {
+    fail(`meta.json 数量 ${meta.count} 与字表 ${index.chars.length} 不一致`);
+  }
+  for (let i = 0; i < index.chars.length; i++) {
+    if (meta.chars[i] !== index.chars[i]) {
+      fail(`meta.json 第 ${i} 项与字表不对齐：${meta.chars[i]} vs ${index.chars[i]}`);
+      break;
+    }
+    if (!meta.radicals[i]) fail(`「${index.chars[i]}」缺部首`);
+    if (!/^[a-z ]*$/.test(meta.pinyinSearch[i])) {
+      fail(`「${index.chars[i]}」拼音搜索串异常：${meta.pinyinSearch[i]}`);
+    }
+    if (meta.pinyinSearch[i].length > 0 && meta.pinyin[i].length === 0) {
+      fail(`「${index.chars[i]}」有搜索拼音但无声调拼音`);
+    }
+  }
+  const radicalKinds = new Set(meta.radicals).size;
+  const noPy = meta.pinyinSearch.filter((s) => s.length === 0).length;
+  console.log(`meta.json：${meta.count} 字，部首 ${radicalKinds} 种，无拼音 ${noPy} 字`);
+} else {
+  console.log('（meta.json 不存在，跳过元数据校验）');
+}
+
 // 分片内的字必须也在 index 里（防孤儿数据），且无跨桶重复
 const indexSet = new Set(index.chars);
 const seen = new Set();

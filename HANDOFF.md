@@ -1,8 +1,8 @@
 # 交接存档
 
-**存档时间**：2026-10-05 晚
-**状态**：工程可编译（`hvigorw assembleHap` 绿灯）、数据与评分器离线验证全绿；
-**卡在签名单**——AGC 的调试 profile 还没下载，装不了真机。
+**存档时间**：2026-10-06
+**状态**：**已在真机（ALN-AL10）反复验证**：装机、列表、详情笔顺动画、练习描红、搜索与筛选都跑通了。
+版本 0.1.0（versionCode 1000）。签名单已就位（signature/zimiao-debug.p7b）。
 
 ---
 
@@ -15,9 +15,10 @@ source ~/harmony/env.sh
 # 2. 设备（无线调试，当前在线）
 hdc tconn 192.168.43.1:<手机无线调试显示的端口号>
 
-# 3. 编译 + 签名 + 装机 + 启动（等 signature/zimiao-debug.p7b 就位后）
+# 3. 编译 + 签名 + 装机 + 启动
 cd /home/songwp/NutstoreFiles/2-Code/zimiao-app
 ./tools/build-and-sign.sh --install
+# 注意 versionCode 只能递增；降级安装会报 install version downgrade，先 hdc uninstall
 
 # 4. 离线测试（不需要设备）
 node tools/verify-data.mjs    # 全量数据端到端校验
@@ -37,7 +38,9 @@ node tools/preview-render.mjs # 渲染几何预览 PNG（tools/.cache/preview/�
 | 列表页 | 搜索 + 6 列网格（LazyForEach，9574 字） |
 | 详情页 | 田字格 + 逐笔动画（两层 Canvas，destination-in 运笔遮罩），上一笔/下一笔/播放/重置 |
 | 练习页 | 淡灰底图 + 按时提交校验（对称平均距离 + 起收笔端点约束），落用户自己的笔迹 |
-| 关于页 | 数据来源 + Arphic 许可全文（运行时读 rawfile/licenses/） |
+| 关于页 | 数据来源 + Arphic 许可 + 字典署名（运行时读 rawfile/licenses/） |
+| 搜索/筛选 | 拼音全拼（多音、去声调）、部首/笔画数半模态面板，取交集 |
+| 视觉 | 练字本方向：近白纸底 + 发丝线 + 练字格绿 + 朱砂描红；甲骨文「字」图标 |
 
 离线验证：`永/口/女/赢` 等字的静态与半程运笔帧肉眼核对过；评分器 14 项断言
 （含「只写 35%」「收笔短 15%」边界）全过；`verify-data` 确认 11 万条路径全部可解析、
@@ -45,9 +48,8 @@ node tools/preview-render.mjs # 渲染几何预览 PNG（tools/.cache/preview/�
 
 ## 三、⚠️ 未做 / 下一步
 
-- [ ] **真机验证**（p7b 到手后第一件事）：列表滚动、逐笔动画、练习手感；
-      评分阈值（`StrokeScorer.PASS_RATIO` / `ENDPOINT_RATIO`）、练习线宽
-      （`AppConstants.PRACTICE_INK_WIDTH`）预计要按真机手感调
+- [ ] 练习页改版后的视觉复查（绿格 + 淡朱目标笔 + 落墨过渡 220ms）
+- [ ] 评分阈值手感（已放宽一次：PASS_RATIO 0.115 / 端点 0.20），不够松再调
 - [ ] 评分不校验书写方向（倒着描能过）——v2
 - [ ] 列表加拼音/部首筛选（cnchar 构建期抽元数据）——v2
 - [ ] 应用图标仍是奁的占位图（`AppScope/resources/base/media/app_icon.png`）

@@ -1,6 +1,7 @@
 # 字苗 · 汉字笔顺学习（HarmonyOS）
 
-给用常用字表学写字的场景做的 ArkTS 应用：汉字列表 → 详情（田字格 + 逐笔动画）→ 手写练习。
+给用常用字表学写字的场景做的 ArkTS 应用：汉字列表（搜索 / 拼音 / 部首 / 笔画筛选）→
+详情（田字格 + 逐笔动画）→ 手写练习（描红校验）。视觉是「练字本」方向，见 NOTES.md 设计系统一节。
 
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）；`compatibleSdkVersion` 5.1.0(18)，可装在 API 26 的设备上
@@ -30,7 +31,10 @@ entry/src/main/resources/rawfile/
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据
 └── licenses/                           # Arphic Public License + 数据改动说明
 tools/
-├── extract-strokes.mjs                 # 数据管线：hanzi-writer-data → rawfile
+├── extract-strokes.mjs                 # 笔画数据管线：hanzi-writer-data → rawfile
+├── extract-meta.mjs                    # 元数据管线：拼音/部首（MMAH 字典）→ meta.json
+├── make-icon.mjs                       # 生成甲骨文「字」应用图标
+├── oracle/                             # 图标用的甲骨文字形（公有领域，附来源）
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
 ├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
 ├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
@@ -61,6 +65,7 @@ source ~/harmony/env.sh
 ```bash
 node tools/extract-strokes.mjs               # 自动下载（缓存到 tools/.cache）
 node tools/extract-strokes.mjs --source DIR  # 或指定已解包目录
+node tools/extract-meta.mjs                  # 拼音/部首（同上，自动下载或 --source FILE）
 ```
 
 坐标系 1024×1024、y 轴朝上；每个字有 `strokes`（轮廓 SVG 路径，M/L/Q/C/Z）

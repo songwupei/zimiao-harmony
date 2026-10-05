@@ -1,7 +1,8 @@
 import { AppConstants } from '../constants/AppConstants';
 
 /**
- * 田字格背景：外框 + 十字虚线。铺满父容器，画在自带的 Canvas 上。
+ * 田字格：练字本上的那个绿格子（外框 + 十字虚线）。
+ * 铺满父容器，画在自带的 Canvas 上。
  */
 @Component
 export struct TianZiGe {
@@ -28,8 +29,8 @@ export struct TianZiGe {
     // 外框
     this.ctx.setLineDash([]);
     this.ctx.strokeStyle = AppConstants.COLOR_GRID_BORDER;
-    this.ctx.lineWidth = 1.5;
-    this.ctx.strokeRect(0.75, 0.75, w - 1.5, h - 1.5);
+    this.ctx.lineWidth = 1.4;
+    this.ctx.strokeRect(0.7, 0.7, w - 1.4, h - 1.4);
 
     // 十字虚线
     this.ctx.strokeStyle = AppConstants.COLOR_GRID_LINE;

@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
-import { StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
+import { CharMeta, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
 import { AboutRouteParam } from '../../about/pages/AboutPage';
@@ -38,7 +38,26 @@ class CharListSource implements IDataSource {
 }
 
 /**
- * 汉字列表页：搜索框 + 六列网格。
+ * 搜索词归一化：去声调小写、v→u（便于用 "nv" 搜到 女）。
+ * 与 tools/extract-meta.mjs 的 stripTone 保持一致。
+ */
+function normalizeSearch(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/v/g, 'u');
+}
+
+function isAsciiLetters(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const c: string = s[i];
+    const ok: boolean = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === ' ';
+    if (!ok) {
+      return false;
+    }
+  }
+  return s.trim().length > 0;
+}
+
+/**
+ * 汉字列表页：搜索（汉字 / 拼音全拼）+ 筛选（部首 / 笔画数）+ 六列网格。
  */
 @Component
 export struct CharListPage {
@@ -48,7 +67,23 @@ export struct CharListPage {
   @State totalCount: number = 0;
   @State shownCount: number = 0;
 
+  /** 筛选：空串 / 0 表示不筛 */
+  @State filterRadical: string = '';
+  @State filterStrokes: number = 0;
+  /** 筛选面板模式：'radical' | 'stroke' */
+  @State pickerMode: string = 'radical';
+  @State showPickerSheet: boolean = false;
+  @State radicalKeyword: string = '';
+
   private allChars: string[] = [];
+  private counts: number[] = [];
+  /** 部首（按字数降序）与其字数 */
+  private radicalList: string[] = [];
+  private radicalCounts: Map<string, number> = new Map();
+  /** 每个笔画数各有多少字（筛选面板里显示） */
+  private strokeCountMap: Map<number, number> = new Map();
+  /** 必须是 @State：加载完成晚于首帧，普通成员不会触发这一行的重算 */
+  @State strokeChoices: number[] = [];
   private source: CharListSource = new CharListSource();
 
   aboutToAppear(): void {
@@ -60,9 +95,13 @@ export struct CharListPage {
     }
     StrokeDataLoader.get().ensureIndex(ctx)
       .then(() => {
-        this.allChars = StrokeDataLoader.get().getCharList();
+        const loader: StrokeDataLoader = StrokeDataLoader.get();
+        this.allChars = loader.getCharList();
+        this.counts = loader.getStrokeCounts();
         this.totalCount = this.allChars.length;
-        this.applyFilter('');
+        this.buildRadicalList();
+        this.buildStrokeChoices();
+        this.applyFilter();
         this.loading = false;
       })
       .catch((err: Error) => {
@@ -71,33 +110,166 @@ export struct CharListPage {
       });
   }
 
-  private applyFilter(raw: string): void {
-    const kw: string = raw.trim();
-    const list: string[] = kw.length === 0
-      ? this.allChars
-      : this.allChars.filter((c: string) => c.indexOf(kw) >= 0);
+  private buildRadicalList(): void {
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+    const counter: Map<string, number> = new Map();
+    for (const ch of this.allChars) {
+      const meta: CharMeta | undefined = loader.getMeta(ch);
+      const r: string = meta === undefined ? '' : meta.radical;
+      if (r.length === 0) {
+        continue;
+      }
+      counter.set(r, (counter.get(r) ?? 0) + 1);
+    }
+    const list: string[] = [];
+    counter.forEach((count: number, radical: string) => {
+      this.radicalCounts.set(radical, count);
+      list.push(radical);
+    });
+    list.sort((a: string, b: string) => {
+      const d: number = (this.radicalCounts.get(b) ?? 0) - (this.radicalCounts.get(a) ?? 0);
+      return d !== 0 ? d : (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
+    });
+    this.radicalList = list;
+  }
+
+  private buildStrokeChoices(): void {
+    const counter: Map<number, number> = new Map();
+    let max: number = 0;
+    for (const n of this.counts) {
+      if (n > max) {
+        max = n;
+      }
+      counter.set(n, (counter.get(n) ?? 0) + 1);
+    }
+    this.strokeCountMap = counter;
+    const choices: number[] = [];
+    for (let i = 1; i <= max; i++) {
+      choices.push(i);
+    }
+    this.strokeChoices = choices;
+  }
+
+  private hasFilter(): boolean {
+    return this.keyword.trim().length > 0 || this.filterRadical.length > 0 || this.filterStrokes > 0;
+  }
+
+  private applyFilter(): void {
+    const kwRaw: string = this.keyword.trim();
+    const py: string = normalizeSearch(kwRaw);
+    const byPinyin: boolean = isAsciiLetters(kwRaw);
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+
+    const list: string[] = [];
+    for (let i = 0; i < this.allChars.length; i++) {
+      const ch: string = this.allChars[i];
+      if (this.filterRadical.length > 0) {
+        const meta: CharMeta | undefined = loader.getMeta(ch);
+        if (meta === undefined || meta.radical !== this.filterRadical) {
+          continue;
+        }
+      }
+      if (this.filterStrokes > 0 && this.counts[i] !== this.filterStrokes) {
+        continue;
+      }
+      if (kwRaw.length > 0) {
+        if (byPinyin) {
+          const meta: CharMeta | undefined = loader.getMeta(ch);
+          const search: string = meta === undefined ? '' : meta.pinyinSearch;
+          let hit: boolean = false;
+          for (const reading of search.split(' ')) {
+            if (reading.length > 0 && reading.indexOf(py) >= 0) {
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) {
+            continue;
+          }
+        } else if (ch.indexOf(kwRaw) < 0) {
+          continue;
+        }
+      }
+      list.push(ch);
+    }
     this.shownCount = list.length;
     this.source.reload(list);
   }
 
+  private clearFilters(): void {
+    this.keyword = '';
+    this.filterRadical = '';
+    this.filterStrokes = 0;
+    this.applyFilter();
+  }
+
   build() {
     Column() {
-      // 搜索框
-      TextInput({ placeholder: '查一个字', text: this.keyword })
+      // 搜索：一条写下划线的“书写行”，不是胶囊搜索框
+      TextInput({ placeholder: '查字 / 拼音（如 miao）', text: this.keyword })
         .width('100%')
-        .height(44)
-        .borderRadius(22)
-        .backgroundColor(AppConstants.COLOR_CARD_BG)
-        .padding({ left: 18, right: 18 })
-        .margin({ top: 8, bottom: 8 })
+        .height(46)
+        .backgroundColor(Color.Transparent)
+        .borderRadius(0)
+        .padding({ left: 2, right: 2 })
+        .margin({ top: 6, bottom: 2 })
         .onChange((value: string) => {
           this.keyword = value;
-          this.applyFilter(value);
+          this.applyFilter();
         })
+        .cancelButton({ style: CancelButtonStyle.INPUT })
+        .border({ width: { bottom: 1.5 }, color: AppConstants.COLOR_HAIRLINE })
+
+      // 筛选条：部首 + 笔画数（横向滚动）
+      Scroll() {
+        Row() {
+          Text(this.filterRadical.length > 0 ? `部首 ${this.filterRadical}` : '部首 ▾')
+            .fontSize(13)
+            .fontColor(this.filterRadical.length > 0 ? Color.White : AppConstants.COLOR_TEXT_PRIMARY)
+            .backgroundColor(this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+            .border({ width: 1, color: this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+            .borderRadius(8)
+            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .margin({ right: 8 })
+            .onClick(() => {
+              this.radicalKeyword = '';
+              this.pickerMode = 'radical';
+              this.showPickerSheet = true;
+            })
+
+          // 笔画：和部首一样的入口，点开在面板里选
+          Text(this.filterStrokes > 0 ? `笔画 ${this.filterStrokes}` : '笔画 ▾')
+            .fontSize(13)
+            .fontColor(this.filterStrokes > 0 ? Color.White : AppConstants.COLOR_TEXT_PRIMARY)
+            .backgroundColor(this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+            .border({ width: 1, color: this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+            .borderRadius(8)
+            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .margin({ right: 8 })
+            .onClick(() => {
+              this.pickerMode = 'stroke';
+              this.showPickerSheet = true;
+            })
+
+          if (this.hasFilter()) {
+            Text('清除')
+              .fontSize(13)
+              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+              .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+              .onClick(() => this.clearFilters())
+          }
+        }
+        .padding({ right: 12 })
+      }
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .align(Alignment.TopStart)
+      .width('100%')
+      .margin({ bottom: 8 })
 
       if (this.loading) {
         Column() {
-          LoadingProgress().width(48).height(48).color(AppConstants.COLOR_ACCENT)
+          LoadingProgress().width(48).height(48).color(AppConstants.COLOR_INK)
           Text('字表加载中…')
             .fontSize(14)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
@@ -106,7 +278,23 @@ export struct CharListPage {
         .layoutWeight(1)
         .width('100%')
         .justifyContent(FlexAlign.Center)
+      } else if (this.shownCount === 0) {
+        // 空结果：给一句指路的，不摆空网格
+        Column() {
+          Text('没找到这个字')
+            .fontSize(16)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          Text('换个拼音拼法，或把部首、笔画的条件去掉再试')
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .margin({ top: 8 })
+            .textAlign(TextAlign.Center)
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
       } else {
+        // 字帖页：无间隙的方格表，发丝线分隔，逐格排字
         Grid() {
           LazyForEach(this.source, (item: string) => {
             GridItem() {
@@ -115,22 +303,21 @@ export struct CharListPage {
           }, (item: string) => item)
         }
         .columnsTemplate('repeat(6, 1fr)')
-        .columnsGap(8)
-        .rowsGap(8)
+        .columnsGap(0)
+        .rowsGap(0)
+        .border({ width: { left: 1, top: 1 }, color: AppConstants.COLOR_HAIRLINE })
         .scrollBar(BarState.Off)
         .layoutWeight(1)
         .width('100%')
 
         Row() {
-          Text(this.keyword.trim().length === 0
-            ? `共 ${this.totalCount} 字`
-            : `找到 ${this.shownCount} 字`)
+          Text(this.hasFilter() ? `找到 ${this.shownCount} 字` : `共 ${this.totalCount} 字`)
             .fontSize(12)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
 
-          // 关于/开源许可入口（menus 不给图标在真机上渲染成空圆，改为文字按钮）
+          // 关于/开源许可入口
           Text('关于')
             .fontSize(12)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
@@ -140,13 +327,104 @@ export struct CharListPage {
             })
         }
         .width('100%')
-        .margin({ top: 4, bottom: 6 })
+        .padding({ top: 6, bottom: 2 })
+        .border({ width: { top: 1 }, color: AppConstants.COLOR_HAIRLINE })
       }
     }
     .width('100%')
     .height('100%')
     .padding({ left: 12, right: 12 })
     .backgroundColor(AppConstants.COLOR_PAGE_BG)
+    .bindSheet(this.showPickerSheet, this.pickerSheet(), {
+      height: SheetSize.MEDIUM,
+      dragBar: true,
+      showClose: true,
+      onDisappear: () => {
+        this.showPickerSheet = false;
+      }
+    })
+  }
+
+  @Builder
+  pickerSheet() {
+    Column() {
+      if (this.pickerMode === 'radical') {
+        TextInput({ placeholder: '搜部首（如 氵）', text: this.radicalKeyword })
+          .width('100%')
+          .height(40)
+          .borderRadius(20)
+          .backgroundColor(AppConstants.COLOR_PAGE_BG)
+          .padding({ left: 16, right: 16 })
+          .margin({ bottom: 10 })
+          .onChange((v: string) => {
+            this.radicalKeyword = v;
+          })
+
+        Grid() {
+          ForEach(this.filteredRadicals(), (r: string) => {
+            GridItem() {
+              Column() {
+                Text(r)
+                  .fontSize(24)
+                  .fontColor(this.filterRadical === r ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
+                Text(`${this.radicalCounts.get(r) ?? 0}`)
+                  .fontSize(10)
+                  .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+              }
+              .width('100%')
+              .justifyContent(FlexAlign.Center)
+              .onClick(() => {
+                this.filterRadical = r;
+                this.showPickerSheet = false;
+                this.applyFilter();
+              })
+            }
+          }, (r: string) => r)
+        }
+        .columnsTemplate('repeat(6, 1fr)')
+        .scrollBar(BarState.Off)
+        .layoutWeight(1)
+        .width('100%')
+      } else {
+        // 笔画数：与部首面板同构——数字 + 各有几个字
+        Grid() {
+          ForEach(this.strokeChoices, (n: number) => {
+            GridItem() {
+              Column() {
+                Text(`${n}`)
+                  .fontSize(24)
+                  .fontColor(this.filterStrokes === n ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
+                Text(`${this.strokeCountMap.get(n) ?? 0}`)
+                  .fontSize(10)
+                  .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+              }
+              .width('100%')
+              .justifyContent(FlexAlign.Center)
+              .onClick(() => {
+                this.filterStrokes = this.filterStrokes === n ? 0 : n;
+                this.showPickerSheet = false;
+                this.applyFilter();
+              })
+            }
+          }, (n: number) => `s${n}`)
+        }
+        .columnsTemplate('repeat(6, 1fr)')
+        .scrollBar(BarState.Off)
+        .layoutWeight(1)
+        .width('100%')
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ left: 16, right: 16, top: 36, bottom: 16 })
+  }
+
+  private filteredRadicals(): string[] {
+    const kw: string = this.radicalKeyword.trim();
+    if (kw.length === 0) {
+      return this.radicalList;
+    }
+    return this.radicalList.filter((r: string) => r.indexOf(kw) >= 0);
   }
 
   @Builder
@@ -160,8 +438,7 @@ export struct CharListPage {
     .aspectRatio(1)
     .justifyContent(FlexAlign.Center)
     .backgroundColor(AppConstants.COLOR_CARD_BG)
-    .borderRadius(10)
-    .border({ width: 1, color: AppConstants.COLOR_CARD_BORDER })
+    .border({ width: { right: 1, bottom: 1 }, color: AppConstants.COLOR_HAIRLINE })
     .onClick(() => {
       this.navStack.pushPathByName('CharDetail', new CharRouteParam(ch));
     })

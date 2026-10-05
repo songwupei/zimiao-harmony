@@ -14,6 +14,7 @@ export class AboutRouteParam {
 @Component
 export struct AboutPage {
   @State notice: string = '';
+  @State dictNotice: string = '';
   @State license: string = '';
   @State loaded: boolean = false;
 
@@ -25,11 +26,13 @@ export struct AboutPage {
     }
     Promise.all([
       RawFile.readText(ctx, 'licenses/STROKE-DATA-NOTICE.txt'),
-      RawFile.readText(ctx, 'licenses/ARPHICPL.TXT')
+      RawFile.readText(ctx, 'licenses/ARPHICPL.TXT'),
+      RawFile.readText(ctx, 'licenses/DICTIONARY-NOTICE.txt')
     ])
       .then((texts: string[]) => {
         this.notice = texts[0];
         this.license = texts[1];
+        this.dictNotice = texts[2];
         this.loaded = true;
       })
       .catch((err: Error) => {
@@ -70,7 +73,7 @@ export struct AboutPage {
 
         if (!this.loaded) {
           Column() {
-            LoadingProgress().width(36).height(36).color(AppConstants.COLOR_ACCENT)
+            LoadingProgress().width(36).height(36).color(AppConstants.COLOR_INK)
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
@@ -81,9 +84,17 @@ export struct AboutPage {
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
             .lineHeight(18)
             .width('100%')
-            .padding(12)
-            .backgroundColor(AppConstants.COLOR_CARD_BG)
-            .borderRadius(10)
+            .padding({ left: 12, top: 2, bottom: 2 })
+            .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+
+          this.sectionTitle('部首与拼音数据来源')
+          Text(this.dictNotice)
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .lineHeight(18)
+            .width('100%')
+            .padding({ left: 12, top: 2, bottom: 2 })
+            .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
 
           this.sectionTitle('Arphic Public License 全文')
           Scroll() {
@@ -92,9 +103,8 @@ export struct AboutPage {
               .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
               .lineHeight(16)
               .width('100%')
-              .padding(12)
-              .backgroundColor(AppConstants.COLOR_CARD_BG)
-              .borderRadius(10)
+              .padding({ left: 12, top: 2, bottom: 2 })
+              .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
           }
           .layoutWeight(1)
           .scrollBar(BarState.Auto)

@@ -5,25 +5,33 @@ export class AppConstants {
   /** 笔画数据的坐标系边长（Make Me a Hanzi 基准） */
   static readonly GLYPH_SIZE: number = 1024;
 
-  // ---- 颜色 ----
-  static readonly COLOR_PAGE_BG: string = '#F7F5F2';
+  // ---- 颜色：练字本 ----
+  // 纸
+  static readonly COLOR_PAGE_BG: string = '#FAFAF7';
   static readonly COLOR_CARD_BG: string = '#FFFFFF';
-  static readonly COLOR_CARD_BORDER: string = '#EDEAE5';
-  static readonly COLOR_TEXT_PRIMARY: string = '#2B2B2B';
-  static readonly COLOR_TEXT_SECONDARY: string = '#8A8A8A';
-  static readonly COLOR_ACCENT: string = '#C0392B';
-  /** 静态笔画的墨色 */
-  static readonly COLOR_STROKE_DONE: string = '#2B2B2B';
-  /** 正在书写的那一笔 */
-  static readonly COLOR_STROKE_ANIM: string = '#C0392B';
-  static readonly COLOR_GRID_LINE: string = '#E3E3E3';
-  static readonly COLOR_GRID_BORDER: string = '#C9C9C9';
+  /** 发丝线（分隔/描边，代替阴影与厚边框） */
+  static readonly COLOR_HAIRLINE: string = '#E4E1D9';
+  // 墨
+  static readonly COLOR_TEXT_PRIMARY: string = '#23211E';
+  static readonly COLOR_TEXT_SECONDARY: string = '#7A766E';
+  /** 墨色填充（主动作按钮） */
+  static readonly COLOR_INK: string = '#23211E';
+  // 朱砂（唯一强调色）：只用于“正在写的这一笔”和成功反馈
+  static readonly COLOR_VERMILION: string = '#C4392A';
+  // 练字格绿（作业本上那个绿）
+  static readonly COLOR_GRID_LINE: string = '#A9C7B3';
+  static readonly COLOR_GRID_BORDER: string = '#86AE92';
 
-  // ---- 练习页 ----
+  /** 已写好的笔画（墨） */
+  static readonly COLOR_STROKE_DONE: string = '#23211E';
+  /** 正在书写的那一笔（朱砂） */
+  static readonly COLOR_STROKE_ANIM: string = '#C4392A';
+
+  // ---- 练习页：描红 ----
   /** 淡灰底图（整字） */
-  static readonly COLOR_GUIDE_FAINT: string = '#E8E5E0';
-  /** 底图中当前要写的那一笔，稍深一点做提示 */
-  static readonly COLOR_GUIDE_ACTIVE: string = '#B9B2A6';
+  static readonly COLOR_GUIDE_FAINT: string = '#E7E4DD';
+  /** 底图中当前要写的那一笔：淡朱底，预告这一笔会用朱砂写 */
+  static readonly COLOR_GUIDE_ACTIVE: string = '#EBC7BE';
   /** 用户笔迹线宽（字形单位） */
   static readonly PRACTICE_INK_WIDTH: number = 34;
 

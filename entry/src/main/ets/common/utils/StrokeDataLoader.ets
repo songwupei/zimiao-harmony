@@ -10,10 +10,28 @@ export interface CharStrokeData {
   medians: number[][][];
 }
 
+/** 单字元数据（搜索/筛选用） */
+export interface CharMeta {
+  /** 带声调拼音，多音字空格分隔（可能为空） */
+  pinyin: string;
+  /** 去声调小写拼音，供搜索匹配（多音空格分隔） */
+  pinyinSearch: string;
+  /** 字形部首（氵 艹 扌 这类） */
+  radical: string;
+}
+
 interface IndexJson {
   count: number;
   chars: string[];
   strokeCounts: number[];
+}
+
+interface MetaJson {
+  count: number;
+  chars: string[];
+  pinyin: string[];
+  pinyinSearch: string[];
+  radicals: string[];
 }
 
 interface ShardJson {
@@ -43,6 +61,7 @@ export class StrokeDataLoader {
 
   private chars: string[] = [];
   private strokeCounts: number[] = [];
+  private metas: Map<string, CharMeta> = new Map();
   private shards: Map<string, Map<string, CharStrokeData>> = new Map();
   /** 分片访问序，配合 LRU 淘汰 */
   private shardOrder: string[] = [];
@@ -65,13 +84,44 @@ export class StrokeDataLoader {
     const json: IndexJson = JSON.parse(text) as IndexJson;
     this.chars = json.chars;
     this.strokeCounts = json.strokeCounts;
+
+    // 元数据（拼音/部首）与字表按下标对齐
+    const metaText: string = await RawFile.readText(context, 'strokes/meta.json');
+    const meta: MetaJson = JSON.parse(metaText) as MetaJson;
+    if (meta.count !== this.chars.length) {
+      Logger.warn(`meta.json 与字表数量不一致：${meta.count} vs ${this.chars.length}`);
+    }
+    for (let i = 0; i < this.chars.length && i < meta.chars.length; i++) {
+      if (meta.chars[i] !== this.chars[i]) {
+        Logger.warn(`meta.json 第 ${i} 项与字表不对齐：${meta.chars[i]} vs ${this.chars[i]}`);
+        break;
+      }
+    }
+    for (let i = 0; i < meta.chars.length; i++) {
+      this.metas.set(meta.chars[i], {
+        pinyin: meta.pinyin[i],
+        pinyinSearch: meta.pinyinSearch[i],
+        radical: meta.radicals[i]
+      });
+    }
+
     this.indexLoaded = true;
-    Logger.info(`字表加载完成：${this.chars.length} 字`);
+    Logger.info(`字表加载完成：${this.chars.length} 字，元数据 ${this.metas.size} 条`);
   }
 
   /** 字表（主 CJK 块在前，按码点升序） */
   getCharList(): string[] {
     return this.chars;
+  }
+
+  /** 与字表平行的笔画数数组（只读） */
+  getStrokeCounts(): number[] {
+    return this.strokeCounts;
+  }
+
+  /** 单字元数据（拼音/部首），没有则 undefined */
+  getMeta(char: string): CharMeta | undefined {
+    return this.metas.get(char);
   }
 
   getStrokeCount(char: string): number {
