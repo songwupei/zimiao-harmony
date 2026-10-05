@@ -99,8 +99,6 @@ export struct CharListPage {
         this.allChars = loader.getCharList();
         this.counts = loader.getStrokeCounts();
         this.totalCount = this.allChars.length;
-        this.buildRadicalList();
-        this.buildStrokeChoices();
         this.applyFilter();
         this.loading = false;
       })
@@ -110,43 +108,79 @@ export struct CharListPage {
       });
   }
 
-  private buildRadicalList(): void {
-    const loader: StrokeDataLoader = StrokeDataLoader.get();
-    const counter: Map<string, number> = new Map();
-    for (const ch of this.allChars) {
-      const meta: CharMeta | undefined = loader.getMeta(ch);
-      const r: string = meta === undefined ? '' : meta.radical;
-      if (r.length === 0) {
-        continue;
-      }
-      counter.set(r, (counter.get(r) ?? 0) + 1);
+  /** 关键字是否命中（与 applyFilter 一致的口径） */
+  private matchesKeyword(ch: string, kwRaw: string, py: string, byPinyin: boolean): boolean {
+    if (kwRaw.length === 0) {
+      return true;
     }
-    const list: string[] = [];
-    counter.forEach((count: number, radical: string) => {
-      this.radicalCounts.set(radical, count);
-      list.push(radical);
-    });
-    list.sort((a: string, b: string) => {
-      const d: number = (this.radicalCounts.get(b) ?? 0) - (this.radicalCounts.get(a) ?? 0);
-      return d !== 0 ? d : (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
-    });
-    this.radicalList = list;
+    if (byPinyin) {
+      const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(ch);
+      const search: string = meta === undefined ? '' : meta.pinyinSearch;
+      for (const reading of search.split(' ')) {
+        if (reading.length > 0 && reading.indexOf(py) >= 0) {
+          return true;
+        }
+      }
+      return false;
+    }
+    return ch.indexOf(kwRaw) >= 0;
   }
 
-  private buildStrokeChoices(): void {
-    const counter: Map<number, number> = new Map();
-    let max: number = 0;
-    for (const n of this.counts) {
-      if (n > max) {
-        max = n;
+  /**
+   * 联动重算两个选择器的候选与计数（faceted）：
+   * 部首面板受当前“笔画筛选”约束，笔画面板受当前“部首筛选”约束，两者都受搜索词约束。
+   * 面板里只出现真正能筛出字的选项，不会选出空结果。
+   */
+  private refreshFacets(): void {
+    const kwRaw: string = this.keyword.trim();
+    const py: string = normalizeSearch(kwRaw);
+    const byPinyin: boolean = isAsciiLetters(kwRaw);
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+
+    const radicalCounter: Map<string, number> = new Map();
+    const strokeCounter: Map<number, number> = new Map();
+    let maxStrokes: number = 0;
+
+    for (let i = 0; i < this.allChars.length; i++) {
+      const ch: string = this.allChars[i];
+      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin)) {
+        continue;
       }
-      counter.set(n, (counter.get(n) ?? 0) + 1);
+      const meta: CharMeta | undefined = loader.getMeta(ch);
+      const radical: string = meta === undefined ? '' : meta.radical;
+      const strokes: number = this.counts[i];
+
+      if (this.filterStrokes === 0 || strokes === this.filterStrokes) {
+        if (radical.length > 0) {
+          radicalCounter.set(radical, (radicalCounter.get(radical) ?? 0) + 1);
+        }
+      }
+      if (this.filterRadical.length === 0 || radical === this.filterRadical) {
+        strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
+        if (strokes > maxStrokes) {
+          maxStrokes = strokes;
+        }
+      }
     }
-    this.strokeCountMap = counter;
+
+    const radicals: string[] = [];
+    radicalCounter.forEach((count: number, radical: string) => {
+      radicals.push(radical);
+    });
+    radicals.sort((a: string, b: string) => {
+      const d: number = (radicalCounter.get(b) ?? 0) - (radicalCounter.get(a) ?? 0);
+      return d !== 0 ? d : (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
+    });
+    this.radicalList = radicals;
+    this.radicalCounts = radicalCounter;
+
     const choices: number[] = [];
-    for (let i = 1; i <= max; i++) {
-      choices.push(i);
+    for (let n = 1; n <= maxStrokes; n++) {
+      if ((strokeCounter.get(n) ?? 0) > 0) {
+        choices.push(n);
+      }
     }
+    this.strokeCountMap = strokeCounter;
     this.strokeChoices = choices;
   }
 
@@ -160,6 +194,9 @@ export struct CharListPage {
     const byPinyin: boolean = isAsciiLetters(kwRaw);
     const loader: StrokeDataLoader = StrokeDataLoader.get();
 
+    // 先联动重算两个选择器，再筛列表
+    this.refreshFacets();
+
     const list: string[] = [];
     for (let i = 0; i < this.allChars.length; i++) {
       const ch: string = this.allChars[i];
@@ -172,23 +209,8 @@ export struct CharListPage {
       if (this.filterStrokes > 0 && this.counts[i] !== this.filterStrokes) {
         continue;
       }
-      if (kwRaw.length > 0) {
-        if (byPinyin) {
-          const meta: CharMeta | undefined = loader.getMeta(ch);
-          const search: string = meta === undefined ? '' : meta.pinyinSearch;
-          let hit: boolean = false;
-          for (const reading of search.split(' ')) {
-            if (reading.length > 0 && reading.indexOf(py) >= 0) {
-              hit = true;
-              break;
-            }
-          }
-          if (!hit) {
-            continue;
-          }
-        } else if (ch.indexOf(kwRaw) < 0) {
-          continue;
-        }
+      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin)) {
+        continue;
       }
       list.push(ch);
     }
