@@ -176,10 +176,14 @@ export struct StrokeCanvas {
     ctx.fillStyle = AppConstants.COLOR_STROKE_ANIM;
     ctx.fill(this.paths[this.animIndex]);
     if (progress < AppConstants.ANIM_SNAP_PROGRESS) {
-      // 只保留“沿中线已扫过”的部分：destination-in 用粗折线的覆盖范围做遮罩
+      // 只保留“沿中线已扫过”的部分：destination-in 用粗折线的覆盖范围做遮罩。
+      // 带宽按中线长度自适应：短笔画（点、短撇）用固定带宽会一上来就盖住整笔，
+      // 看上去像“突然出现”而不是写出来的。
+      const band: number = Math.min(AppConstants.STROKE_BAND_WIDTH,
+        Math.max(AppConstants.STROKE_BAND_MIN_WIDTH, this.medianLens[this.animIndex] * 0.9));
       ctx.globalCompositeOperation = 'destination-in';
       ctx.strokeStyle = '#000000';
-      ctx.lineWidth = AppConstants.STROKE_BAND_WIDTH;
+      ctx.lineWidth = band;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       const pts: number[][] = PathParser.prefixUpTo(this.charData.medians[this.animIndex], progress);

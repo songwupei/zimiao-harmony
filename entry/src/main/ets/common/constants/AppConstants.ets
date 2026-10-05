@@ -23,7 +23,7 @@ export class AppConstants {
   /** 淡灰底图（整字） */
   static readonly COLOR_GUIDE_FAINT: string = '#E8E5E0';
   /** 底图中当前要写的那一笔，稍深一点做提示 */
-  static readonly COLOR_GUIDE_ACTIVE: string = '#CFCAC2';
+  static readonly COLOR_GUIDE_ACTIVE: string = '#B9B2A6';
   /** 用户笔迹线宽（字形单位） */
   static readonly PRACTICE_INK_WIDTH: number = 34;
 
@@ -40,8 +40,10 @@ export class AppConstants {
   static readonly ANIM_MS_PER_UNIT: number = 1.2;
   /** 进度超过该值就直接整笔落墨，抹掉遮罩前缘的毛刺 */
   static readonly ANIM_SNAP_PROGRESS: number = 0.93;
-  /** 动画遮罩带宽（字形单位）：盖住笔画轮廓即可，太宽会提前露出笔尖 */
+  /** 动画遮罩带宽上限（字形单位）：盖住笔画轮廓即可，太宽会提前露出笔尖 */
   static readonly STROKE_BAND_WIDTH: number = 150;
+  /** 动画遮罩带宽下限：再小的点也要有可见的运笔过程 */
+  static readonly STROKE_BAND_MIN_WIDTH: number = 64;
   /** 默认播放速度倍率 */
   static readonly DEFAULT_SPEED: number = 1;
 }

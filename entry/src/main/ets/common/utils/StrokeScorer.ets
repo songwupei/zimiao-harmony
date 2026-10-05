@@ -23,13 +23,13 @@ export class ScoreResult {
 
 const GLYPH: number = 1024;
 /** 通过阈值：对称平均距离 / 字形边长 */
-const PASS_RATIO: number = 0.09;
+const PASS_RATIO: number = 0.115;
 /** 得分归零的距离比 */
 const ZERO_RATIO: number = 0.25;
 /** 中线重采样步长（字形单位），用于反向距离 */
 const RESAMPLE_STEP: number = 16;
 /** 起笔/收笔必须落在中线端点的这个比例半径内，否则视为没写完整 */
-const ENDPOINT_RATIO: number = 0.16;
+const ENDPOINT_RATIO: number = 0.20;
 
 export class StrokeScorer {
   static evaluate(userPts: number[][], median: number[][]): ScoreResult {
@@ -53,9 +53,11 @@ export class StrokeScorer {
     if (startGap > tol || endGap > tol) {
       pass = false;
       score = Math.min(rawScore, 55);
-      hint = '这一笔没写完整，从起笔到收笔再走一遍';
+      hint = `这一笔没写完整（贴合 ${rawScore}）`;
     } else if (pass) {
       hint = rawScore >= 85 ? '这一笔很漂亮' : '写对了，继续';
+    } else {
+      hint = `还不太贴（贴合 ${rawScore}），对着深色笔画再试试`;
     }
     return new ScoreResult(pass, score, avg, hint);
   }

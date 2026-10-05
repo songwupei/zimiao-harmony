@@ -1,7 +1,7 @@
 import { CharListPage } from '../features/char-list/pages/CharListPage';
 import { CharDetailPage, CharRouteParam } from '../features/char-detail/pages/CharDetailPage';
 import { PracticePage } from '../features/practice/pages/PracticePage';
-import { AboutPage, AboutRouteParam } from '../features/about/pages/AboutPage';
+import { AboutPage } from '../features/about/pages/AboutPage';
 
 /**
  * 首页：Navigation 路由壳。
@@ -31,17 +31,11 @@ struct Index {
       CharListPage()
     }
     .title('字苗')
-    .titleMode(NavigationTitleMode.Mini)
+    // 不用 Mini：Mini 标题栏自带返回按钮，根页面会多出一个没用的返回箭头。
+    // 「关于」入口在列表页底部（menus 不给图标会渲染成空圆）。
+    .titleMode(NavigationTitleMode.Full)
     .mode(NavigationMode.Stack)
     .navDestination(this.pageMap)
-    .menus([
-      {
-        value: '关于',
-        action: () => {
-          this.navStack.pushPathByName('About', new AboutRouteParam());
-        }
-      }
-    ])
     .backgroundColor('#F7F5F2')
   }
 }

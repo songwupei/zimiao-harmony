@@ -3,6 +3,7 @@ import { AppConstants } from '../../../common/constants/AppConstants';
 import { StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
+import { AboutRouteParam } from '../../about/pages/AboutPage';
 
 /** Grid 的懒加载数据源 */
 class CharListSource implements IDataSource {
@@ -120,12 +121,26 @@ export struct CharListPage {
         .layoutWeight(1)
         .width('100%')
 
-        Text(this.keyword.trim().length === 0
-          ? `共 ${this.totalCount} 字`
-          : `找到 ${this.shownCount} 字`)
-          .fontSize(12)
-          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-          .margin({ top: 6, bottom: 8 })
+        Row() {
+          Text(this.keyword.trim().length === 0
+            ? `共 ${this.totalCount} 字`
+            : `找到 ${this.shownCount} 字`)
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .layoutWeight(1)
+            .textAlign(TextAlign.Center)
+
+          // 关于/开源许可入口（menus 不给图标在真机上渲染成空圆，改为文字按钮）
+          Text('关于')
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .padding(6)
+            .onClick(() => {
+              this.navStack.pushPathByName('About', new AboutRouteParam());
+            })
+        }
+        .width('100%')
+        .margin({ top: 4, bottom: 6 })
       }
     }
     .width('100%')
