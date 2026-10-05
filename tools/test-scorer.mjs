@@ -7,7 +7,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { StrokeScorer } from './.cache/StrokeScorer.ts';
+import { syncSources } from './lib/sync-sources.mjs';
+
+syncSources(['StrokeScorer']);
+const { StrokeScorer } = await import('./.cache/StrokeScorer.ts');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STROKES_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes');

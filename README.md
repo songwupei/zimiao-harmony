@@ -33,6 +33,7 @@ tools/
 ├── extract-strokes.mjs                 # 数据管线：hanzi-writer-data → rawfile
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
 ├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
+├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
 └── build-and-sign.sh                   # 编译 + 签名（+ 装机）
 ```
 
@@ -77,8 +78,9 @@ node tools/preview-render.mjs   # 产物在 tools/.cache/preview/*.png
 ## 测试
 
 ```bash
+node tools/verify-data.mjs   # 9574 字全部能按设备端公式取到；11 万条路径全解析、形状校验
 node tools/test-scorer.mjs   # 评分器：贴准/抖动/写歪/写一半/轻点/乱涂 共 14 项断言
 ```
 
-脚本会把对应的 `.ets` 源码复制到 `tools/.cache/*.ts` 后由 node 直接执行
+脚本会先把对应的 `.ets` 源码同步到 `tools/.cache/*.ts`，再由 node 直接执行
 （TypeScript 直跑），保证测的就是设备上跑的同一份实现。

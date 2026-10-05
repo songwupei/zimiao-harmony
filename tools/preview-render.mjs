@@ -9,7 +9,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { PathParser } from './.cache/PathParser.ts';
+import { syncSources } from './lib/sync-sources.mjs';
+
+syncSources(['PathParser']);
+const { PathParser } = await import('./.cache/PathParser.ts');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STROKES_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes');
