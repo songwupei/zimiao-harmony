@@ -19,6 +19,7 @@ export class CharRouteParam {
  */
 @Component
 export struct CharDetailPage {
+  @Consume('navStack') navStack: NavPathStack;
   char: string = '';
 
   /** 数据（就绪后才为 true；@State 只负责触发重建，数据本体在 dataRef） */
@@ -206,6 +207,24 @@ export struct CharDetailPage {
               .margin({ left: 12 })
               .enabled(this.playing || this.drawn > 0)
               .onClick(() => this.reset())
+          }
+          .width('100%')
+          .padding({ left: 8, right: 8 })
+          .margin({ bottom: 12 })
+
+          // 进入手写练习
+          Row() {
+            Button('开始练习')
+              .type(ButtonType.Capsule)
+              .fontSize(16)
+              .height(46)
+              .width('100%')
+              .backgroundColor(AppConstants.COLOR_CARD_BG)
+              .fontColor(AppConstants.COLOR_ACCENT)
+              .border({ width: 1.5, color: AppConstants.COLOR_ACCENT })
+              .onClick(() => {
+                this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
+              })
           }
           .width('100%')
           .padding({ left: 8, right: 8 })

@@ -19,6 +19,14 @@ export class AppConstants {
   static readonly COLOR_GRID_LINE: string = '#E3E3E3';
   static readonly COLOR_GRID_BORDER: string = '#C9C9C9';
 
+  // ---- 练习页 ----
+  /** 淡灰底图（整字） */
+  static readonly COLOR_GUIDE_FAINT: string = '#E8E5E0';
+  /** 底图中当前要写的那一笔，稍深一点做提示 */
+  static readonly COLOR_GUIDE_ACTIVE: string = '#CFCAC2';
+  /** 用户笔迹线宽（字形单位） */
+  static readonly PRACTICE_INK_WIDTH: number = 34;
+
   // ---- 汉字列表 ----
   static readonly LIST_COLUMNS: number = 6;
 

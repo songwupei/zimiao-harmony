@@ -1,6 +1,6 @@
 # 字苗 · 汉字笔顺学习（HarmonyOS）
 
-给用常用字表学写字的场景做的 ArkTS 应用：汉字列表 → 详情（田字格 + 逐笔动画）→（v2）手写练习。
+给用常用字表学写字的场景做的 ArkTS 应用：汉字列表 → 详情（田字格 + 逐笔动画）→ 手写练习。
 
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）；`compatibleSdkVersion` 5.1.0(18)，可装在 API 26 的设备上
@@ -15,13 +15,15 @@ entry/src/main/ets/
 ├── common/
 │   ├── constants/AppConstants.ets      # 颜色 / 尺寸 / 动画参数
 │   ├── utils/PathParser.ets            # SVG path（M/L/Q/C/Z）→ Path2D；中线采样
+│   ├── utils/StrokeScorer.ets          # 练习评分：对称平均距离 + 起收笔端点约束
 │   ├── utils/StrokeDataLoader.ets      # rawfile 分片加载 + LRU 缓存
 │   └── components/
 │       ├── TianZiGe.ets                # 田字格（外框 + 十字虚线）
 │       └── StrokeCanvas.ets            # 笔顺绘制：静态层 + 动画层
 └── features/
     ├── char-list/pages/CharListPage.ets
-    └── char-detail/pages/CharDetailPage.ets
+    ├── char-detail/pages/CharDetailPage.ets
+    └── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 按笔提交校验
 entry/src/main/resources/rawfile/
 ├── strokes/index.json                  # 9574 字表 + 笔画数
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据
@@ -29,6 +31,7 @@ entry/src/main/resources/rawfile/
 tools/
 ├── extract-strokes.mjs                 # 数据管线：hanzi-writer-data → rawfile
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
+├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
 └── build-and-sign.sh                   # 编译 + 签名（+ 装机）
 ```
 
@@ -68,3 +71,12 @@ node tools/extract-strokes.mjs --source DIR  # 或指定已解包目录
 ```bash
 node tools/preview-render.mjs   # 产物在 tools/.cache/preview/*.png
 ```
+
+## 测试
+
+```bash
+node tools/test-scorer.mjs   # 评分器：贴准/抖动/写歪/写一半/轻点/乱涂 共 14 项断言
+```
+
+脚本会把对应的 `.ets` 源码复制到 `tools/.cache/*.ts` 后由 node 直接执行
+（TypeScript 直跑），保证测的就是设备上跑的同一份实现。
