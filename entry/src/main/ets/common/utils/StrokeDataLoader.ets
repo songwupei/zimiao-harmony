@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
-import { util } from '@kit.ArkTS';
 import { Logger } from './Logger';
+import { RawFile } from './RawFile';
 
 /** 单字笔画数据（字形坐标系 1024×1024，y 轴朝上） */
 export interface CharStrokeData {
@@ -61,7 +61,7 @@ export class StrokeDataLoader {
   }
 
   private async readIndex(context: common.Context): Promise<void> {
-    const text: string = await StrokeDataLoader.readRawText(context, 'strokes/index.json');
+    const text: string = await RawFile.readText(context, 'strokes/index.json');
     const json: IndexJson = JSON.parse(text) as IndexJson;
     this.chars = json.chars;
     this.strokeCounts = json.strokeCounts;
@@ -101,7 +101,7 @@ export class StrokeDataLoader {
   }
 
   private async loadShard(context: common.Context, name: string): Promise<Map<string, CharStrokeData>> {
-    const text: string = await StrokeDataLoader.readRawText(context, `strokes/${name}.json`);
+    const text: string = await RawFile.readText(context, `strokes/${name}.json`);
     const json: ShardJson = JSON.parse(text) as ShardJson;
     const map: Map<string, CharStrokeData> = new Map();
     for (let i = 0; i < json.chars.length; i++) {
@@ -123,11 +123,5 @@ export class StrokeDataLoader {
       this.shardOrder.splice(i, 1);
     }
     this.shardOrder.push(name);
-  }
-
-  private static async readRawText(context: common.Context, path: string): Promise<string> {
-    const bytes: Uint8Array = await context.resourceManager.getRawFileContent(path);
-    const decoder: util.TextDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
-    return decoder.decodeToString(bytes);
   }
 }

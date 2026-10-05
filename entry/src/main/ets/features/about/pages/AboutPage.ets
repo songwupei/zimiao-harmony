@@ -1,0 +1,112 @@
+import { common } from '@kit.AbilityKit';
+import { AppConstants } from '../../../common/constants/AppConstants';
+import { RawFile } from '../../../common/utils/RawFile';
+import { Logger } from '../../../common/utils/Logger';
+
+/** 关于页路由参数（无字段，仅为满足 pushPathByName 的 Object 参数） */
+export class AboutRouteParam {
+}
+
+/**
+ * 关于页：版本信息 + 笔画数据来源，附 Arphic Public License 全文
+ *（许可要求随分发提供，文本在 rawfile/licenses/）。
+ */
+@Component
+export struct AboutPage {
+  @State notice: string = '';
+  @State license: string = '';
+  @State loaded: boolean = false;
+
+  aboutToAppear(): void {
+    const ctx: common.Context | undefined = this.getUIContext().getHostContext();
+    if (ctx === undefined) {
+      Logger.error('拿不到 HostContext，许可文本无法加载');
+      return;
+    }
+    Promise.all([
+      RawFile.readText(ctx, 'licenses/STROKE-DATA-NOTICE.txt'),
+      RawFile.readText(ctx, 'licenses/ARPHICPL.TXT')
+    ])
+      .then((texts: string[]) => {
+        this.notice = texts[0];
+        this.license = texts[1];
+        this.loaded = true;
+      })
+      .catch((err: Error) => {
+        Logger.error(`许可文本加载失败：${err.message}`);
+      });
+  }
+
+  @Builder
+  sectionTitle(text: string) {
+    Text(text)
+      .fontSize(15)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+      .width('100%')
+      .margin({ top: 18, bottom: 8 })
+  }
+
+  build() {
+    NavDestination() {
+      Column() {
+        Row() {
+          Text('字苗')
+            .fontSize(28)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          Text('汉字笔顺学习')
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .margin({ left: 10, top: 10 })
+        }
+        .width('100%')
+
+        Text('版本 1.0.0')
+          .fontSize(12)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .width('100%')
+          .margin({ top: 4 })
+
+        if (!this.loaded) {
+          Column() {
+            LoadingProgress().width(36).height(36).color(AppConstants.COLOR_ACCENT)
+          }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+        } else {
+          this.sectionTitle('笔画数据来源与改动说明')
+          Text(this.notice)
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .lineHeight(18)
+            .width('100%')
+            .padding(12)
+            .backgroundColor(AppConstants.COLOR_CARD_BG)
+            .borderRadius(10)
+
+          this.sectionTitle('Arphic Public License 全文')
+          Scroll() {
+            Text(this.license)
+              .fontSize(11)
+              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+              .lineHeight(16)
+              .width('100%')
+              .padding(12)
+              .backgroundColor(AppConstants.COLOR_CARD_BG)
+              .borderRadius(10)
+          }
+          .layoutWeight(1)
+          .scrollBar(BarState.Auto)
+          .align(Alignment.Top)
+          .margin({ bottom: 12 })
+        }
+      }
+      .width('100%')
+      .height('100%')
+      .padding({ left: 16, right: 16, top: 8 })
+    }
+    .title('关于')
+    .backgroundColor(AppConstants.COLOR_PAGE_BG)
+  }
+}

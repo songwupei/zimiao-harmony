@@ -23,7 +23,8 @@ entry/src/main/ets/
 └── features/
     ├── char-list/pages/CharListPage.ets
     ├── char-detail/pages/CharDetailPage.ets
-    └── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 按笔提交校验
+    ├── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 按笔提交校验
+    └── about/pages/AboutPage.ets       # 关于 / 数据来源 / 许可全文
 entry/src/main/resources/rawfile/
 ├── strokes/index.json                  # 9574 字表 + 笔画数
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据
@@ -53,7 +54,8 @@ source ~/harmony/env.sh
 ## 数据管线
 
 笔画数据来自 `hanzi-writer-data`（Make Me a Hanzi 衍生，**Arphic Public License**，
-可商用但要附许可文件并注明改动，应用内已随附 `rawfile/licenses/`）。
+可商用但要附许可文件并注明改动）。许可文本随包放在 `rawfile/licenses/`，
+应用内「关于」页会展示全文。
 
 ```bash
 node tools/extract-strokes.mjs               # 自动下载（缓存到 tools/.cache）
