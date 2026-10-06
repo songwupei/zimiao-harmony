@@ -45,6 +45,12 @@ export struct StrokeCanvas {
   private animStartMs: number = 0;
   private animDurMs: number = 0;
 
+  /** 落墨过渡：写完的笔画朱砂渐隐，露出底下的墨色（避免"白的一下跳出来"） */
+  private progress: number = 0;
+  private fadeIndex: number = -1;
+  private fadeStartMs: number = 0;
+  private fadeTimerId: number = -1;
+
   aboutToAppear(): void {
     this.paths = this.charData.strokes.map((s: string) => {
       const cmds: PathCmd[] = PathParser.parse(s);
@@ -89,8 +95,7 @@ export struct StrokeCanvas {
 
   private onThemeChanged(): void {
     this.redrawDone();
-    // 动画层在下一帧用新配色重画
-    this.clearAnimLayer();
+    this.redrawAnimLayer(this.animIndex >= 0 ? this.progress : -1);
   }
 
   private onPlayToken(): void {
@@ -119,37 +124,77 @@ export struct StrokeCanvas {
   // ---------- 动画 ----------
 
   private startAnimation(from: number): void {
-    this.stopAnim();
+    // 只停当前笔的计时器，不清动画层：上一笔可能还在落墨淡出
+    this.clearTimer();
+    this.animIndex = -1;
     if (from < 0 || from >= this.paths.length) {
+      this.stopAnim();
       this.onPlayFinished();
       return;
     }
     this.animIndex = from;
+    this.progress = 0;
     this.animStartMs = Date.now();
     const len: number = this.medianLens[from];
     const base: number = Math.min(AppConstants.ANIM_MAX_MS,
       Math.max(AppConstants.ANIM_MIN_MS, len * AppConstants.ANIM_MS_PER_UNIT));
     this.animDurMs = base / Math.max(0.25, this.speed);
     this.onStrokeStart(from);
-    this.drawAnimFrame(0);
+    this.redrawAnimLayer(0);
     this.timerId = setInterval(() => {
       const t: number = (Date.now() - this.animStartMs) / this.animDurMs;
       if (t >= 1) {
-        this.drawAnimFrame(1);
+        this.progress = 1;
+        this.redrawAnimLayer(1);
         this.clearTimer();
         const finished: number = this.animIndex;
         this.animIndex = -1;
+        this.startFade(finished); // 朱砂淡出，父组件同时把这一笔画成墨色
         this.onStrokeDone(finished);
       } else {
-        this.drawAnimFrame(t);
+        this.progress = t;
+        this.redrawAnimLayer(t);
       }
     }, AppConstants.FRAME_INTERVAL_MS);
   }
 
   private stopAnim(): void {
     this.clearTimer();
+    this.stopFade();
     this.animIndex = -1;
     this.clearAnimLayer();
+  }
+
+  // ---------- 落墨过渡 ----------
+
+  private startFade(index: number): void {
+    this.stopFadeTimer();
+    this.fadeIndex = index;
+    this.fadeStartMs = Date.now();
+    // 下一笔若马上开始，笔画计时器会顺带重绘淡出层；
+    // 最后一笔没有后续计时器，用独立计时器把它淡完
+    this.fadeTimerId = setInterval(() => {
+      const t: number = (Date.now() - this.fadeStartMs) / AppConstants.ANIM_SETTLE_MS;
+      if (this.fadeIndex < 0 || t >= 1) {
+        this.fadeIndex = -1;
+        this.stopFadeTimer();
+      }
+      if (this.animIndex < 0) {
+        this.redrawAnimLayer(-1);
+      }
+    }, AppConstants.FRAME_INTERVAL_MS);
+  }
+
+  private stopFadeTimer(): void {
+    if (this.fadeTimerId !== -1) {
+      clearInterval(this.fadeTimerId);
+      this.fadeTimerId = -1;
+    }
+  }
+
+  private stopFade(): void {
+    this.stopFadeTimer();
+    this.fadeIndex = -1;
   }
 
   private clearTimer(): void {
@@ -168,8 +213,12 @@ export struct StrokeCanvas {
     ctx.clearRect(0, 0, ctx.width, ctx.height);
   }
 
-  private drawAnimFrame(progress: number): void {
-    if (!this.animReady || this.animIndex < 0) {
+  /**
+   * 重绘动画层：正在落墨淡出的笔画 + 正在书写的笔画。
+   * progress = -1 表示当前没有正在书写的笔画（只画淡出层）。
+   */
+  private redrawAnimLayer(progress: number): void {
+    if (!this.animReady) {
       return;
     }
     const ctx: CanvasRenderingContext2D = this.animCtx;
@@ -181,6 +230,24 @@ export struct StrokeCanvas {
     }
     GlyphTransform.applyTo(ctx, size);
 
+    // 1) 落墨过渡中：朱砂渐隐（底下 done 层已是墨色）
+    if (this.fadeIndex >= 0) {
+      const ft: number = (Date.now() - this.fadeStartMs) / AppConstants.ANIM_SETTLE_MS;
+      if (ft >= 1) {
+        this.fadeIndex = -1;
+      } else {
+        ctx.save();
+        ctx.globalAlpha = 1 - ft;
+        ctx.fillStyle = AppConstants.COLOR_STROKE_ANIM;
+        ctx.fill(this.paths[this.fadeIndex]);
+        ctx.restore();
+      }
+    }
+
+    // 2) 正在书写的笔画
+    if (progress < 0 || this.animIndex < 0) {
+      return;
+    }
     ctx.save();
     ctx.fillStyle = AppConstants.COLOR_STROKE_ANIM;
     ctx.fill(this.paths[this.animIndex]);
