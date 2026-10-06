@@ -194,7 +194,8 @@ export struct PracticePage {
     this.settlePoints = trace;
     this.settleStart = Date.now();
     this.settleTimerId = setInterval(() => {
-      const t: number = (Date.now() - this.settleStart) / 220;
+      // 与详情页同一个"落墨"时长常数（AppConstants.ANIM_SETTLE_MS）
+      const t: number = (Date.now() - this.settleStart) / AppConstants.ANIM_SETTLE_MS;
       if (t >= 1) {
         this.stopSettle();
         this.drawLive();
