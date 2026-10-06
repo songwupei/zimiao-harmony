@@ -3,6 +3,7 @@ import { CharListPage } from '../features/char-list/pages/CharListPage';
 import { CharDetailPage, CharRouteParam } from '../features/char-detail/pages/CharDetailPage';
 import { PracticePage } from '../features/practice/pages/PracticePage';
 import { AboutPage } from '../features/about/pages/AboutPage';
+import { PrivacyPage } from '../features/about/pages/PrivacyPage';
 
 /**
  * 首页：Navigation 路由壳。
@@ -31,6 +32,8 @@ struct Index {
       PracticePage({ char: (param as CharRouteParam).char })
     } else if (name === 'About') {
       AboutPage()
+    } else if (name === 'Privacy') {
+      PrivacyPage()
     }
   }
 

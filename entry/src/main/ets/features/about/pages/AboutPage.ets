@@ -13,6 +13,7 @@ export class AboutRouteParam {
  */
 @Component
 export struct AboutPage {
+  @Consume('navStack') navStack: NavPathStack;
   @State notice: string = '';
   @State dictNotice: string = '';
   @State license: string = '';
@@ -72,11 +73,21 @@ export struct AboutPage {
         }
         .width('100%')
 
-        Text('版本 0.2.0')
-          .fontSize(12)
-          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-          .width('100%')
-          .margin({ top: 4 })
+        Row() {
+          Text('版本 0.2.0')
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          Text('隐私政策')
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+            .margin({ left: 14 })
+            .padding({ top: 2, bottom: 2, left: 2, right: 2 })
+            .onClick(() => {
+              this.navStack.pushPathByName('Privacy', new AboutRouteParam());
+            })
+        }
+        .width('100%')
+        .margin({ top: 4 })
 
         if (!this.loaded) {
           Column() {

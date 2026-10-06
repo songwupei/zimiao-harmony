@@ -25,7 +25,9 @@ entry/src/main/ets/
     ├── char-list/pages/CharListPage.ets
     ├── char-detail/pages/CharDetailPage.ets
     ├── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 按笔提交校验
-    └── about/pages/AboutPage.ets       # 关于 / 数据来源 / 许可全文
+    └── about/pages/
+        ├── AboutPage.ets               # 关于 / 数据来源 / 许可全文
+        └── PrivacyPage.ets             # 隐私政策（文本与商店提审同源）
 entry/src/main/resources/rawfile/
 ├── strokes/index.json                  # 9574 字表 + 笔画数
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据
@@ -38,7 +40,8 @@ tools/
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
 ├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
 ├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
-└── build-and-sign.sh                   # 编译 + 签名（+ 装机）
+├── build-and-sign.sh                   # 编译 + 签名（+ 装机，自用/调试线）
+└── build-release.sh                    # 发布构建（发布证书优先，含发布不变式自查）
 ```
 
 ## 构建 / 装机
@@ -51,10 +54,21 @@ source ~/harmony/env.sh
 
 # 编译 + 签名 + 装到手机（需要 signature/zimiao-debug.p7b，见 signature/README.md）
 ./tools/build-and-sign.sh --install
+
+# 发布构建（release 模式；有发布证书则用发布签名，没有则降级并警告）
+./tools/build-release.sh
 ```
 
 设备用无线调试时先 `hdc tconn <ip>:<端口>`。装机后启动：
 `hdc shell aa start -a EntryAbility -b com.songwupei.zimiao`。
+
+## 上架准备
+
+- 提审材料（介绍文案/隐私要点/内容分级/截图清单/提审清单）：`docs/上架提审材料.md`
+- 隐私政策：应用内「关于 → 隐私政策」，正文与商店用文本同源
+  （`rawfile/licenses/PRIVACY-POLICY.txt`）
+- 发布签名：AGC 的发布证书 + 发布 Profile 放到 `signature/zimiao-release.{cer,p7b}`
+  后 `build-release.sh` 自动启用；当前仅有调试签名（只能自装/邀请测试）
 
 ## 数据管线
 
