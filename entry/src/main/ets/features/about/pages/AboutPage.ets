@@ -72,7 +72,7 @@ export struct AboutPage {
         }
         .width('100%')
 
-        Text('版本 0.1.0')
+        Text('版本 0.2.0')
           .fontSize(12)
           .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
           .width('100%')
