@@ -66,10 +66,10 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
   再 `globalCompositeOperation = 'destination-in'`，用沿中线推进的粗折线（带宽 150/1024）
   做遮罩求交。进度 ≥ 0.93 时直接整笔落墨，抹掉遮罩前缘毛刺。
   这样得到的运笔视觉接近 hanzi-writer，且不依赖 OffscreenCanvas。
-- **详情页 = 描红字帖（用户定的）**：动画里所有笔画（含已写完的）都用朱砂，
-  写完不变色，播完整字全红。完成后无需任何过渡——done 层与动画层同色直接衔接，
-  肉眼看不出切换（也就不存在"白色又画一遍"和"最后一笔残留"的问题，相关淡出代码已删）。
-  **练习页保留"落墨成墨色"**：那是用户自己的笔迹，通过后落墨为墨色是另一件事。
+- **落墨过渡**：一笔写完不再瞬间由朱变墨，朱砂在 180ms 里淡出、露出底下 done 层的
+  墨色（`ANIM_SETTLE_MS`）。淡出与下一笔的起笔重叠，动画层 `redrawAnimLayer`
+  同时画"淡出中的上一笔"和"书写中的当前笔"；最后一笔没有后续计时器，
+  由独立 fade 计时器收尾（同时修掉了"最后一笔画完朱砂残留在动画层"的旧 bug）。
 - **动画接力**：父页在 `onStrokeDone` 里递增 `playToken` 触发下一笔（子组件不做连播调度）。
 - **离线验证**：`tools/preview-render.mjs` 复用真实 PathParser（node 直接跑 .ets 复制出的 .ts）
   生成 SVG 帧转 PNG，装机前已核对过 一/口/永/女/赢 的静态与半程运笔帧（见 tools/.cache/preview）。
