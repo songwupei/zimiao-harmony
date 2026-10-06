@@ -30,6 +30,12 @@ const ZERO_RATIO: number = 0.25;
 const RESAMPLE_STEP: number = 16;
 /** 起笔/收笔必须落在中线端点的这个比例半径内，否则视为没写完整 */
 const ENDPOINT_RATIO: number = 0.20;
+/** 中线首尾距离小于该值（字形单位）视为"点"，方向无意义、不校验方向 */
+const DIRECTION_MIN_SPAN: number = 120;
+/** 起点到中线的末端比到起点近到这个比例以下，视为反着起笔 */
+const DIRECTION_START_RATIO: number = 0.6;
+/** 首尾向量与中线首尾向量的余弦低于该值，视为反向 */
+const DIRECTION_COS: number = -0.35;
 
 export class StrokeScorer {
   static evaluate(userPts: number[][], median: number[][]): ScoreResult {
@@ -54,12 +60,47 @@ export class StrokeScorer {
       pass = false;
       score = Math.min(rawScore, 55);
       hint = `这一笔没写完整（贴合 ${rawScore}）`;
+    } else if (pass && StrokeScorer.isReversed(userPts, median)) {
+      // 倒着写：距离上"贴"得很好，但方向反了——对教笔顺是硬伤，必须拦下
+      pass = false;
+      score = Math.min(rawScore, 55);
+      hint = '笔顺反了：这一笔要从另一头起笔';
     } else if (pass) {
       hint = rawScore >= 85 ? '这一笔很漂亮' : '写对了，继续';
     } else {
       hint = `还不太贴（贴合 ${rawScore}），对着深色笔画再试试`;
     }
     return new ScoreResult(pass, score, avg, hint);
+  }
+
+  /**
+   * 是否反着写：同时满足
+   * ① 用户起点明显更靠近中线的末端（而不是起点）；
+   * ② 用户首尾向量的方向与中线首尾向量相反（余弦明显为负）。
+   * 两个条件都要满足才判反向，避免对孩子的手写抖动/回勾误伤；
+   * 短笔画（点）首尾距离太小，方向无意义，直接放行。
+   */
+  static isReversed(userPts: number[][], median: number[][]): boolean {
+    const mStart: number[] = median[0];
+    const mEnd: number[] = median[median.length - 1];
+    const span: number = StrokeScorer.dist(mStart, mEnd);
+    if (span < DIRECTION_MIN_SPAN) {
+      return false;
+    }
+    const uStart: number[] = userPts[0];
+    const uEnd: number[] = userPts[userPts.length - 1];
+    const dStartStart: number = StrokeScorer.dist(uStart, mStart);
+    const dStartEnd: number = StrokeScorer.dist(uStart, mEnd);
+    const ux: number = uEnd[0] - uStart[0];
+    const uy: number = uEnd[1] - uStart[1];
+    const uLen: number = Math.sqrt(ux * ux + uy * uy);
+    if (uLen < 1) {
+      return false;
+    }
+    const mx: number = mEnd[0] - mStart[0];
+    const my: number = mEnd[1] - mStart[1];
+    const cos: number = (ux * mx + uy * my) / (uLen * span);
+    return dStartEnd < dStartStart * DIRECTION_START_RATIO && cos < DIRECTION_COS;
   }
 
   /** 点到折线的平均最短距离 */

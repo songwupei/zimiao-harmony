@@ -70,8 +70,13 @@ check('一', StrokeScorer.evaluate(scribble(30), yi), false);
 console.log('— 只有两三个点（手指轻点）');
 check('一', StrokeScorer.evaluate([[300, 400], [320, 420]], yi), false);
 
-console.log('— 已知局限：倒着描（当前会通过，v2 加方向约束）');
-check('一', StrokeScorer.evaluate(densify(yi).reverse(), yi), true);
+console.log('— 倒着描（方向校验：必须拒绝）');
+check('一', StrokeScorer.evaluate(densify(yi).reverse(), yi), false);
+check('永·竖钩', StrokeScorer.evaluate(densify(yong2).reverse(), yong2), false);
+
+console.log('— 点（首尾太近，不判方向，照常通过）');
+const dian = loadChar('永').medians[0];
+check('永·点', StrokeScorer.evaluate(densify(dian), dian), true);
 
 console.log(failures === 0 ? '\n全部断言通过' : `\n${failures} 个断言失败`);
 process.exit(failures === 0 ? 0 : 1);
