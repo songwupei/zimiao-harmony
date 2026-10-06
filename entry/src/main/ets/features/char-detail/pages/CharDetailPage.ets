@@ -33,9 +33,8 @@ export struct CharDetailPage {
   @State current: number = 0;
   /** 自增 → 画布停止动画并清空顶层 */
   @State stopToken: number = 0;
-  /** 自增 → 画布从 playFrom 开始播放 */
+  /** 自增 → 画布从第 0 笔开始播放并自行接力 */
   @State playToken: number = 0;
-  @State playFrom: number = 0;
   @State playing: boolean = false;
   /** 字头小注（拼音 / 部首） */
   @State pinyin: string = '';
@@ -90,8 +89,7 @@ export struct CharDetailPage {
     this.drawn = 0;
     this.current = 0;
     this.stopToken++;
-    this.playFrom = 0;
-    this.playToken++;
+    this.playToken++; // 画布从第 0 笔开始并自行接力
   }
 
   private reset(): void {
@@ -156,21 +154,13 @@ export struct CharDetailPage {
                 drawnStrokes: this.drawn,
                 stopToken: this.stopToken,
                 playToken: this.playToken,
-                playFrom: this.playFrom,
                 speed: this.speed,
                 onStrokeStart: (index: number) => {
                   this.current = index;
                 },
                 onStrokeDone: (index: number) => {
+                  // 逐笔接力由画布自己完成，这里只维护计数与墨色
                   this.drawn = index + 1;
-                  if (this.playing) {
-                    if (index + 1 < this.total()) {
-                      this.playFrom = index + 1;
-                      this.playToken++;
-                    } else {
-                      this.playing = false;
-                    }
-                  }
                 },
                 onPlayFinished: () => {
                   this.playing = false;

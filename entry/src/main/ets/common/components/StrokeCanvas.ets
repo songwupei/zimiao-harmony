@@ -11,7 +11,10 @@ import { GlyphTransform } from '../utils/GlyphTransform';
  * 命令接口（父组件通过 @Prop + @Watch 驱动）：
  *   drawnStrokes  静态绘制前 n 笔
  *   stopToken     自增 → 停止动画、清空顶层
- *   playToken     自增 → 从 playFrom 开始逐笔播放（父组件在 onStrokeDone 里接力下一笔）
+ *   playToken     自增 → 从第 0 笔开始播放；**逐笔接力由画布自己完成**
+ *                 （完成一笔后同一 tick 直接开始下一笔，不经过父组件状态往返——
+ *                  曾经的"父组件传下一笔序号"方案里，@Prop 按声明顺序同步，
+ *                  playToken 的 @Watch 会先于序号属性更新触发，导致每次都重播上一笔）
  */
 @Component
 export struct StrokeCanvas {
@@ -20,7 +23,6 @@ export struct StrokeCanvas {
   @Prop @Watch('onDrawnChanged') drawnStrokes: number = 0;
   @Prop @Watch('onStopToken') stopToken: number = 0;
   @Prop @Watch('onPlayToken') playToken: number = 0;
-  @Prop playFrom: number = 0;
   @Prop speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重绘（值本身没用，只看变化） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
@@ -45,8 +47,11 @@ export struct StrokeCanvas {
   private animStartMs: number = 0;
   private animDurMs: number = 0;
 
-  /** 落墨过渡：写完的笔画朱砂渐隐，露出底下的墨色（避免"白的一下跳出来"） */
+  /** 当前笔画进度（0..1） */
   private progress: number = 0;
+  /** 是否处于连播中：画布自己负责一笔接一笔（不依赖父组件的状态往返） */
+  private chaining: boolean = false;
+  /** 落墨过渡：写完的笔画朱砂渐隐，露出底下的墨色 */
   private fadeIndex: number = -1;
   private fadeStartMs: number = 0;
   private fadeTimerId: number = -1;
@@ -99,7 +104,8 @@ export struct StrokeCanvas {
   }
 
   private onPlayToken(): void {
-    this.startAnimation(this.playFrom);
+    this.chaining = true;
+    this.startAnimation(0);
   }
 
   private redrawDone(): void {
@@ -132,6 +138,10 @@ export struct StrokeCanvas {
       this.onPlayFinished();
       return;
     }
+    if (from === 0) {
+      // 新一轮播放：清掉落墨临时状态
+      this.stopFade();
+    }
     this.animIndex = from;
     this.progress = 0;
     this.animStartMs = Date.now();
@@ -151,6 +161,13 @@ export struct StrokeCanvas {
         this.animIndex = -1;
         this.startFade(finished); // 朱砂淡出，父组件同时把这一笔画成墨色
         this.onStrokeDone(finished);
+        // 画布自己接力下一笔：同一 tick 开始，不等父组件状态往返
+        if (this.chaining && finished + 1 < this.paths.length) {
+          this.startAnimation(finished + 1);
+        } else if (this.chaining) {
+          this.chaining = false;
+          this.onPlayFinished();
+        }
       } else {
         this.progress = t;
         this.redrawAnimLayer(t);
@@ -159,6 +176,7 @@ export struct StrokeCanvas {
   }
 
   private stopAnim(): void {
+    this.chaining = false;
     this.clearTimer();
     this.stopFade();
     this.animIndex = -1;
