@@ -96,8 +96,8 @@ export class AppConstants {
   static readonly STROKE_BAND_WIDTH: number = 150;
   /** 动画遮罩带宽下限：再小的点也要有可见的运笔过程 */
   static readonly STROKE_BAND_MIN_WIDTH: number = 64;
-  /** 写完一笔后朱砂淡出的时长（毫秒）——"落墨"过渡 */
-  static readonly ANIM_SETTLE_MS: number = 100;
+  /** 写完一笔后朱砂淡出的时长（毫秒）：10 = 几乎瞬切，调大则更"落墨" */
+  static readonly ANIM_SETTLE_MS: number = 10;
   /** 默认播放速度倍率 */
   static readonly DEFAULT_SPEED: number = 1;
 }
