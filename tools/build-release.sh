@@ -24,10 +24,17 @@ echo "==> release 模式编译（$VERSION）"
 hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon
 
 # ---- 选签名材料：发布优先 ----
-if [ -f "$SIG_DIR/zimiao-release.p7b" ] && [ -f "$SIG_DIR/zimiao-release.cer" ]; then
+# Profile 命名兼容：zimiao-release.p7b / zimiaoRelease.p7b 都可以
+if [ -f "$SIG_DIR/zimiao-release.p7b" ]; then
   PROFILE="$SIG_DIR/zimiao-release.p7b"
+elif [ -f "$SIG_DIR/zimiaoRelease.p7b" ]; then
+  PROFILE="$SIG_DIR/zimiaoRelease.p7b"
+else
+  PROFILE=""
+fi
+if [ -n "$PROFILE" ] && [ -f "$SIG_DIR/zimiao-release.cer" ]; then
   CERT="$SIG_DIR/zimiao-release.cer"
-  echo "==> 使用发布证书/Profile 签名"
+  echo "==> 使用发布证书/Profile 签名（$PROFILE）"
 else
   PROFILE="$SIG_DIR/zimiao-debug.p7b"
   CERT="$SIG_DIR/zimiao-debug.cer"
@@ -72,11 +79,12 @@ ls -lh "$OUT"
 echo "==> 已归档：$OUT"
 
 # ---- App Pack（.app，提审要的是这个）。只有发布材料就位时才产出 ----
-if [ -f "$SIG_DIR/zimiao-release.p7b" ]; then
+if [ -n "$PROFILE" ] && [ "$PROFILE" != "$SIG_DIR/zimiao-debug.p7b" ]; then
   echo "==> 打 App Pack（.app）"
   hvigorw assembleApp --no-daemon 2>&1 | grep -E "BUILD|ERROR" | tail -2
-  APP_UNSIGNED="build/outputs/default/zimiao-default-unsigned.app"
-  APP_SIGNED="build/outputs/default/zimiao-default-release.app"
+  # 产物名带工程名（zimiao-app-*.app），动态查找而不是硬编码
+  APP_UNSIGNED="$(ls build/outputs/default/*-unsigned.app 2>/dev/null | head -1)"
+  APP_SIGNED="${APP_UNSIGNED/-unsigned/-release}"
   if [ -f "$APP_UNSIGNED" ]; then
     java -jar "$SIGN_TOOL" sign-app \
       -mode localSign -signAlg SHA256withECDSA \

@@ -5,7 +5,7 @@
 
 ## 一、上架线（AGC / 主体侧）
 
-- [ ] **AGC 建应用**：包名 `com.songwupei.zimiao`（应用名：字苗）
+- [x] **AGC 建应用**：包名 `com.songwupei.zimiao`（2026-10-06，随发布 Profile 一并确认）
 - [x] **发布证书已定位**（2026-10-06）：`habit-racetrack-harmony/signature/habit-push.cer`
       就是 AGC 签发的**发布证书**，私钥在同目录 `habit-debug.p12`（公钥已验证匹配）——
       **账号级可复用**，字苗 不需要新办证书。
@@ -14,11 +14,13 @@
       下载后放 `signature/zimiao-release.p7b`；
       连同 `habit-push.cer` 复制为 `signature/zimiao-release.cer` 即可
       （`build-release.sh` 会自动改用发布签名并产出提审用的 .app）
-- [ ] 把发布材料放进 `signature/zimiao-release.cer` + `signature/zimiao-release.p7b`
-      → `tools/build-release.sh` 会自动改用发布签名（会自动检查包内无 INTERNET 权限）
+- [x] 发布材料就位（2026-10-06）：`signature/zimiaoRelease.p7b` + `signature/zimiao-release.cer`
+      → `tools/build-release.sh` 已切换发布签名，**提审整包已产出**：
+      `~/harmony/releases/字苗-1.0.0-20261006-1538.app`（14.5MB，verify 通过）
 - [ ] 确认 **APP 备案**：AGC 提审流程里是否需要备案号？（咿呀毅芽的提审清单里没写，
       如果那次没有要，字苗大概率也不用，但值得在 AGC 里看一眼）
-- [ ] **邀请测试**一轮（`tools/build-release.sh --install` 装给自己先用）
+- [ ] **上传提审包**：AGC → 版本管理 → 上传上面那个 .app → 提审
+- [ ] **邀请测试**一轮（注意：邀请测试也要用发布签名的 .app 上传；自装用调试签名那版）
 - [ ] 拍**提审截图**（≥3 张：列表/详情动画/练习，深浅色各一套；拍摄命令见
       `docs/上架提审材料.md`）→ 提交提审（文案/分级/隐私要点都在那份文档里）
       - 进行中（2026-10-06）：深色已有 2 张（`~/harmony/screenshots/字苗/`：
