@@ -65,12 +65,39 @@ fi
 echo "==> 自查通过：发布包未申请网络权限"
 
 mkdir -p "$HOME/harmony/releases"
-OUT="$HOME/harmony/releases/字苗-$VERSION-$(date +%Y%m%d-%H%M).hap"
+STAMP="$(date +%Y%m%d-%H%M)"
+OUT="$HOME/harmony/releases/字苗-$VERSION-$STAMP.hap"
 cp "$SIGNED" "$OUT"
 ls -lh "$OUT"
 echo "==> 已归档：$OUT"
-echo "   （提审需要 .app 包：拿到发布材料后用 hvigorw assembleApp 出包再签，"
-echo "     流程见 docs/上架提审材料.md）"
+
+# ---- App Pack（.app，提审要的是这个）。只有发布材料就位时才产出 ----
+if [ -f "$SIG_DIR/zimiao-release.p7b" ]; then
+  echo "==> 打 App Pack（.app）"
+  hvigorw assembleApp --no-daemon 2>&1 | grep -E "BUILD|ERROR" | tail -2
+  APP_UNSIGNED="build/outputs/default/zimiao-default-unsigned.app"
+  APP_SIGNED="build/outputs/default/zimiao-default-release.app"
+  if [ -f "$APP_UNSIGNED" ]; then
+    java -jar "$SIGN_TOOL" sign-app \
+      -mode localSign -signAlg SHA256withECDSA \
+      -appCertFile "$CERT" -profileFile "$PROFILE" \
+      -inFile "$APP_UNSIGNED" -outFile "$APP_SIGNED" -inForm zip \
+      -keystoreFile "$SIG_DIR/zimiao-debug.p12" -keyAlias "habit-debug" \
+      -keyPwd "$PWD_SIG" -keystorePwd "$PWD_SIG" 2>&1 | tail -3
+    TMPV="$(mktemp -d)"
+    java -jar "$SIGN_TOOL" verify-app -inFile "$APP_SIGNED" \
+      -outCertChain "$TMPV/c.cer" -outProfile "$TMPV/p.p7b" 2>&1 | tail -2
+    rm -rf "$TMPV"
+    APP_DEST="$HOME/harmony/releases/字苗-$VERSION-$STAMP.app"
+    cp "$APP_SIGNED" "$APP_DEST"
+    ls -lh "$APP_DEST"
+    echo "==> 上架整包（提审用）：$APP_DEST"
+  else
+    echo "!! 没找到 .app（检查 assembleApp 输出路径：build/outputs/default/）" >&2
+  fi
+else
+  echo "   （发布材料就位后，本脚本会一并产出提审用的 .app 整包）"
+fi
 
 if [ "${1:-}" = "--install" ]; then
   echo "==> 装机（邀请测试用）"

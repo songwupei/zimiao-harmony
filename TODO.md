@@ -6,12 +6,14 @@
 ## 一、上架线（AGC / 主体侧）
 
 - [ ] **AGC 建应用**：包名 `com.songwupei.zimiao`（应用名：字苗）
-- [ ] **发布证书**（账号级，和调试证书是两套）：
-      - 先确认咿呀毅芽的**发布证书**在哪里（`habit-racetrack-harmony/signature/` 里只有 debug 和 push 的）
-      - 找不到就新办：可复用 habit-debug 的密钥库，或重新生成密钥对/CSR
-        （`hap-sign-tool generate-keypair / generate-csr`，需要时让 Claude 出命令）
-      - AGC → 证书管理 → 新增**发布证书**，上传 CSR → 下载 `.cer`
-- [ ] **发布 Profile**：AGC → Profile 管理 → 新增，类型选**发布**（不绑设备）→ 下载 `.p7b`
+- [x] **发布证书已定位**（2026-10-06）：`habit-racetrack-harmony/signature/habit-push.cer`
+      就是 AGC 签发的**发布证书**，私钥在同目录 `habit-debug.p12`（公钥已验证匹配）——
+      **账号级可复用**，字苗 不需要新办证书。
+- [ ] **发布 Profile**（按包名新建，唯一还需在 AGC 办的材料）：
+      AGC → Profile 管理 → 新增，类型选**发布**（不绑设备），选上面那张发布证书 →
+      下载后放 `signature/zimiao-release.p7b`；
+      连同 `habit-push.cer` 复制为 `signature/zimiao-release.cer` 即可
+      （`build-release.sh` 会自动改用发布签名并产出提审用的 .app）
 - [ ] 把发布材料放进 `signature/zimiao-release.cer` + `signature/zimiao-release.p7b`
       → `tools/build-release.sh` 会自动改用发布签名（会自动检查包内无 INTERNET 权限）
 - [ ] 确认 **APP 备案**：AGC 提审流程里是否需要备案号？（咿呀毅芽的提审清单里没写，
