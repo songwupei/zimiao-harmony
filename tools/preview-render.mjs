@@ -11,8 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { syncSources } from './lib/sync-sources.mjs';
 
-syncSources(['PathParser']);
+syncSources(['PathParser', 'GlyphTransform', 'AppConstants', 'Theme']);
 const { PathParser } = await import('./.cache/PathParser.ts');
+const { GlyphTransform } = await import('./.cache/GlyphTransform.ts');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STROKES_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes');
@@ -32,7 +33,8 @@ function loadChar(ch) {
 }
 
 const s = SIZE / GLYPH;
-const tx = (p) => [p[0] * s, SIZE - p[1] * s]; // 与画布 setTransform(s,0,0,-s,0,SIZE) 等价的坐标变换
+// 与设备端一致：含字形纵向修正（见 GlyphTransform）
+const tx = (p) => [p[0] * s, SIZE - (p[1] + GlyphTransform.OFFSET_Y) * s];
 
 function cmdsToSvgPath(cmds) {
   const parts = [];

@@ -1,3 +1,4 @@
+import { AppConstants } from '../common/constants/AppConstants';
 import { CharListPage } from '../features/char-list/pages/CharListPage';
 import { CharDetailPage, CharRouteParam } from '../features/char-detail/pages/CharDetailPage';
 import { PracticePage } from '../features/practice/pages/PracticePage';
@@ -14,6 +15,13 @@ import { AboutPage } from '../features/about/pages/AboutPage';
 @Component
 struct Index {
   @Provide('navStack') navStack: NavPathStack = new NavPathStack();
+  /** 深浅模式切换时重建 */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @State themeVersion: number = 0;
+
+  private onThemeChanged(): void {
+    this.themeVersion++;
+  }
 
   @Builder
   pageMap(name: string, param: object) {
@@ -36,6 +44,6 @@ struct Index {
     .titleMode(NavigationTitleMode.Full)
     .mode(NavigationMode.Stack)
     .navDestination(this.pageMap)
-    .backgroundColor('#F7F5F2')
+    .backgroundColor(AppConstants.COLOR_PAGE_BG)
   }
 }

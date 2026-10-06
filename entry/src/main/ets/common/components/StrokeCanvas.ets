@@ -1,6 +1,7 @@
 import { AppConstants } from '../constants/AppConstants';
 import { CharStrokeData } from '../utils/StrokeDataLoader';
 import { PathCmd, PathParser } from '../utils/PathParser';
+import { GlyphTransform } from '../utils/GlyphTransform';
 
 /**
  * 笔顺绘制画布：两层 Canvas——底层画已完成的笔画，顶层只画正在书写的那一笔。
@@ -21,6 +22,8 @@ export struct StrokeCanvas {
   @Prop @Watch('onPlayToken') playToken: number = 0;
   @Prop playFrom: number = 0;
   @Prop speed: number = AppConstants.DEFAULT_SPEED;
+  /** 深浅模式切换时重绘（值本身没用，只看变化） */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
 
   /** 某一笔开始书写 */
   onStrokeStart: (index: number) => void = (index: number) => {};
@@ -84,6 +87,12 @@ export struct StrokeCanvas {
     this.stopAnim();
   }
 
+  private onThemeChanged(): void {
+    this.redrawDone();
+    // 动画层在下一帧用新配色重画
+    this.clearAnimLayer();
+  }
+
   private onPlayToken(): void {
     this.startAnimation(this.playFrom);
   }
@@ -99,7 +108,7 @@ export struct StrokeCanvas {
     if (size <= 0) {
       return;
     }
-    this.applyTransform(ctx, size);
+    GlyphTransform.applyTo(ctx, size);
     ctx.fillStyle = AppConstants.COLOR_STROKE_DONE;
     const n: number = Math.min(this.drawnStrokes, this.paths.length);
     for (let i = 0; i < n; i++) {
@@ -170,7 +179,7 @@ export struct StrokeCanvas {
     if (size <= 0) {
       return;
     }
-    this.applyTransform(ctx, size);
+    GlyphTransform.applyTo(ctx, size);
 
     ctx.save();
     ctx.fillStyle = AppConstants.COLOR_STROKE_ANIM;
@@ -205,9 +214,4 @@ export struct StrokeCanvas {
     ctx.restore();
   }
 
-  /** 字形坐标（1024，y 朝上）→ 画布坐标（size，y 朝下） */
-  private applyTransform(ctx: CanvasRenderingContext2D, size: number): void {
-    const s: number = size / AppConstants.GLYPH_SIZE;
-    ctx.setTransform(s, 0, 0, -s, 0, size);
-  }
 }

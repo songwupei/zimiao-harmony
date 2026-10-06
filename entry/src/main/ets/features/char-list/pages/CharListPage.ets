@@ -85,6 +85,13 @@ export struct CharListPage {
   /** 必须是 @State：加载完成晚于首帧，普通成员不会触发这一行的重算 */
   @State strokeChoices: number[] = [];
   private source: CharListSource = new CharListSource();
+  /** 深浅模式切换时重建（颜色 getter 重新求值） */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @State themeVersion: number = 0;
+
+  private onThemeChanged(): void {
+    this.themeVersion++;
+  }
 
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();
@@ -247,7 +254,7 @@ export struct CharListPage {
         Row() {
           Text(this.filterRadical.length > 0 ? `部首 ${this.filterRadical}` : '部首 ▾')
             .fontSize(13)
-            .fontColor(this.filterRadical.length > 0 ? Color.White : AppConstants.COLOR_TEXT_PRIMARY)
+            .fontColor(this.filterRadical.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
             .backgroundColor(this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
             .border({ width: 1, color: this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
             .borderRadius(8)
@@ -262,7 +269,7 @@ export struct CharListPage {
           // 笔画：和部首一样的入口，点开在面板里选
           Text(this.filterStrokes > 0 ? `笔画 ${this.filterStrokes}` : '笔画 ▾')
             .fontSize(13)
-            .fontColor(this.filterStrokes > 0 ? Color.White : AppConstants.COLOR_TEXT_PRIMARY)
+            .fontColor(this.filterStrokes > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
             .backgroundColor(this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
             .border({ width: 1, color: this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
             .borderRadius(8)

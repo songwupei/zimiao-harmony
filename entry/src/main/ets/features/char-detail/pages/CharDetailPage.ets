@@ -42,6 +42,13 @@ export struct CharDetailPage {
   @State radical: string = '';
 
   private speed: number = AppConstants.DEFAULT_SPEED;
+  /** 深浅模式切换时重建（颜色 getter 重新求值；画布由 StrokeCanvas 自己重绘） */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @State themeVersion: number = 0;
+
+  private onThemeChanged(): void {
+    this.themeVersion++;
+  }
 
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();
@@ -219,7 +226,7 @@ export struct CharDetailPage {
               .height(46)
               .layoutWeight(1)
               .backgroundColor(AppConstants.COLOR_INK)
-              .fontColor(Color.White)
+              .fontColor(AppConstants.COLOR_ON_INK)
               .enabled(!this.playing)
               .onClick(() => this.play())
 

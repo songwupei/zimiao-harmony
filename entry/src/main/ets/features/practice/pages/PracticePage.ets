@@ -3,6 +3,7 @@ import { AppConstants } from '../../../common/constants/AppConstants';
 import { CharStrokeData, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { PathCmd, PathParser } from '../../../common/utils/PathParser';
+import { GlyphTransform } from '../../../common/utils/GlyphTransform';
 import { ScoreResult, StrokeScorer } from '../../../common/utils/StrokeScorer';
 import { TianZiGe } from '../../../common/components/TianZiGe';
 
@@ -46,8 +47,16 @@ export struct PracticePage {
   private settleStart: number = 0;
   private settlePoints: number[][] = [];
 
+  /** 深浅模式切换时重绘（值本身没用，只看变化） */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+
   aboutToDisappear(): void {
     this.stopSettle();
+  }
+
+  private onThemeChanged(): void {
+    this.redrawBg();
+    this.drawLive();
   }
 
   aboutToAppear(): void {
@@ -85,10 +94,9 @@ export struct PracticePage {
     this.side = Math.min(this.bgCtx.width, this.bgCtx.height);
   }
 
-  /** 屏幕坐标（vp）→ 字形坐标（1024，y 朝上） */
+  /** 屏幕坐标（vp）→ 字形坐标（与画布同一套变换，含纵向修正） */
   private toGlyph(x: number, y: number): number[] {
-    const k: number = AppConstants.GLYPH_SIZE / this.side;
-    return [x * k, (this.side - y) * k];
+    return GlyphTransform.toGlyph(x, y, this.side);
   }
 
   // ---------- 触摸采集 ----------
@@ -234,8 +242,7 @@ export struct PracticePage {
     const ctx: CanvasRenderingContext2D = this.bgCtx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.width, ctx.height);
-    const k: number = this.side / AppConstants.GLYPH_SIZE;
-    ctx.setTransform(k, 0, 0, -k, 0, this.side);
+    GlyphTransform.applyTo(ctx, this.side);
 
     // 淡灰底图：整字，当前要写的那一笔稍深
     for (let i = 0; i < this.paths.length; i++) {
@@ -353,7 +360,7 @@ export struct PracticePage {
               .height(46)
               .width('100%')
               .backgroundColor(AppConstants.COLOR_INK)
-              .fontColor(Color.White)
+              .fontColor(AppConstants.COLOR_ON_INK)
               .onClick(() => this.again())
           } else {
             Row() {
@@ -364,7 +371,7 @@ export struct PracticePage {
                 .height(46)
                 .layoutWeight(1)
                 .backgroundColor(AppConstants.COLOR_INK)
-                .fontColor(Color.White)
+                .fontColor(AppConstants.COLOR_ON_INK)
                 .enabled(this.hasPending)
                 .onClick(() => this.submit())
 

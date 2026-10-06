@@ -8,6 +8,12 @@ import { AppConstants } from '../constants/AppConstants';
 export struct TianZiGe {
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private ctx: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
+  /** 深浅模式切换时重绘（值本身没用，只看变化） */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+
+  private onThemeChanged(): void {
+    this.draw();
+  }
 
   build() {
     Canvas(this.ctx)

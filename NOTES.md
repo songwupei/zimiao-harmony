@@ -13,6 +13,12 @@
 | 朱砂 | `#C4392A` | **唯一强调色**：正在写的那一笔、成功反馈、选中态 |
 | 练字格绿 | `#86AE92` / `#A9C7B3` | 田字格用作业本的绿 |
 
+**深色模式**：同一套语义反相（`Theme.ets`）——纸变砚色 `#17171A`、墨变骨白 `#E9E6E0`
+（像粉笔字）、朱砂提亮 `#DE5A3C`、格绿压暗。颜色全部走 `AppConstants.COLOR_*`
+（getter 委托 Theme），EntryAbility 在 `onCreate`/`onConfigurationUpdate` 读系统
+colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
+`@StorageProp + @Watch` 重建/重绘；启动窗口深色值在 `resources/dark/element/color.json`。
+
 - 列表是**字帖页**：无间隙方格 + 发丝线，不是卡片网格；搜索框是一条书写下划线
 - 练习页是**描红本**：底图淡灰，当前目标笔给淡朱底（预告这笔会用朱砂写），
   通过后朱砂笔迹 220ms 淡出露出底下的墨色（"落墨"）
@@ -52,7 +58,10 @@
 ## 二、关键实现决策
 
 - **坐标变换**：数据是 1024×1024、y 轴朝上。画布用
-  `setTransform(s, 0, 0, -s, 0, size)` 一步翻转+缩放。
+  `setTransform(s, 0, 0, -s, 0, size - s*OFFSET_Y)` 一步翻转+缩放。
+  实测 9574 字轮廓包围盒中心在 y≈399（几何中心 512），数据集整体偏下 113，
+  统一上移（`GlyphTransform.OFFSET_Y`）让字落在田字格正中；**画布绘制与练习打分
+  必须都走 `GlyphTransform`**，否则笔迹与标准字形会错位。水平方向实测居中，不动。
 - **逐笔动画**：两层 Canvas。底层画已完成笔画；顶层只画当前笔——先整笔填充轮廓，
   再 `globalCompositeOperation = 'destination-in'`，用沿中线推进的粗折线（带宽 150/1024）
   做遮罩求交。进度 ≥ 0.93 时直接整笔落墨，抹掉遮罩前缘毛刺。

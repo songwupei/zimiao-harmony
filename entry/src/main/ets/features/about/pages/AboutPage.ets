@@ -17,6 +17,13 @@ export struct AboutPage {
   @State dictNotice: string = '';
   @State license: string = '';
   @State loaded: boolean = false;
+  /** 深浅模式切换时重建 */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @State themeVersion: number = 0;
+
+  private onThemeChanged(): void {
+    this.themeVersion++;
+  }
 
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();

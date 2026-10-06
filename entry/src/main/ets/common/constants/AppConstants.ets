@@ -1,37 +1,81 @@
+import { Theme } from './Theme';
+
 /**
  * 全局常量：颜色、尺寸、动画参数。
+ *
+ * 颜色全部走 Theme 的调色板（getter），深浅两套在 Theme.ets 里定义；
+ * 组件与画布照常读 COLOR_*，切换模式后重绘即可生效。
  */
 export class AppConstants {
   /** 笔画数据的坐标系边长（Make Me a Hanzi 基准） */
   static readonly GLYPH_SIZE: number = 1024;
 
-  // ---- 颜色：练字本 ----
-  // 纸
-  static readonly COLOR_PAGE_BG: string = '#FAFAF7';
-  static readonly COLOR_CARD_BG: string = '#FFFFFF';
+  // ---- 颜色（练字本语义：纸 / 墨 / 朱砂 / 练字格绿）----
+  static get COLOR_PAGE_BG(): string {
+    return Theme.p().pageBg;
+  }
+
+  static get COLOR_CARD_BG(): string {
+    return Theme.p().cardBg;
+  }
+
   /** 发丝线（分隔/描边，代替阴影与厚边框） */
-  static readonly COLOR_HAIRLINE: string = '#E4E1D9';
-  // 墨
-  static readonly COLOR_TEXT_PRIMARY: string = '#23211E';
-  static readonly COLOR_TEXT_SECONDARY: string = '#7A766E';
+  static get COLOR_HAIRLINE(): string {
+    return Theme.p().hairline;
+  }
+
+  static get COLOR_TEXT_PRIMARY(): string {
+    return Theme.p().textPrimary;
+  }
+
+  static get COLOR_TEXT_SECONDARY(): string {
+    return Theme.p().textSecondary;
+  }
+
   /** 墨色填充（主动作按钮） */
-  static readonly COLOR_INK: string = '#23211E';
-  // 朱砂（唯一强调色）：只用于“正在写的这一笔”和成功反馈
-  static readonly COLOR_VERMILION: string = '#C4392A';
-  // 练字格绿（作业本上那个绿）
-  static readonly COLOR_GRID_LINE: string = '#A9C7B3';
-  static readonly COLOR_GRID_BORDER: string = '#86AE92';
+  static get COLOR_INK(): string {
+    return Theme.p().ink;
+  }
+
+  /** 墨色填充上的文字 */
+  static get COLOR_ON_INK(): string {
+    return Theme.p().onInk;
+  }
+
+  /** 朱砂（唯一强调色）：只用于“正在写的这一笔”和成功反馈 */
+  static get COLOR_VERMILION(): string {
+    return Theme.p().vermilion;
+  }
+
+  static get COLOR_GRID_LINE(): string {
+    return Theme.p().gridLine;
+  }
+
+  static get COLOR_GRID_BORDER(): string {
+    return Theme.p().gridBorder;
+  }
 
   /** 已写好的笔画（墨） */
-  static readonly COLOR_STROKE_DONE: string = '#23211E';
+  static get COLOR_STROKE_DONE(): string {
+    return Theme.p().ink;
+  }
+
   /** 正在书写的那一笔（朱砂） */
-  static readonly COLOR_STROKE_ANIM: string = '#C4392A';
+  static get COLOR_STROKE_ANIM(): string {
+    return Theme.p().vermilion;
+  }
 
   // ---- 练习页：描红 ----
   /** 淡灰底图（整字） */
-  static readonly COLOR_GUIDE_FAINT: string = '#E7E4DD';
+  static get COLOR_GUIDE_FAINT(): string {
+    return Theme.p().guideFaint;
+  }
+
   /** 底图中当前要写的那一笔：淡朱底，预告这一笔会用朱砂写 */
-  static readonly COLOR_GUIDE_ACTIVE: string = '#EBC7BE';
+  static get COLOR_GUIDE_ACTIVE(): string {
+    return Theme.p().guideActive;
+  }
+
   /** 用户笔迹线宽（字形单位） */
   static readonly PRACTICE_INK_WIDTH: number = 34;
 
