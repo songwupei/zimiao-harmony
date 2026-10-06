@@ -4,18 +4,14 @@ import { PathCmd, PathParser } from '../utils/PathParser';
 import { GlyphTransform } from '../utils/GlyphTransform';
 
 /**
- * 笔顺绘制画布：三层 Canvas。
+ * 笔顺绘制画布：两层 Canvas——底层画已完成的笔画，顶层只画正在书写的那一笔。
+ * 顶层用 destination-in 把笔画轮廓与“沿中线推进的粗折线”求交，做出运笔效果；
+ * 接近收笔时直接整笔落墨，抹掉遮罩前缘的毛刺。
  *
- * - done 层：静态已完成笔画（上一笔/下一笔步进、播放结束后的持久画面）
- * - play 层：**播放期间**已完成笔画的墨色。收到某一笔完成事件的同一帧直接落墨
- *   （同一次 JS 调用里画上去，不经过任何父组件状态传递），因此红→墨是原子的
- * - anim 层：正在书写的笔画 + 刚落墨那一笔的朱砂淡出
- *
- * 踩过的坑：曾经用"anim 层朱砂 + done 层墨色"跨层衔接，墨色要等父组件
- * @Prop 状态同步（下一 vsync 甚至更晚）才出现，中间那份"白色的同一笔"
- * 会透过遮罩露在红笔前方——真机上看就像"白色顺着红笔又画了一遍、落墨很慢"。
- * 现在播放期间 done 层被清空且忽略父组件中间态，播放画面全部由 play/anim 两层
- * 在各自的事件帧里直接画，不存在任何等待。
+ * 命令接口（父组件通过 @Prop + @Watch 驱动）：
+ *   drawnStrokes  静态绘制前 n 笔
+ *   stopToken     自增 → 停止动画、清空顶层
+ *   playToken     自增 → 从 playFrom 开始逐笔播放（父组件在 onStrokeDone 里接力下一笔）
  */
 @Component
 export struct StrokeCanvas {
@@ -37,10 +33,8 @@ export struct StrokeCanvas {
   onPlayFinished: () => void = () => {};
 
   private doneCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
-  private playCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
   private animCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
   private doneReady: boolean = false;
-  private playReady: boolean = false;
   private animReady: boolean = false;
 
   private paths: Path2D[] = [];
@@ -50,15 +44,9 @@ export struct StrokeCanvas {
   private animIndex: number = -1;
   private animStartMs: number = 0;
   private animDurMs: number = 0;
-  /** 当前笔画进度（0..1），主题切换重绘时要用 */
+
+  /** 落墨过渡：写完的笔画朱砂渐隐，露出底下的墨色（避免"白的一下跳出来"） */
   private progress: number = 0;
-
-  /** 播放是否进行中：期间 done 层让位，画面由 play/anim 层负责 */
-  private playbackActive: boolean = false;
-  /** play 层已落墨的笔画数 */
-  private playDoneCount: number = 0;
-
-  /** 落墨过渡：朱砂快速淡出露出墨色 */
   private fadeIndex: number = -1;
   private fadeStartMs: number = 0;
   private fadeTimerId: number = -1;
@@ -84,12 +72,6 @@ export struct StrokeCanvas {
           this.doneReady = true;
           this.redrawDone();
         })
-      Canvas(this.playCtx)
-        .width('100%')
-        .height('100%')
-        .onReady(() => {
-          this.playReady = true;
-        })
       Canvas(this.animCtx)
         .width('100%')
         .height('100%')
@@ -101,14 +83,9 @@ export struct StrokeCanvas {
     .height('100%')
   }
 
-  // ---------- 静态层（done）----------
+  // ---------- 静态层 ----------
 
   private onDrawnChanged(): void {
-    // 播放期间 done 层保持空，忽略父组件的中间态（否则未清理的旧内容
-    // 会透过 anim 层的遮罩露出来，看起来像"白色的同一笔被重画"）
-    if (this.playbackActive) {
-      return;
-    }
     this.redrawDone();
   }
 
@@ -118,7 +95,6 @@ export struct StrokeCanvas {
 
   private onThemeChanged(): void {
     this.redrawDone();
-    this.redrawPlayLayer();
     this.redrawAnimLayer(this.animIndex >= 0 ? this.progress : -1);
   }
 
@@ -145,56 +121,17 @@ export struct StrokeCanvas {
     }
   }
 
-  // ---------- 播放层（play）----------
-
-  private clearPlayLayer(): void {
-    this.playDoneCount = 0;
-    if (!this.playReady) {
-      return;
-    }
-    const ctx: CanvasRenderingContext2D = this.playCtx;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, ctx.width, ctx.height);
-  }
-
-  private redrawPlayLayer(): void {
-    if (!this.playReady) {
-      return;
-    }
-    const ctx: CanvasRenderingContext2D = this.playCtx;
-    const size: number = Math.min(ctx.width, ctx.height);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, ctx.width, ctx.height);
-    if (size <= 0) {
-      return;
-    }
-    GlyphTransform.applyTo(ctx, size);
-    ctx.fillStyle = AppConstants.COLOR_STROKE_DONE;
-    const n: number = Math.min(this.playDoneCount, this.paths.length);
-    for (let i = 0; i < n; i++) {
-      ctx.fill(this.paths[i]);
-    }
-  }
-
-  // ---------- 播放 ----------
+  // ---------- 动画 ----------
 
   private startAnimation(from: number): void {
+    // 只停当前笔的计时器，不清动画层：上一笔可能还在落墨淡出
     this.clearTimer();
     this.animIndex = -1;
-    if (from === 0 || !this.playbackActive) {
-      // 新一轮播放：接管画面。play/done 两层都直接清空（不等父组件状态），
-      // 上一轮的墨色/旧内容不可能再透出来
-      this.playbackActive = true;
-      this.clearPlayLayer();
-      this.clearDoneLayer();
-      this.stopFade();
-    }
     if (from < 0 || from >= this.paths.length) {
       this.stopAnim();
       this.onPlayFinished();
       return;
     }
-    this.playDoneCount = from; // 链条接力时与已完成笔数一致
     this.animIndex = from;
     this.progress = 0;
     this.animStartMs = Date.now();
@@ -207,7 +144,13 @@ export struct StrokeCanvas {
     this.timerId = setInterval(() => {
       const t: number = (Date.now() - this.animStartMs) / this.animDurMs;
       if (t >= 1) {
-        this.completeStroke();
+        this.progress = 1;
+        this.redrawAnimLayer(1);
+        this.clearTimer();
+        const finished: number = this.animIndex;
+        this.animIndex = -1;
+        this.startFade(finished); // 朱砂淡出，父组件同时把这一笔画成墨色
+        this.onStrokeDone(finished);
       } else {
         this.progress = t;
         this.redrawAnimLayer(t);
@@ -215,53 +158,14 @@ export struct StrokeCanvas {
     }, AppConstants.FRAME_INTERVAL_MS);
   }
 
-  /** 一笔时间到：同一帧内落墨（play 层）+ 朱砂淡出 + 通知父组件接力 */
-  private completeStroke(): void {
-    this.clearTimer();
-    const finished: number = this.animIndex;
-    this.animIndex = -1;
-    this.fillStrokeOnPlayLayer(finished);
-    this.startFade(finished);
-    this.redrawAnimLayer(-1);
-    this.onStrokeDone(finished);
-  }
-
-  private fillStrokeOnPlayLayer(index: number): void {
-    if (index >= this.playDoneCount) {
-      this.playDoneCount = index + 1;
-    }
-    if (!this.playReady) {
-      return;
-    }
-    const ctx: CanvasRenderingContext2D = this.playCtx;
-    const size: number = Math.min(ctx.width, ctx.height);
-    if (size <= 0) {
-      return;
-    }
-    GlyphTransform.applyTo(ctx, size);
-    ctx.fillStyle = AppConstants.COLOR_STROKE_DONE;
-    ctx.fill(this.paths[index]);
-  }
-
   private stopAnim(): void {
     this.clearTimer();
     this.stopFade();
     this.animIndex = -1;
-    this.playbackActive = false;
-    this.clearPlayLayer();
     this.clearAnimLayer();
   }
 
-  private clearDoneLayer(): void {
-    if (!this.doneReady) {
-      return;
-    }
-    const ctx: CanvasRenderingContext2D = this.doneCtx;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, ctx.width, ctx.height);
-  }
-
-  // ---------- 落墨过渡（anim 层）----------
+  // ---------- 落墨过渡 ----------
 
   private startFade(index: number): void {
     this.stopFadeTimer();
@@ -310,8 +214,8 @@ export struct StrokeCanvas {
   }
 
   /**
-   * 重绘 anim 层。progress = -1 表示当前没有正在书写的笔画。
-   * 依次画：落墨淡出中的朱砂 → 正在书写的笔画。
+   * 重绘动画层：正在落墨淡出的笔画 + 正在书写的笔画。
+   * progress = -1 表示当前没有正在书写的笔画（只画淡出层）。
    */
   private redrawAnimLayer(progress: number): void {
     if (!this.animReady) {
@@ -326,7 +230,7 @@ export struct StrokeCanvas {
     }
     GlyphTransform.applyTo(ctx, size);
 
-    // 1) 落墨过渡：朱砂快速淡出（10ms 即瞬切）
+    // 1) 落墨过渡中：朱砂渐隐（底下 done 层已是墨色）
     if (this.fadeIndex >= 0) {
       const ft: number = (Date.now() - this.fadeStartMs) / AppConstants.ANIM_SETTLE_MS;
       if (ft >= 1) {
@@ -344,22 +248,21 @@ export struct StrokeCanvas {
     if (progress < 0 || this.animIndex < 0) {
       return;
     }
-    const strokeIndex: number = this.animIndex;
     ctx.save();
     ctx.fillStyle = AppConstants.COLOR_STROKE_ANIM;
-    ctx.fill(this.paths[strokeIndex]);
+    ctx.fill(this.paths[this.animIndex]);
     if (progress < AppConstants.ANIM_SNAP_PROGRESS) {
       // 只保留“沿中线已扫过”的部分：destination-in 用粗折线的覆盖范围做遮罩。
       // 带宽按中线长度自适应：短笔画（点、短撇）用固定带宽会一上来就盖住整笔，
       // 看上去像“突然出现”而不是写出来的。
       const band: number = Math.min(AppConstants.STROKE_BAND_WIDTH,
-        Math.max(AppConstants.STROKE_BAND_MIN_WIDTH, this.medianLens[strokeIndex] * 0.9));
+        Math.max(AppConstants.STROKE_BAND_MIN_WIDTH, this.medianLens[this.animIndex] * 0.9));
       ctx.globalCompositeOperation = 'destination-in';
       ctx.strokeStyle = '#000000';
       ctx.lineWidth = band;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      const pts: number[][] = PathParser.prefixUpTo(this.charData.medians[strokeIndex], progress);
+      const pts: number[][] = PathParser.prefixUpTo(this.charData.medians[this.animIndex], progress);
       if (pts.length > 0) {
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
@@ -377,4 +280,5 @@ export struct StrokeCanvas {
     }
     ctx.restore();
   }
+
 }
