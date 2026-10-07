@@ -71,19 +71,48 @@ if unzip -p "$SIGNED" module.json 2>/dev/null | grep -q 'ohos.permission.INTERNE
 fi
 echo "==> 自查通过：发布包未申请网络权限"
 
-mkdir -p "$HOME/harmony/releases"
-STAMP="$(date +%Y%m%d-%H%M)"
-OUT="$HOME/harmony/releases/字苗-$VERSION-$STAMP.hap"
-cp "$SIGNED" "$OUT"
-ls -lh "$OUT"
-echo "==> 已归档：$OUT"
+# ---- 给签好的 hap 留一份不会被冲掉的副本 ----
+#
+# 下一步的 `assembleApp` 会重跑 hap 的打包链路，而 `SignHap` 是 hvigor 的
+# **声明式任务** —— 重跑时它会把自己上一次的产物（也就是刚签好的
+# entry-default-signed.hap）清掉。结果是：签完名、打完 App Pack，
+# 归档时那个 hap 已经不在了（报"没找到产物"，而构建过程一路成功）。
+#
+# 换个非声明式的名字就能活下来（实测过）。归档用的是这个副本。
+SIGNED_KEEP="$OUT_DIR/entry-default-release.hap"
+cp "$SIGNED" "$SIGNED_KEEP"
+
+# 归档已收归到 ~/harmony/bin/release.sh（一个版本一个目录 + BUILD.json）。
+# 由那边调用时会设 HARMONY_NO_ARCHIVE=1。旧路径 `~/harmony/releases/` 已经
+# 不存在了 —— 归档全部搬到了 `~/harmony/apps/<应用>/releases/<版本>/`。
+if [ -z "${HARMONY_NO_ARCHIVE:-}" ]; then
+  mkdir -p "$HOME/harmony/releases"
+  STAMP="$(date +%Y%m%d-%H%M)"
+  OUT="$HOME/harmony/releases/字苗-$VERSION-$STAMP.hap"
+  cp "$SIGNED" "$OUT"
+  ls -lh "$OUT"
+  echo "==> 已归档：$OUT"
+fi
 
 # ---- App Pack（.app，提审要的是这个）。只有发布材料就位时才产出 ----
 if [ -n "$PROFILE" ] && [ "$PROFILE" != "$SIG_DIR/zimiao-debug.p7b" ]; then
   echo "==> 打 App Pack（.app）"
   hvigorw assembleApp --no-daemon 2>&1 | grep -E "BUILD|ERROR" | tail -2
-  # 产物名带工程名（zimiao-app-*.app），动态查找而不是硬编码
-  APP_UNSIGNED="$(ls build/outputs/default/*-unsigned.app 2>/dev/null | head -1)"
+  # **用当前工程目录名拼，不要 glob。**
+  #
+  # hvigor 给 App Pack 的命名是 `<工程目录名>-default-unsigned.app`。
+  # 原来这里写的是 `ls build/outputs/default/*-unsigned.app | head -1` ——
+  # 工程目录一改名就出事：改名后目录里会**同时存在**新旧的未签名包，
+  # 而字母序恰好把旧的排在前面（`zimiao-app-…` < `zimiao-harmony-…`），
+  # 于是**把几天前那个旧包签了名当发布包交出去**，整个过程一路"成功"。
+  #
+  # 用目录名拼就只有一个候选，名字对不上就直接报错，不会签错东西。
+  #
+  # **必须用 `pwd -P`（物理路径）**：归档工作区里这个工程是个软链接
+  # （`~/harmony/apps/zimiao/source -> …/zimiao-harmony`），`$PWD` 是逻辑路径，
+  # 会得到 `source` 这个名字，而不是真正的工程目录名。hvigor 用的是物理目录名。
+  PROJ_NAME="$(basename "$(pwd -P)")"
+  APP_UNSIGNED="build/outputs/default/${PROJ_NAME}-default-unsigned.app"
   APP_SIGNED="${APP_UNSIGNED/-unsigned/-release}"
   if [ -f "$APP_UNSIGNED" ]; then
     java -jar "$SIGN_TOOL" sign-app \
@@ -96,12 +125,19 @@ if [ -n "$PROFILE" ] && [ "$PROFILE" != "$SIG_DIR/zimiao-debug.p7b" ]; then
     java -jar "$SIGN_TOOL" verify-app -inFile "$APP_SIGNED" \
       -outCertChain "$TMPV/c.cer" -outProfile "$TMPV/p.p7b" 2>&1 | tail -2
     rm -rf "$TMPV"
-    APP_DEST="$HOME/harmony/releases/字苗-$VERSION-$STAMP.app"
-    cp "$APP_SIGNED" "$APP_DEST"
-    ls -lh "$APP_DEST"
-    echo "==> 上架整包（提审用）：$APP_DEST"
+    if [ -z "${HARMONY_NO_ARCHIVE:-}" ]; then
+      APP_DEST="$HOME/harmony/releases/字苗-$VERSION-$STAMP.app"
+      cp "$APP_SIGNED" "$APP_DEST"
+      ls -lh "$APP_DEST"
+      echo "==> 上架整包（提审用）：$APP_DEST"
+    fi
   else
-    echo "!! 没找到 .app（检查 assembleApp 输出路径：build/outputs/default/）" >&2
+    echo "!! 没找到 .app：$APP_UNSIGNED" >&2
+    echo "   预期名由工程目录名拼出（当前目录名：$PROJ_NAME）。" >&2
+    echo "   目录里实际有的是：" >&2
+    ls -1 build/outputs/default/*.app 2>/dev/null | sed 's/^/     /' >&2
+    echo "   名字对不上通常是改了工程目录名之后，hvigor 还没按新名字产出 ——" >&2
+    echo "   先确认上面列出的名字，别去签那个旧名字的（那是上一次构建留下的）。" >&2
   fi
 else
   echo "   （发布材料就位后，本脚本会一并产出提审用的 .app 整包）"

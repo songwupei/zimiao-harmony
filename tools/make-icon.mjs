@@ -6,11 +6,24 @@
 //   tools/oracle/zi.svg    子
 // 组合时对屋顶做了轻微纵向压扁（甲骨文单字「宀」带长墙，作偏旁时应更扁）。
 //
-// 用法：node tools/make-icon.mjs
+// 用法：
+//   node tools/make-icon.mjs              出应用自己的图标（512×512，3 个目标）
+//   node tools/make-icon.mjs --store      另外出一套应用市场图标（216/512/1024）
+//   node tools/make-icon.mjs --store <目录>
+//
 // 产物：AppScope/.../app_icon.png、entry/.../icon.png、startIcon.png（512×512）
+//
+// ## 市场图标为什么是"另出一套"而不是放大
+//
+// 应用市场要 1024，工程里那份只有 512。好在**字形是矢量的**（SVG），
+// 所以每个尺寸都是重新渲染的，不是把 512 放大 —— 甲骨文那种细刻痕一旦
+// 被插值放大，边缘会先糊掉。
+//
+// 市场图标属于发布产物，和 releases/ 一样放发布工作区，不进应用仓库。
 
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -76,4 +89,20 @@ for (const t of targets) {
   execFileSync('rsvg-convert', ['-w', String(SIZE), '-h', String(SIZE), '-o', path.join(ROOT, t), svgPath]);
 }
 console.log(`图标已生成：${targets.length} 个目标（${SIZE}×${SIZE}）`);
+
+// —— 应用市场那套 ——
+const storeIdx = process.argv.indexOf('--store');
+if (storeIdx >= 0) {
+  const outDir = process.argv[storeIdx + 1] && !process.argv[storeIdx + 1].startsWith('-')
+    ? process.argv[storeIdx + 1]
+    : path.join(os.homedir(), 'harmony', 'apps', 'zimiao', 'store', 'icon');
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const size of [216, 512, 1024]) {
+    const out = path.join(outDir, `app_icon-${size}.png`);
+    execFileSync('rsvg-convert', ['-w', String(size), '-h', String(size), '-o', out, svgPath]);
+    console.log(`  app_icon-${size}.png`);
+  }
+  console.log(`市场图标已生成：${outDir}`);
+}
+
 console.log(`预览：${svgPath}`);

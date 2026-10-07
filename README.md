@@ -65,10 +65,34 @@ source ~/harmony/env.sh
 ## 上架准备
 
 - 提审材料（介绍文案/隐私要点/内容分级/截图清单/提审清单）：`docs/上架提审材料.md`
-- 隐私政策：应用内「关于 → 隐私政策」，正文与商店用文本同源
-  （`rawfile/licenses/PRIVACY-POLICY.txt`）
+- **市场文案**（往 AppGallery 表单里贴的那份）：`~/harmony/apps/zimiao/store/listing.md`
+- 隐私政策：
+  - 应用内「关于 → 隐私政策」读的是 `rawfile/licenses/PRIVACY-POLICY.txt`
+  - 网页版 <https://songwupei.codeberg.page/zimiao-harmony/privacy/>，
+    由 `~/harmony/bin/build-pages.sh zimiao` 从 `store/privacy.md` 生成
+  - **两处内容必须一致**；网页版比应用内多一节「第三方数据来源」，
+    应用内「关于」页有同样的信息
 - 发布签名：AGC 的发布证书 + 发布 Profile 放到 `signature/zimiao-release.{cer,p7b}`
-  后 `build-release.sh` 自动启用；当前仅有调试签名（只能自装/邀请测试）
+  后 `build-release.sh` 自动启用
+- 出包和归档走工作区的统一入口：
+
+  ```bash
+  ~/harmony/bin/release.sh zimiao market   # 发布签名 + .app 整包，归档到 apps/zimiao/releases/
+  ~/harmony/bin/store-check.sh zimiao      # 提审材料自查
+  ```
+
+> **改过工程目录名的话要注意**：hvigor 按目录名给 App Pack 命名，所以本工程
+> 原来叫 `zimiao-app` 时产出的整包叫 `zimiao-app-default-*.app`。改名后目录里
+> 会同时有新旧的未签名包，而旧的按字母序排在前面（`zimiao-app-…` <
+> `zimiao-harmony-…`）—— 曾经因此把几天前那个旧包签名归档，全程无报错。
+> `build-release.sh` 现在用 `pwd -P` 取**物理目录名**拼路径（工作区那边本工程
+> 是软链接，逻辑路径会得到 `source`），名字对不上直接报错，不再猜。
+
+## 许可
+
+代码是 MIT（见 `LICENSE`）。**汉字数据不适用 MIT** —— 笔画数据是 Arphic
+Public License、字典数据是 CC BY-SA，各自的要求独立生效。详见 `LICENSE` 末节
+和 `entry/src/main/resources/rawfile/licenses/`。
 
 ## 数据管线
 

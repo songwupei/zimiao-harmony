@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2026 宋吴培 (songwupei)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 这个 MIT 许可**不覆盖**的部分
+
+上面的 MIT 只覆盖本项目的代码（`entry/src/main/ets/`、`tools/` 里的脚本等）。
+**汉字数据不是这个项目做的**，另有许可，不能按 MIT 使用：
+
+| 内容 | 位置 | 来源 | 许可 |
+|---|---|---|---|
+| 笔画轮廓与中线 | `entry/src/main/resources/rawfile/strokes/*.json` | [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（衍生自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)） | **Arphic Public License** |
+| 部首与拼音字典 | 同上 · `strokes/meta.json` | Make Me a Hanzi 的 `dictionary.txt`（衍生自 CC-CEDICT 与 Unihan） | **CC BY-SA** |
+| 甲骨文字形（仅用于生成图标） | `tools/oracle/*.svg` | Wikimedia Commons | **公有领域** |
+
+许可全文和数据改动的说明随仓库和安装包一起分发：
+
+- `entry/src/main/resources/rawfile/licenses/ARPHICPL.TXT`
+- `entry/src/main/resources/rawfile/licenses/DICTIONARY-NOTICE.txt`
+- `entry/src/main/resources/rawfile/licenses/STROKE-DATA-NOTICE.txt`
+- `tools/oracle/README.md`
+
+使用这个项目时，**上面这几份许可的要求独立生效** —— 尤其是 Arphic Public
+License 要求附许可全文并注明改动，CC BY-SA 要求署名并以相同方式共享。
