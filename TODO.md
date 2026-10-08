@@ -55,17 +55,17 @@
       同一笔正着写 → 通过。（注：合成手势点数 <3 时会被判"这一笔太短了"——
       真人手指不会这样，属测试手法问题）
 - [ ] **多机型验证**：目前只有 ALN-AL10 一台的实测；AGC 的云测可以补
-- [ ] **MMAH 字典许可条款核实 —— 已核实（2026-10-08），结论是要改**：
-      上游 `COPYING`（两个独立镜像逐字一致）写的是 **dictionary.txt 衍生自 Unihan + CJKlib，
-      许可 LGPL-3.0-or-later**；**不是 CC-CEDICT，也不是 CC BY-SA** —— 我们一直写错了，
-      而且 **LGPL 全文 + Unihan 声明没随包**（上游要求那个 `LGPL` 文件跟 dictionary.txt 一起分发）。
-      要改的地方（6 处，都是同一句错话的副本）：
-      - `rawfile/licenses/DICTIONARY-NOTICE.txt`（应用内「关于」页正在展示这段）
-      - 新增 `rawfile/licenses/LGPL.txt`（上游 `LGPL`，含 Unihan COPYRIGHT AND PERMISSION NOTICE）
-      - `LICENSE` 末节表格与正文、`README.md`、`NOTES.md`
-      - `tools/extract-meta.mjs`（notice 和 `strokes/meta.json` 的内嵌 meta 都是它生成的）
-      改完要重出 debug/市场包 —— **已归档的 `字苗-1.0.0.app` 里就是旧文字，不能拿它提审**
-      （好在还没上传）。笔画数据那条 Arphic 的写法是对的，不动。
+- [x] **MMAH 字典许可核实并修正**（2026-10-08 完成，`f8d5c74`）：
+      上游 `COPYING`（两个独立镜像逐字一致）：**dictionary.txt 衍生自 Unihan + CJKlib，
+      许可 LGPL-3.0-or-later** —— 此前写的 "CC-CEDICT / CC BY-SA" 是错的，
+      而且 LGPL 全文（含 Unihan 声明）没随包。
+      修法：新增 `rawfile/licenses/LGPL.txt`（上游原文）、重写 notice、
+      重新生成 `meta.json`（数据字段逐字节未动）、关于页加「LGPL-3.0 全文」一节。
+      6 处副本一并改：`LICENSE` / `README.md` / `NOTES.md` / `tools/extract-meta.mjs` /
+      工作区 `store/privacy.md` 第六节 / `store/index.md`。
+      真机复验通过；**市场包已重出归档**（sha256 `895c0ff4…`，旧包挪进 `superseded/`）；
+      源码与站点均已推送（远端 main `f8d5c74`、pages `4e5d5b5`）。
+      笔画数据那条 Arphic 的写法本来就是对的，未动。
 - [ ] 小：`StrokeScorer.ets` 开头注释还写着"已知局限：不校验笔画方向"，已过时（方向校验 2026-10-06 就加了）—— 下个版本顺手改掉
 - [ ] 可选：HAP 包体压缩（现在 ~31MB，rawfile 未压缩；可预压缩分片或按需下载）
 - [ ] 可选：字卡/详情的**拼音发音（TTS）**
