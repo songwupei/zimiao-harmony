@@ -8,8 +8,8 @@ export class AboutRouteParam {
 }
 
 /**
- * 关于页：版本信息 + 笔画数据来源，附 Arphic Public License 全文
- *（许可要求随分发提供，文本在 rawfile/licenses/）。
+ * 关于页：版本信息 + 数据来源与改动说明，附 Arphic Public License 与
+ * LGPL-3.0 全文（许可要求随分发提供，文本在 rawfile/licenses/）。
  */
 @Component
 export struct AboutPage {
@@ -17,6 +17,7 @@ export struct AboutPage {
   @State notice: string = '';
   @State dictNotice: string = '';
   @State license: string = '';
+  @State lgpl: string = '';
   @State loaded: boolean = false;
   /** 深浅模式切换时重建 */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
@@ -35,12 +36,14 @@ export struct AboutPage {
     Promise.all([
       RawFile.readText(ctx, 'licenses/STROKE-DATA-NOTICE.txt'),
       RawFile.readText(ctx, 'licenses/ARPHICPL.TXT'),
-      RawFile.readText(ctx, 'licenses/DICTIONARY-NOTICE.txt')
+      RawFile.readText(ctx, 'licenses/DICTIONARY-NOTICE.txt'),
+      RawFile.readText(ctx, 'licenses/LGPL.txt')
     ])
       .then((texts: string[]) => {
         this.notice = texts[0];
         this.license = texts[1];
         this.dictNotice = texts[2];
+        this.lgpl = texts[3];
         this.loaded = true;
       })
       .catch((err: Error) => {
@@ -96,33 +99,47 @@ export struct AboutPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else {
-          this.sectionTitle('笔画数据来源与改动说明')
-          Text(this.notice)
-            .fontSize(12)
-            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-            .lineHeight(18)
-            .width('100%')
-            .padding({ left: 12, top: 2, bottom: 2 })
-            .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
-
-          this.sectionTitle('部首与拼音数据来源')
-          Text(this.dictNotice)
-            .fontSize(12)
-            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-            .lineHeight(18)
-            .width('100%')
-            .padding({ left: 12, top: 2, bottom: 2 })
-            .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
-
-          this.sectionTitle('Arphic Public License 全文')
+          // 整块内容一起滚 —— 两份来源说明 + 两份许可全文（Arphic、LGPL）
+          // 加起来两万多字符，分开滚会把后面的挤出屏幕。
           Scroll() {
-            Text(this.license)
-              .fontSize(11)
-              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-              .lineHeight(16)
-              .width('100%')
-              .padding({ left: 12, top: 2, bottom: 2 })
-              .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+            Column() {
+              this.sectionTitle('笔画数据来源与改动说明')
+              Text(this.notice)
+                .fontSize(12)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .lineHeight(18)
+                .width('100%')
+                .padding({ left: 12, top: 2, bottom: 2 })
+                .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+
+              this.sectionTitle('部首与拼音数据来源')
+              Text(this.dictNotice)
+                .fontSize(12)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .lineHeight(18)
+                .width('100%')
+                .padding({ left: 12, top: 2, bottom: 2 })
+                .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+
+              this.sectionTitle('Arphic Public License 全文')
+              Text(this.license)
+                .fontSize(11)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .lineHeight(16)
+                .width('100%')
+                .padding({ left: 12, top: 2, bottom: 2 })
+                .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+
+              this.sectionTitle('LGPL-3.0 全文（含 Unihan 版权与许可声明）')
+              Text(this.lgpl)
+                .fontSize(11)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .lineHeight(16)
+                .width('100%')
+                .padding({ left: 12, top: 2, bottom: 2 })
+                .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+            }
+            .width('100%')
           }
           .layoutWeight(1)
           .scrollBar(BarState.Auto)

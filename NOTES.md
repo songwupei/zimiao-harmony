@@ -40,8 +40,10 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 - **两个选择器联动（faceted）**：笔画面板只列当前部首下真实存在的笔画数，
   部首面板只列当前笔画数下真实存在的部首，计数随另一边与搜索词实时重算，
   零选项隐藏——面板里选不出空结果（`refreshFacets()`）
-- 数据源许可：MMAH 字典据其项目说明衍生自 CC-CEDICT / Unihan，按 CC BY-SA
-  署名处理（关于页已列来源）。**README 当时网络拉不下来，上线前建议再核实一次条款**
+- 数据源许可：MMAH 字典衍生自 **Unihan / CJKlib**，许可 **LGPL-3.0-or-later**
+  —— 2026-10-08 按上游 `COPYING` 核实（两个独立镜像逐字一致）并修正；
+  此前记的 "CC-CEDICT / CC BY-SA" 是错的。许可全文与 Unihan 声明随包在
+  `licenses/LGPL.txt`，关于页可读
 - 版本：`AppScope/app.json5` versionName 0.1.0 / versionCode 1000；
   升级安装注意 versionCode 只能递增（降级会被设备拒装，需先卸载）
 

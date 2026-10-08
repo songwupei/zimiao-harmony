@@ -2,10 +2,13 @@
 ================================
 
 原始数据：Make Me a Hanzi 项目的 dictionary.txt
-（github.com/skishore/makemeahanzi，其字典数据衍生自 CC-CEDICT 与 Unihan 等来源）。
+（github.com/skishore/makemeahanzi，其字典数据衍生自 Unihan 与 CJKlib）。
 
-本应用中的改动：2026-10-05，由 tools/extract-meta.mjs 抽取本项目字表所需的
-部首与拼音字段，转写为与字表对齐的 JSON 数组格式，未改动字段内容。
+本应用中的改动：2026-10-08，由 tools/extract-meta.mjs 抽取本项目字表所需的
+部首与拼音字段，转写为与字表对齐的 JSON 数组格式（strokes/meta.json），
+未改动字段内容。
 
-许可：原始字典数据按其来源的许可（CC-CEDICT 系 CC BY-SA）提供，
-本应用据此署名并保持数据以相同许可提供。
+许可：LGPL-3.0-or-later（GNU Lesser General Public License 第 3 版或更新版本）。
+完整许可文本、以及数据源 Unihan 所附的 Unicode 版权与许可声明
+（要求保留声明并注明数据已被修改），见同目录 LGPL.txt。
+改后的数据同样按 LGPL-3.0-or-later 提供。

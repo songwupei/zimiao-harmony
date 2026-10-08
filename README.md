@@ -91,8 +91,8 @@ source ~/harmony/env.sh
 ## 许可
 
 代码是 MIT（见 `LICENSE`）。**汉字数据不适用 MIT** —— 笔画数据是 Arphic
-Public License、字典数据是 CC BY-SA，各自的要求独立生效。详见 `LICENSE` 末节
-和 `entry/src/main/resources/rawfile/licenses/`。
+Public License、字典数据是 LGPL-3.0-or-later，各自的要求独立生效。详见
+`LICENSE` 末节和 `entry/src/main/resources/rawfile/licenses/`。
 
 ## 数据管线
 

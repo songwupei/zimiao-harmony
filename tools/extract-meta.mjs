@@ -10,8 +10,10 @@
 //   node tools/extract-meta.mjs                # 自动下载（缓存到 tools/.cache/）
 //   node tools/extract-meta.mjs --source FILE  # 用本地 dictionary.txt
 //
-// 许可：dictionary.txt 来自 Make Me a Hanzi 项目（其字典数据衍生自 CC-CEDICT / Unihan，
-// 按 CC BY-SA 处理：署名 + 同许可），随包附 licenses/DICTIONARY-NOTICE.txt。
+// 许可：dictionary.txt 来自 Make Me a Hanzi 项目，其字典数据衍生自 Unihan / CJKlib，
+// 按 **LGPL-3.0-or-later** 分发（2026-10-08 按上游 COPYING 核实；此前误记为
+// CC-CEDICT / CC BY-SA）。随包附 licenses/DICTIONARY-NOTICE.txt 与 licenses/LGPL.txt
+// （后者含 Unihan 的 COPYRIGHT AND PERMISSION NOTICE —— 它要求注明数据已改动）。
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -84,7 +86,7 @@ if (missing > 0) {
 }
 
 fs.writeFileSync(OUT, JSON.stringify({
-  meta: `Pinyin/radical from Make Me a Hanzi dictionary.txt (CC-CEDICT/Unihan derived), extracted ${TODAY} by tools/extract-meta.mjs. See licenses/DICTIONARY-NOTICE.txt.`,
+  meta: `Pinyin/radical from Make Me a Hanzi dictionary.txt (Unihan/CJKlib derived, LGPL-3.0-or-later), extracted ${TODAY} by tools/extract-meta.mjs. See licenses/DICTIONARY-NOTICE.txt and licenses/LGPL.txt.`,
   generated: TODAY,
   count: chars.length,
   chars,
@@ -98,11 +100,14 @@ fs.writeFileSync(path.join(LIC_DIR, 'DICTIONARY-NOTICE.txt'),
   `部首与拼音数据来源\n` +
   `================================\n\n` +
   `原始数据：Make Me a Hanzi 项目的 dictionary.txt\n` +
-  `（github.com/skishore/makemeahanzi，其字典数据衍生自 CC-CEDICT 与 Unihan 等来源）。\n\n` +
+  `（github.com/skishore/makemeahanzi，其字典数据衍生自 Unihan 与 CJKlib）。\n\n` +
   `本应用中的改动：${TODAY}，由 tools/extract-meta.mjs 抽取本项目字表所需的\n` +
-  `部首与拼音字段，转写为与字表对齐的 JSON 数组格式，未改动字段内容。\n\n` +
-  `许可：原始字典数据按其来源的许可（CC-CEDICT 系 CC BY-SA）提供，\n` +
-  `本应用据此署名并保持数据以相同许可提供。\n`);
+  `部首与拼音字段，转写为与字表对齐的 JSON 数组格式（strokes/meta.json），\n` +
+  `未改动字段内容。\n\n` +
+  `许可：LGPL-3.0-or-later（GNU Lesser General Public License 第 3 版或更新版本）。\n` +
+  `完整许可文本、以及数据源 Unihan 所附的 Unicode 版权与许可声明\n` +
+  `（要求保留声明并注明数据已被修改），见同目录 LGPL.txt。\n` +
+  `改后的数据同样按 LGPL-3.0-or-later 提供。\n`);
 
 const radicalKinds = new Set(radicals.filter((r) => r.length > 0));
 const bytes = Buffer.byteLength(fs.readFileSync(OUT, 'utf8'));
