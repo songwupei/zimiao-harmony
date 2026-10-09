@@ -2,9 +2,12 @@
 
 > 待办清单见 **`TODO.md`**（上架线 + 工程线）。
 
-**存档时间**：2026-10-06
-**状态**：**已在真机（ALN-AL10）反复验证**：装机、列表、详情笔顺动画、练习描红、搜索与筛选都跑通了。
-版本 0.1.0（versionCode 1000）。签名单已就位（signature/zimiao-debug.p7b）。
+**存档时间**：2026-10-09
+**状态**：**1.0.0 提审被打回（首启无隐私提示）→ 1.0.1 已修复、模拟器冒烟全过，
+待出包重提**（见 `TODO.md` 第〇节）。真机（ALN-AL10）此前已反复验证：装机、列表、
+详情笔顺动画、练习描红、搜索与筛选都跑通了。
+版本 1.0.1（versionCode 1000001）。签名与发布材料均已就位
+（signature/zimiao-debug.p7b + zimiaoRelease.p7b）。
 
 ---
 
@@ -18,7 +21,7 @@ source ~/harmony/env.sh
 hdc tconn 192.168.43.1:<手机无线调试显示的端口号>
 
 # 3. 编译 + 签名 + 装机 + 启动
-cd /home/songwp/NutstoreFiles/2-Code/zimiao-app
+cd /home/songwp/NutstoreFiles/2-Code/zimiao-harmony
 ./tools/build-and-sign.sh --install
 # 注意 versionCode 只能递增；降级安装会报 install version downgrade，先 hdc uninstall
 
@@ -56,15 +59,17 @@ node tools/preview-render.mjs # 渲染几何预览 PNG（tools/.cache/preview/�
 | 应用内隐私政策页（关于 → 隐私政策） | ✅ 与商店文本同源 |
 | 提审材料文档 docs/上架提审材料.md | ✅ 照咿呀毅芽实际过审的清单改 |
 | tools/build-release.sh（release 编译 + 发布/调试签名降级 + 无网络权限自查 + 归档） | ✅ 已跑通（当前用调试签名，等发布材料） |
-| AGC 建应用 / 发布证书 + 发布 Profile | ⬜ 需在 AGC 操作（发布证书账号级可复用） |
+| AGC 建应用 / 发布证书 + 发布 Profile | ✅ 已就位（`signature/zimiaoRelease.p7b`，2026-10-06） |
+| 1.0.0 提审 | ⚠️ 2026-10-08 提审、2026-10-09 被打回（首启无隐私提示）→ 1.0.1 修复，见 `TODO.md` 第〇节 |
 | 商标查询（字苗，9/41/42 类）、邀请测试 | ⬜ |
 
 ## 三、⚠️ 未做 / 下一步
 
-- [ ] 练习页改版后的视觉复查（绿格 + 淡朱目标笔 + 落墨过渡 220ms）
+- [x] 练习页改版后的视觉复查 —— 2026-10-08 真机通过
 - [ ] 评分阈值手感（已放宽一次：PASS_RATIO 0.115 / 端点 0.20），不够松再调
-- [ ] 评分不校验书写方向（倒着描能过）——v2
-- [ ] 上线前核实 MMAH 字典许可条款（README 当时未取到）
+- [x] 评分加书写方向校验 —— 2026-10-06 完成、10-08 真机复验（离线断言 16 项全绿）
+- [x] MMAH 字典许可核实并修正（LGPL-3.0-or-later）—— 2026-10-08，见 `NOTES.md`
+- [x] 首启隐私门槛（1.0.0 打回整改）—— 2026-10-09，见 `NOTES.md` 三之三
 - [ ] HAP 31MB（rawfile 未压缩）；要压体积可预压缩分片 + 运行时解压
 
 ## 四、约定

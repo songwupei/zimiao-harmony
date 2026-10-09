@@ -1,4 +1,4 @@
-import { common } from '@kit.AbilityKit';
+import { bundleManager, common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
 import { RawFile } from '../../../common/utils/RawFile';
 import { Logger } from '../../../common/utils/Logger';
@@ -19,6 +19,8 @@ export struct AboutPage {
   @State license: string = '';
   @State lgpl: string = '';
   @State loaded: boolean = false;
+  /** 版本号读的是打包配置，避免升级时漏改这里 */
+  @State versionName: string = '';
   /** 深浅模式切换时重建 */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
   @State themeVersion: number = 0;
@@ -28,6 +30,14 @@ export struct AboutPage {
   }
 
   aboutToAppear(): void {
+    try {
+      const info: bundleManager.BundleInfo =
+        bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT);
+      this.versionName = info.versionName;
+    } catch (err) {
+      Logger.error(`版本号读取失败：${(err as Error).message}`);
+    }
+
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();
     if (ctx === undefined) {
       Logger.error('拿不到 HostContext，许可文本无法加载');
@@ -77,7 +87,7 @@ export struct AboutPage {
         .width('100%')
 
         Row() {
-          Text('版本 1.0.0')
+          Text(`版本 ${this.versionName}`)
             .fontSize(12)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
           Text('隐私政策')

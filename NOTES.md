@@ -44,7 +44,8 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
   —— 2026-10-08 按上游 `COPYING` 核实（两个独立镜像逐字一致）并修正；
   此前记的 "CC-CEDICT / CC BY-SA" 是错的。许可全文与 Unihan 声明随包在
   `licenses/LGPL.txt`，关于页可读
-- 版本：`AppScope/app.json5` versionName 0.1.0 / versionCode 1000；
+- 版本：`AppScope/app.json5` versionName **1.0.1** / versionCode **1000001**
+  （1.0.0 已提审被打回，重提见 `TODO.md` 第〇节）；
   升级安装注意 versionCode 只能递增（降级会被设备拒装，需先卸载）
 
 ## 一、与 ds.md 的偏离
@@ -108,6 +109,26 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
   自带发布不变式自查：**发布包不得含 INTERNET 权限**（现在是零权限）。
 - 待办（AGC/主体侧）：建应用、发布证书 + 发布 Profile、邀请测试一轮、
   「字苗」商标查询（9/41/42 类）、（若商店要求）应用备案。
+
+## 三之三、首启隐私门槛（2026-10-09，1.0.0 打回的整改）
+
+- **打回意见**：指南 7.5——"首次启动、注册登录界面均未明确提示用户阅读隐私政策"。
+  字苗**无注册、无登录**，要满足的是"首次启动弹窗"这一支（回复话术见
+  `TODO.md` 第〇节）。
+- **结构**：`common/utils/PrivacyConsent.ets`（状态存取）+
+  `features/privacy/components/PrivacyGate.ets`（门槛 UI），`pages/Index` 按
+  `agreed` 分流——**未同意不构造主界面**（Navigation 都不建）；「不同意」接
+  `terminateSelf()` 退出。「查看全文」在**应用内**渲染 rawfile 政策文本
+  （字苗纯离线，不跳系统浏览器）。结构对齐「奁」1.0.1 已过审的门槛。
+- **状态**：preferences 库 `privacy`，记 `agreed / version / agreedAt`。
+  判定 = `agreed === true && version === POLICY_VERSION`（现 `2026-10-09`，
+  与政策文本头部一致）。**读失败按未同意处理**（fail-closed）。
+- **首帧无闪**：`Index.aboutToAppear` 用 `getPreferencesSync` 同步读，首帧即
+  分流——不会先闪一下主界面再弹门槛。
+- 政策文本改动 = 升 `PrivacyConsent.POLICY_VERSION` → 老用户自动重弹。
+  **两份副本一起改**：`rawfile/licenses/PRIVACY-POLICY.txt`（主）+
+  `~/harmony/apps/zimiao/store/privacy.md`（网页版，改完重发 pages）。
+- 关于页版本号改为 `bundleManager.getBundleInfoForSelfSync` 动态读（原写死 1.0.0）。
 
 ## 四、待办
 
