@@ -4,8 +4,8 @@
 > 恢复工作的完整说明见 `HANDOFF.md`；动代码前先看 `NOTES.md`。
 
 **更新时间**：2026-10-09
-**状态**：**1.0.0 提审被打回（首启无隐私提示），1.0.1 已修复、模拟器冒烟全过，
-待出包重提。** 见第〇节。
+**状态**：**1.0.0 提审被打回（首启无隐私提示）；1.0.1 已修复、冒烟全过、
+市场包已出并复核（待 AGC 上传重提）。** 见第〇节。
 
 ---
 
@@ -27,7 +27,8 @@
 - 隐私政策文本同步加了「二、数据在哪里 → 同意记录」一条（本机保存同意时间与
   政策版本号、不上传）；**两份副本一起改**：`rawfile/licenses/PRIVACY-POLICY.txt`
   （主，随包分发）与 `~/harmony/apps/zimiao/store/privacy.md`（网页版）。
-  **网页版还没重发 pages**，重提前要跑 `~/harmony/bin/build-pages.sh zimiao`。
+  网页版已重发 pages（`0cfc642`，2026-10-09，线上已验证）；政策再改要重跑
+  `~/harmony/bin/build-pages.sh zimiao`。
 - 同意判定 = 已同意 && 记录版本 === `PrivacyConsent.POLICY_VERSION`（现
   `2026-10-09`，与政策文本头部一致）。政策一改版换版本号，老用户自动重弹。
 - 关于页版本号改为从 bundleInfo 动态读（原来写死「版本 1.0.0」）。
@@ -44,11 +45,16 @@
 
 ### 1.0.1 提审前还要做的
 
-- [ ] 提交工作区（出包要求 BUILD.json `gitDirty: false`）
-- [ ] 出市场包：`~/harmony/bin/release.sh zimiao market` → `releases/1.0.1/字苗-1.0.1.app`
-- [ ] 重发隐私政策网页版（政策文本改了；`store-check` 会核对页面标题含应用名）
+- [x] 提交工作区：`a91ffb1`（`gitDirty: false`）
+- [x] 出市场包并复核：`releases/1.0.1/字苗-1.0.1.app`（14519363 字节，
+      sha256 `ddad531b…`）。独立验签通过：发布证书（`CN=宋吴培…, Release`）、
+      profile `release`/`app_gallery`；包内 versionCode 1000001、`buildMode:
+      release`、零权限；BUILD.json `gitCommit a91ffb1`。store-check 无硬伤
+- [x] 重发隐私政策网页版：pages `0cfc642`，线上已验证含「版本 2026-10-09」
+      与「同意记录」
 - [ ] 补提审截图：首启门槛（浅色/深色证据图已有，转成 1080×1920 那套规格）
-- [ ] AGC 上传 1.0.1 → 提审；回复客服：无注册登录、问题 2 后续评估
+- [ ] AGC 上传 1.0.1 → 提审；回复客服话术已备好：
+      `~/harmony/apps/zimiao/store/客服回复话术.txt`
 
 ---
 
