@@ -51,11 +51,18 @@
 
 ### B 段剩余
 
-- [ ] 版本号已改 1.0.2（versionCode 1000002）→ 出包 + store-check + 归档
-- [ ] 上架材料：`store/listing.md` 的「支持设备」要如实写「手机、平板」并注明
-      **1.0.2 起 HarmonyOS 5.1.x 及更早装不了**；`docs/上架提审材料.md` 补大屏适配说明
-- [ ] 平板截图（模拟器截图可直接用；AppGallery 提审大概率要）
-- [ ] 提交工作区（1.0.2 改动）
+- [x] 版本号 1.0.2（versionCode 1000002）；出包 + store-check 无硬伤 + 归档
+      （`releases/1.0.2/字苗-1.0.2.{hap,app}`，`gitDirty: false`）
+- [x] 上架材料：`store/listing.md`（版本 / 支持设备 / 系统要求 / 更新日志）与
+      `docs/上架提审材料.md`（大屏适配 + 截图说明）都同步了
+- [x] **大屏截图 5 张**在 `store/screenshots/大屏/`（折叠屏展开/折叠 + 平板横屏 3 张，
+      系统栏已裁；上传前对一下 AGC 要的分辨率）
+- [x] 提交工作区（1.0.2 改动，`6a96acf`）
+
+### 待用户侧（AGC）
+
+- [ ] 1.0.2 提审：贴更新日志（`store/listing.md` 第六节，174 字）+ 大屏截图
+- [ ] 系统要求写 HarmonyOS 6.0.0+ —— 5.1.x 的用户收不到这次更新，客服话术可能要备一句
 
 **验证环境**（2026-10-12 摸清）：SDK 自带 `Emulator` 能做折叠态切换与截图——
 `-create <name> -deviceType foldable -screenProfile "Mate X5"`、`-instance <name>
