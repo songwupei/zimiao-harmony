@@ -4,30 +4,34 @@
 详情（田字格 + 逐笔动画）→ 手写练习（描红校验）。视觉是「练字本」方向，见 NOTES.md 设计系统一节。
 
 - 包名：`com.songwupei.zimiao`
-- 目标：手机（phone）；1.0.2 起加平板（tablet，见 `TODO.md`）
+- 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
+  展开态按窗口尺寸走响应式布局）
 - `compatibleSdkVersion` 6.0.0(20)——**HarmonyOS 5.1.x 及更早的设备装不了 1.0.2**，
   版本字段之间的区别与踩过的坑见 `NOTES.md` 一之二
 - 环境：`~/harmony/command-line-tools-26.0.0`（命令行套件 API 26，无需 DevEco Studio）。
   **构建脚本会自己切工具链**，`source env.sh` 那步照旧（它的默认指向是给其他应用用的）
+- 大屏适配（折叠屏展开 / 平板）的设计与踩过的坑见 `NOTES.md` 一之三
 
 ## 目录
 
 ```
 entry/src/main/ets/
 ├── entryability/EntryAbility.ets
-├── pages/Index.ets                     # Navigation 路由壳（CharDetail）
+├── pages/Index.ets                     # Navigation 路由壳；宽屏 Split 分栏
 ├── common/
-│   ├── constants/AppConstants.ets      # 颜色 / 尺寸 / 动画参数
+│   ├── constants/AppConstants.ets      # 颜色 / 尺寸 / 动画参数 / 断点阈值
 │   ├── utils/PathParser.ets            # SVG path（M/L/Q/C/Z）→ Path2D；中线采样
 │   ├── utils/StrokeScorer.ets          # 练习评分：对称平均距离 + 起收笔端点约束
 │   ├── utils/StrokeDataLoader.ets      # rawfile 分片加载 + LRU 缓存
+│   ├── utils/LayoutMath.ets            # 排版几何纯函数（列数/字号/板面边长/双栏判据）
+│   ├── utils/Breakpoints.ets           # 窗口断点广播（window API → AppStorage）
 │   └── components/
 │       ├── TianZiGe.ets                # 田字格（外框 + 十字虚线）
 │       └── StrokeCanvas.ets            # 笔顺绘制：静态层 + 动画层
 └── features/
     ├── char-list/pages/CharListPage.ets
     ├── char-detail/pages/CharDetailPage.ets
-    ├── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 按笔提交校验
+    ├── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 整字/单笔提交校验
     └── about/pages/
         ├── AboutPage.ets               # 关于 / 数据来源 / 许可全文
         └── PrivacyPage.ets             # 隐私政策（文本与商店提审同源）
@@ -42,6 +46,7 @@ tools/
 ├── oracle/                             # 图标用的甲骨文字形（公有领域，附来源）
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
 ├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
+├── test-layout.mjs                     # 排版几何断言（12 种真机形态 / 坐标往返闭合）
 ├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
 ├── build-and-sign.sh                   # 编译 + 签名（+ 装机，自用/调试线）
 └── build-release.sh                    # 发布构建（发布证书优先，含发布不变式自查）

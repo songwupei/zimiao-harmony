@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
+import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { CharMeta, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
@@ -88,6 +89,27 @@ export struct CharListPage {
   /** 深浅模式切换时重建（颜色 getter 重新求值） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
   @State themeVersion: number = 0;
+  /** 窗口够不够宽屏 —— Breakpoints 从 mediaquery 广播过来（判据见 AppConstants.BP_WIDE_VP） */
+  @StorageProp('layoutWide') layoutWide: boolean = false;
+  /**
+   * 本页盒子自己的实测宽度（vp），0 = 还没量到。
+   * **必须量自己**：Split 分栏后这个列表在导航栏里只有 ~256vp，而窗口是 1440 ——
+   * 用窗口宽度算列数会得到一个和实际渲染宽完全无关的结果。
+   */
+  @State boxW: number = 0;
+
+  /** 字帖可用宽度（盒子宽 − 左右内边距）；没量到就是 0，各算式各自兜底 */
+  private listAvail(): number {
+    return this.boxW > 0 ? Math.max(0, this.boxW - 2 * AppConstants.LIST_PADDING) : 0;
+  }
+
+  /** 字帖整块宽度：宽屏上不铺满，居中留白（没量到时先占满） */
+  private listW(): Length {
+    if (this.boxW <= 0) {
+      return '100%';
+    }
+    return Math.floor(LayoutMath.listWidth(this.listAvail()));
+  }
 
   private onThemeChanged(): void {
     this.themeVersion++;
@@ -237,6 +259,7 @@ export struct CharListPage {
       // 搜索：一条写下划线的“书写行”，不是胶囊搜索框
       TextInput({ placeholder: '查字 / 拼音（如 miao）', text: this.keyword })
         .width('100%')
+        .constraintSize({ maxWidth: this.listW() })
         .height(46)
         .backgroundColor(Color.Transparent)
         .borderRadius(0)
@@ -294,6 +317,7 @@ export struct CharListPage {
       .scrollBar(BarState.Off)
       .align(Alignment.TopStart)
       .width('100%')
+      .constraintSize({ maxWidth: this.listW() })
       .margin({ bottom: 8 })
 
       if (this.loading) {
@@ -331,13 +355,15 @@ export struct CharListPage {
             }
           }, (item: string) => item)
         }
-        .columnsTemplate('repeat(6, 1fr)')
+        // 列数按**量到的**盒子宽算：手机 6 列，折叠屏展开/平板更多列，
+        // 但格子边长封顶（超了就居中留白，不摊成巨格）
+        .columnsTemplate(LayoutMath.gridTemplate(this.listAvail()))
         .columnsGap(0)
         .rowsGap(0)
         .border({ width: { left: 1, top: 1 }, color: AppConstants.COLOR_HAIRLINE })
         .scrollBar(BarState.Off)
         .layoutWeight(1)
-        .width('100%')
+        .width(this.listW())
 
         Row() {
           Text(this.hasFilter() ? `找到 ${this.shownCount} 字` : `共 ${this.totalCount} 字`)
@@ -356,22 +382,52 @@ export struct CharListPage {
             })
         }
         .width('100%')
+        .constraintSize({ maxWidth: this.listW() })
         .padding({ top: 6, bottom: 2 })
         .border({ width: { top: 1 }, color: AppConstants.COLOR_HAIRLINE })
       }
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 12, right: 12 })
+    .padding({ left: AppConstants.LIST_PADDING, right: AppConstants.LIST_PADDING })
     .backgroundColor(AppConstants.COLOR_PAGE_BG)
-    .bindSheet(this.showPickerSheet, this.pickerSheet(), {
+    // 量自己：列数、字号、字帖宽度全从这里出发（Column 默认水平居中，窄的就居中留白）
+    .onAreaChange((_o: Area, n: Area) => {
+      const w: number = LayoutMath.toVp(n.width);
+      if (w !== this.boxW) {
+        this.boxW = w;
+      }
+    })
+    .bindSheet(this.showPickerSheet, this.pickerSheet(), this.sheetOptions())
+  }
+
+  /**
+   * 筛选面板的形态：手机是底部薄板，宽屏（折叠屏展开/平板）改成居中浮层 ——
+   * 底部薄板在 1440vp 宽上横成一条，选项隔着半米远，不好点。
+   */
+  private sheetOptions(): SheetOptions {
+    if (this.layoutWide) {
+      const wide: SheetOptions = {
+        preferType: SheetType.POPUP,
+        width: 520,
+        height: 640,
+        dragBar: false,
+        showClose: true,
+        onDisappear: () => {
+          this.showPickerSheet = false;
+        }
+      };
+      return wide;
+    }
+    const phone: SheetOptions = {
       height: SheetSize.MEDIUM,
       dragBar: true,
       showClose: true,
       onDisappear: () => {
         this.showPickerSheet = false;
       }
-    })
+    };
+    return phone;
   }
 
   @Builder
@@ -456,12 +512,31 @@ export struct CharListPage {
     return this.radicalList.filter((r: string) => r.indexOf(kw) >= 0);
   }
 
+  /**
+   * 打开某个字。
+   *
+   * 宽屏（Split）下右栏已经在看字时**就地换**，不压栈 —— 否则在平板上连着点
+   * 十个字，要按十下返回才退得出去。栈深稳定在 1，返回 = 回到空态引导。
+   * 窄屏保持压栈：返回回列表，与手机上一直以来的行为一致。
+   */
+  private openDetail(ch: string): void {
+    const names: string[] = this.navStack.getAllPathName();
+    const top: string = names.length > 0 ? names[names.length - 1] : '';
+    if (this.layoutWide && top === 'CharDetail') {
+      this.navStack.replacePathByName('CharDetail', new CharRouteParam(ch));
+      return;
+    }
+    this.navStack.pushPathByName('CharDetail', new CharRouteParam(ch));
+  }
+
   @Builder
   charCell(ch: string) {
     Column() {
       Text(ch)
-        .fontSize(30)
+        // 字号跟着格子走：手机仍是 30，宽屏按同比例放大（上限 34）
+        .fontSize(LayoutMath.listFontSize(this.listAvail()))
         .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+        .maxLines(1)
     }
     .width('100%')
     .aspectRatio(1)
@@ -469,7 +544,7 @@ export struct CharListPage {
     .backgroundColor(AppConstants.COLOR_CARD_BG)
     .border({ width: { right: 1, bottom: 1 }, color: AppConstants.COLOR_HAIRLINE })
     .onClick(() => {
-      this.navStack.pushPathByName('CharDetail', new CharRouteParam(ch));
+      this.openDetail(ch);
     })
   }
 }

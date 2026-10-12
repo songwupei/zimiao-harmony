@@ -4,9 +4,9 @@
 > 恢复工作的完整说明见 `HANDOFF.md`；动代码前先看 `NOTES.md`。
 
 **更新时间**：2026-10-12
-**状态**：**1.0.1 已修复、冒烟全过、市场包已出并复核（待 AGC 上传重提）；1.0.2
-在研：工具链已升到 API 26（A 段完成），接下来做折叠屏 / 平板适配（B 段）。**
-1.0.1 见第〇节，1.0.2 见第一节。
+**状态**：**1.0.1 待 AGC 上传重提（已出包复核）；1.0.2 的代码与验证已完成
+—— 工具链升到 API 26（A 段）+ 折叠屏/平板适配（B 段）+ 整字提交，
+差出包、上架材料与提交。** 1.0.1 见第〇节，1.0.2 见第一节。
 
 ---
 
@@ -30,21 +30,32 @@
       截图轮次会覆盖，届时一并确认）
 - [ ] 打 git 检查点（A 段结束时工作树 = 纯升级）
 
-### B 段：折叠屏 / 平板适配 —— 待做
+### B 段：折叠屏 / 平板适配 —— 代码与验证已完成 ✅（2026-10-12）
 
-- [ ] `module.json5` 加 `deviceTypes: ["tablet"]`（**加完要出包复核，平板才装得上**）
-- [ ] `LayoutMath.ets`（纯函数）+ `Breakpoints.ets`（mediaquery）+ `tools/test-layout.mjs`
-- [ ] 列表列数/字号自适应（现在 `repeat(6, 1fr)` 写死，展开态是 118vp 巨格）
-- [ ] 田字格边长改 `min(宽预算, 高预算, 上限)`；**练习页 `side` 改由盒子实测尺寸算出
-      再钉死，不再从 `ctx` 反读**（折叠/旋转后打分坐标会错位，是正确性问题）
-- [ ] 练习页笔迹改存字形坐标（`GlyphTransform.fromGlyph` 逆变换），尺寸变化不丢笔迹
-- [ ] Navigation Split（`.mode()` 用**我们的断点**、不用 `Auto`）+ `splitPlaceholder`
-      （API 20，替掉手写占位页）；`navBarWidth + minContentWidth ≤ 600` 是硬约束
-- [ ] 详情/练习双栏（判据 `盒子宽≥700 且 高≥500`，与窗口级断点分开）
-- [ ] 关于/隐私/门槛卡片加行宽上限
-- [ ] 模拟器全形态截图核对（折叠屏折叠/展开 + 平板；tablet 镜像已下）
-- [ ] 版本号 1.0.2（versionCode 1000002）+ 上架材料（`store/listing.md` 的「支持设备」、
-      `docs/上架提审材料.md` 的大屏适配说明与 pad 截图）
+- [x] `module.json5` 加 `deviceTypes: ["phone","tablet"]` + `supportWindowMode`
+- [x] `LayoutMath.ets`（纯函数）+ `Breakpoints.ets`（**window API，不是 mediaquery**，
+      原因见 NOTES.md 一之三）+ `tools/test-layout.mjs`（40+ 断言 / 12 种真机形态）
+- [x] 列表列数/字号按**自己盒子的实测宽度**自适应（手机 6 列 × 56vp 不变）
+- [x] 田字格边长改 `min(宽预算, 高预算, 上限)`；练习页边长**算出来再钉死**，
+      不再从 `ctx` 反读（折叠/旋转后不再错位）
+- [x] 练习页笔迹改存字形坐标（`GlyphTransform.fromGlyph` 逆变换），尺寸变化不丢笔迹
+- [x] Navigation Split（`.mode()` 跟**我们的断点**，不用 `Auto`）+ `splitPlaceholder`
+      （API 20 官方空态）；`navBarWidth + minContentWidth ≤ 600` 由测试守着
+- [x] 详情/练习双栏（判据 `盒子宽≥840 且 高≥500`，与窗口级断点分开）
+- [x] 关于/隐私/门槛卡片加行宽上限
+- [x] **整字写完再提交**（用户 2026-10-12 提的新需求）：抬手即一笔、可攒着；
+      提交时逐笔**前缀验收**，对的落墨、遇到第一笔不对就停下并指出来
+- [x] 端到端验证（真机级）：平板（MatePad Pro 13 1440×960）与折叠屏（Mate X5）
+      逐屏截图核对；**用真实触摸画了「二」「一」并提交**，打分与落墨都对；
+      折叠↔展开往返时断点跟随、用户手里的字不丢；深色模式（含分栏空态）正常
+
+### B 段剩余
+
+- [ ] 版本号已改 1.0.2（versionCode 1000002）→ 出包 + store-check + 归档
+- [ ] 上架材料：`store/listing.md` 的「支持设备」要如实写「手机、平板」并注明
+      **1.0.2 起 HarmonyOS 5.1.x 及更早装不了**；`docs/上架提审材料.md` 补大屏适配说明
+- [ ] 平板截图（模拟器截图可直接用；AppGallery 提审大概率要）
+- [ ] 提交工作区（1.0.2 改动）
 
 **验证环境**（2026-10-12 摸清）：SDK 自带 `Emulator` 能做折叠态切换与截图——
 `-create <name> -deviceType foldable -screenProfile "Mate X5"`、`-instance <name>

@@ -4,7 +4,9 @@
     "type": "entry",
     "description": "$string:module_desc",
     "mainElement": "EntryAbility",
-    "deviceTypes": ["phone"],
+    // phone 之外加 tablet，平板才装得上。折叠屏不在这里声明 —— 折叠屏的
+    // deviceType 就是 phone，展开态靠窗口尺寸适配（见 NOTES.md 一之二）
+    "deviceTypes": ["phone", "tablet"],
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
@@ -18,6 +20,8 @@
         "startWindowIcon": "$media:icon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        // 平板上允许分屏与悬浮窗 —— 响应式布局本来就能改尺寸，没理由禁止
+        "supportWindowMode": ["fullscreen", "split", "floating"],
         "skills": [
           {
             "entities": ["entity.system.home"],

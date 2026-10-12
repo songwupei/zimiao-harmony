@@ -157,6 +157,8 @@ export struct PrivacyGate {
         })
     }
     .width('100%')
+    // 宽屏上限：折叠屏展开/平板上不把卡片拉成一整条（父容器居中，见 build）
+    .constraintSize({ maxWidth: AppConstants.GATE_CARD_MAX_WIDTH })
     .padding(20)
     .backgroundColor(AppConstants.COLOR_CARD_BG)
     .borderRadius(12)
@@ -200,6 +202,8 @@ export struct PrivacyGate {
             .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
             .lineHeight(23)
             .width('100%')
+            // 宽屏上限：一行 1400vp 的字没法读（Scroll 的 align 会自动居中）
+            .constraintSize({ maxWidth: AppConstants.TEXT_MAX_WIDTH })
             .padding({ top: 4, bottom: 16 })
         }
         .layoutWeight(1)

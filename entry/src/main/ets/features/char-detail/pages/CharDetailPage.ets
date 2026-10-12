@@ -2,6 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
 import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { Logger } from '../../../common/utils/Logger';
+import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { TianZiGe } from '../../../common/components/TianZiGe';
 import { StrokeCanvas } from '../../../common/components/StrokeCanvas';
 
@@ -20,7 +21,8 @@ export class CharRouteParam {
 @Component
 export struct CharDetailPage {
   @Consume('navStack') navStack: NavPathStack;
-  char: string = '';
+  /** @Prop 而不是普通成员：宽屏换字走 replacePathByName，参数必须能同步进来 */
+  @Prop char: string = '';
 
   /** 数据（就绪后才为 true；@State 只负责触发重建，数据本体在 dataRef） */
   @State loaded: boolean = false;
@@ -39,6 +41,15 @@ export struct CharDetailPage {
   /** 字头小注（拼音 / 部首） */
   @State pinyin: string = '';
   @State radical: string = '';
+  /** 田字格边长（vp），由量取容器算出；0 = 还没量到（此时不建板面，免得先画错一帧） */
+  @State boardSide: number = 0;
+  /**
+   * 这个页面自己够不够摆左右两栏（判据见 AppConstants.PANE_MIN_WIDTH）。
+   * 用**页面自己的实测尺寸**判，不是窗口尺寸：Split 后内容区只剩
+   * 「窗口宽 − 导航栏宽」，折叠屏展开时 712−280=432vp —— 在那里硬摆两栏，
+   * 田字格只剩 ~190vp，还不如单栏的 ~406vp。
+   */
+  @State twoPane: boolean = false;
 
   private speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重建（颜色 getter 重新求值；画布由 StrokeCanvas 自己重绘） */
@@ -79,6 +90,17 @@ export struct CharDetailPage {
 
   private total(): number {
     return this.dataRef.strokes.length;
+  }
+
+  /**
+   * 量取容器尺寸变化 → 重算板面边长。
+   * 折叠展开、旋转、进/出分栏、拖分屏条都会走到这里。
+   */
+  private onStageChanged(boxW: number, boxH: number): void {
+    const side: number = LayoutMath.boardSide(boxW, boxH);
+    if (side !== this.boardSide) {
+      this.boardSide = side;
+    }
   }
 
   private play(): void {
@@ -131,48 +153,74 @@ export struct CharDetailPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else {
-          // 字与格子整体在上部空间居中，留白上下均分
+          // 外层只负责量尺寸：**不受限宽影响** —— 若把 maxWidth 也压在这一层，
+          // 就会出现「限宽 → 量到 560 → 判成单栏 → 继续限宽」的死锁
           Column() {
-            // 字头小注：拼音 + 部首（像字典页眉）
-            Row() {
-              Text(this.pinyin)
-                .fontSize(14)
-                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                .layoutWeight(1)
-              Text(this.radical.length > 0 ? `部首 ${this.radical}` : '')
-                .fontSize(13)
-                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-            }
-            .width('88%')
-            .margin({ bottom: 6 })
-
-            // 田字格 + 笔画两层画布
-            Stack() {
-              TianZiGe()
-              StrokeCanvas({
-                charData: this.dataRef,
-                drawnStrokes: this.drawn,
-                stopToken: this.stopToken,
-                playToken: this.playToken,
-                speed: this.speed,
-                onStrokeStart: (index: number) => {
-                  this.current = index;
-                },
-                onStrokeDone: (index: number) => {
-                  // 逐笔接力由画布自己完成，这里只维护计数与墨色
-                  this.drawn = index + 1;
-                },
-                onPlayFinished: () => {
-                  this.playing = false;
+            Flex({
+              // 一棵树两种排布：页面自己够宽（≥PANE_MIN_WIDTH）就左右分栏，否则上下单栏。
+              // 用 Flex 换主轴而不是 if/else 写两份 —— 换断点时**子组件不重建**，
+              // 正在播放的笔顺动画不会被打断。
+              direction: this.twoPane ? FlexDirection.Row : FlexDirection.Column,
+              // Flex 的交叉轴默认是 Start（Row/Column 才是 Center），
+              // 不写 Stretch，单栏时格子容器不会占满宽度 —— 而且现象很隐蔽
+              alignItems: ItemAlign.Stretch
+            }) {
+              // ① 板面区
+              Column() {
+                // 字头小注：拼音 + 部首（像字典页眉），与格子同宽
+                Row() {
+                  Text(this.pinyin)
+                    .fontSize(14)
+                    .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                    .layoutWeight(1)
+                  Text(this.radical.length > 0 ? `部首 ${this.radical}` : '')
+                    .fontSize(13)
+                    .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
                 }
-              })
-            }
-            .width('88%')
-            .aspectRatio(1)
-          }
-          .width('100%')
-          .layoutWeight(1)
-          .justifyContent(FlexAlign.Center)
+                .width(this.boardSide > 0 ? this.boardSide : '100%')
+                .margin({ bottom: 6 })
+
+                // 板面的**量取容器**：它拿到多少空间，田字格就从这里算。
+                // 量的是容器、钉的是内层边长 —— 不能用「画布 ctx 反读边长」那套，
+                // 那读到的是上一次排布的结果（折叠/旋转的头一帧就是错的）。
+                Column() {
+                  if (this.boardSide > 0) {
+                    // 田字格 + 笔画两层画布
+                    Stack() {
+                      TianZiGe()
+                      StrokeCanvas({
+                        charData: this.dataRef,
+                        drawnStrokes: this.drawn,
+                        stopToken: this.stopToken,
+                        playToken: this.playToken,
+                        speed: this.speed,
+                        onStrokeStart: (index: number) => {
+                          this.current = index;
+                        },
+                        onStrokeDone: (index: number) => {
+                          // 逐笔接力由画布自己完成，这里只维护计数与墨色
+                          this.drawn = index + 1;
+                        },
+                        onPlayFinished: () => {
+                          this.playing = false;
+                        }
+                      })
+                    }
+                    .width(this.boardSide)
+                    .height(this.boardSide)
+                  }
+                }
+                .width('100%')
+                .layoutWeight(1)
+                .justifyContent(FlexAlign.Center)
+                .onAreaChange((_o: Area, n: Area) => {
+                  this.onStageChanged(LayoutMath.toVp(n.width), LayoutMath.toVp(n.height));
+                })
+              }
+              .layoutWeight(1)
+
+              // ② 控制区：双栏时是靠右一列，单栏时在下面一整块
+              Column() {
 
           // 笔画控制
           Row() {
@@ -254,7 +302,27 @@ export struct CharDetailPage {
           }
           .width('100%')
           .padding({ left: 8, right: 8 })
-          .margin({ bottom: 20 })
+          .margin({ bottom: this.twoPane ? 0 : 20 })
+              }
+              .width(this.twoPane ? AppConstants.PANE_PANEL_WIDTH : '100%')
+              .justifyContent(FlexAlign.Center)
+              .padding({ left: this.twoPane ? 12 : 0, right: this.twoPane ? 12 : 0 })
+            }
+            .width('100%')
+            .height('100%')
+            // 单栏：一块居中的「纸」；双栏：板面和控制挨着，别中间空一大块
+            .constraintSize({
+              maxWidth: this.twoPane ? AppConstants.TWO_PANE_MAX_WIDTH : AppConstants.CONTENT_MAX_WIDTH
+            })
+          }
+          .width('100%')
+          .height('100%')
+          .onAreaChange((_o: Area, n: Area) => {
+            const two: boolean = LayoutMath.twoPane(LayoutMath.toVp(n.width), LayoutMath.toVp(n.height));
+            if (two !== this.twoPane) {
+              this.twoPane = two;
+            }
+          })
         }
       }
       .width('100%')

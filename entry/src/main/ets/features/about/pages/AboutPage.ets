@@ -85,6 +85,8 @@ export struct AboutPage {
             .margin({ left: 10, top: 10 })
         }
         .width('100%')
+        // 页眉与下面的正文同宽，宽屏上不会出现「页眉在左、正文居中」的错位
+        .constraintSize({ maxWidth: AppConstants.TEXT_MAX_WIDTH })
 
         Row() {
           Text(`版本 ${this.versionName}`)
@@ -100,6 +102,7 @@ export struct AboutPage {
             })
         }
         .width('100%')
+        .constraintSize({ maxWidth: AppConstants.TEXT_MAX_WIDTH })
         .margin({ top: 4 })
 
         if (!this.loaded) {
@@ -150,6 +153,9 @@ export struct AboutPage {
                 .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
             }
             .width('100%')
+            // 宽屏上限：两份许可全文两万多字符，一行 1400vp 没法读
+            //（Scroll 的 align(Alignment.Top) 是水平居中的，会自动居中）
+            .constraintSize({ maxWidth: AppConstants.TEXT_MAX_WIDTH })
           }
           .layoutWeight(1)
           .scrollBar(BarState.Auto)

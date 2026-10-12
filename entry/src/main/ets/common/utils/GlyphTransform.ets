@@ -22,4 +22,16 @@ export class GlyphTransform {
     const s: number = size / AppConstants.GLYPH_SIZE;
     return [x / s, (size - y) / s - GlyphTransform.OFFSET_Y];
   }
+
+  /**
+   * 字形坐标 → 画布坐标（`toGlyph` 的逆运算，与 `applyTo` 的变换同一套）。
+   *
+   * 练习页的笔迹一律以**字形坐标**保存，绘制时才投影回屏幕 —— 这样折叠/旋转/
+   * 拖分屏条改了板面边长，写到一半的那一笔会跟着正确缩放，既不用清空重来，
+   * 也不会错位。往返一致性由 tools/test-layout.mjs 断言。
+   */
+  static fromGlyph(gx: number, gy: number, size: number): number[] {
+    const s: number = size / AppConstants.GLYPH_SIZE;
+    return [gx * s, size - (gy + GlyphTransform.OFFSET_Y) * s];
+  }
 }

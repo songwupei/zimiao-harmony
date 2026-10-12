@@ -91,6 +91,9 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 - `deviceInfo.apiAvailable(20)`（API 26 引入）是「低 compatible + 用新 API」的官方解药：
   编译器在 ets-loader 里专门识别它来豁免 since 检查。本次把 compatible 抬到 20，
   API ≤ 20 的能力可以直接用，不必写这个分支；API 21+ 仍会触发 since 检查
+- **没人 import 的 `.ets` 文件不会被类型检查**（实测：往一个未引用的文件里写
+  `const x: number = "字符串"`，`assembleHap` 照样 BUILD SUCCESSFUL）。新写的工具
+  文件在被引用之前，编译通过**不能**当成它没问题 —— 要么先接上引用，要么单独验
 
 ⚠️ **行为变更清单没有离线来源**（华为开发者联盟的文档抓不到）。`targetSdkVersion`
 从 18 抬到 26 会启用新的行为兼容层，本次以「升级后逐页冒烟」作为回归证据；
@@ -100,6 +103,66 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 练习 → 关于全部正常渲染。**但恰好暴露出详情/练习页在大屏上溢出**（`width('88%')
 .aspectRatio(1)` 算出的 627vp 方块超过可用高度，压在控制按钮下面）—— 这是
 大屏适配要修的东西，不是升级引入的。深色模式回归见 `TODO.md`。
+
+## 一之三、折叠屏 / 平板适配（1.0.2 B 段）
+
+### 断点用 window API，**不要用 mediaquery**（实测踩过）
+
+第一版断点用 `UIContext.getMediaQuery().matchMediaSync('(min-width: 600vp)')`，
+在平板上（窗口实测 1440×960vp）**恒为 false**，而且换五种条件串写法
+（`(min-width: 600vp)` / `(width>=600vp)` / `(width >= 600vp)` / `(min-width:600vp)`
+/ `(width>600vp)`）全部 false、之后也没有 change 回调。
+对照日志能确认窗口就是 1440×960vp，所以**不是时机问题**：`matches` 是注册那一刻的
+快照（`aboutToAppear` 时 UI 还没排布，量到 0×0），首帧排布完成后没人再刷新它。
+掉进这个坑的现象是「断点永远是窄屏」，而所有尺寸相关的代码看起来都对。
+
+现在走 `window.getLastWindow(ctx)` + `getWindowProperties().windowRect` +
+`on('windowSizeChange')`，px2vp 换回 vp 后判定，并把**真实尺寸打进日志** ——
+断点不对时一眼看得出是尺寸没拿到还是判定写错了。
+
+### 两条判据管两件不同的事
+
+| 判据 | 粒度 | 阈值 | 管什么 |
+|---|---|---|---|
+| 分栏 | **窗口**（window API） | 宽≥600 且 高≥600vp | 字表要不要常驻在左边 |
+| 双栏 | **页面自己的盒子**（onAreaChange） | 宽≥840 且 高≥500vp | 这个页面有没有地方摆两栏 |
+
+分开的理由：Split 之后内容区只剩「窗口宽 − 导航栏宽」（折叠屏展开 712−280=432vp），
+在那里硬凑双栏，田字格只剩 ~190vp，还不如单栏的 ~406vp。所以折叠屏展开走单栏、
+只看得到横屏平板摆双栏。高度下限顺带挡掉手机横屏（744×440）。
+
+### 尺寸一律「量自己」，绝不从画布 ctx 反读
+
+`width('88%').aspectRatio(1)` 那套是**用宽度反推高度**，横屏/展开/悬停都会顶破屏幕
+（1.0.1 在折叠屏展开态实测：627vp 的方块把「上一笔/播放笔顺」压在底下）。
+现在改成：量取容器 → `LayoutMath.boardSide(宽,高)` 算出边长 → **钉死**在内层 Stack 上。
+再也不从 `ctx.width/height` 反读边长 —— 反读拿到的是上一次排布的结果，
+而它是打分坐标系的原点，折叠/旋转后的头一帧就是错的。
+
+练习页的笔迹因此全部改存**字形坐标**（`GlyphTransform.fromGlyph` 投影回屏幕绘制），
+尺寸变化不用清空、不丢写到一半的笔。
+
+### 练习页：整字写完再提交
+
+抬手即一笔，`pendingStrokes` 攒着，提交时从 `progress` 起**逐笔前缀验收**：
+对的笔落墨，遇到第一笔不对就停，已对的部分留着。于是「一笔一提交」和
+「整字写完再提交」是同一套逻辑的两个特例，不需要分成两种模式。
+
+### 怎么验的（1.0.2）
+
+- **离线**：`tools/test-layout.mjs` 40+ 断言（12 种真机档位、坐标往返闭合、
+  Navigation 硬约束）；`test-scorer.mjs` / `verify-data.mjs` 回归全过
+- **模拟器**：`Emulator` 自带 `-screenProfile`/`-foldedState`/`-screenshot`，
+  折叠屏（Mate X5）和平板（MatePad Pro 13）各建一个实例，逐屏截图核对
+- **真触摸**：`hdc shell uinput -T -m x1 y1 x2 y2 <smooth>` 能画出真笔画 ——
+  按标准中线的屏幕坐标画「二」「一」并提交，判定通过、落墨正常。
+  **这是坐标系改动的关键证据**：若 `side` 或投影错了，画在正位置的笔也会被判歪
+  （注意：`uinput -T -m` 的平滑时间只能给一个参数，多给会被当成 keep time 而失效；
+  分三条命令发 down/move/up 也不行 —— 进程一退触摸就被系统取消）
+- **折叠往返**：`-foldedState close/open`，断点跟着变（712×799 宽屏 ⇄ 346×801 窄屏），
+  用户手里的字不丢
+- **深色**：设置里切 Dark，列表/详情/分栏空态都正常（空态是 ComponentContent，
+  不在组件树里，主题切换时得主动重建，见 `Index.onThemeChanged`）
 
 ## 二、关键实现决策
 

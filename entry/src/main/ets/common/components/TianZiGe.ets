@@ -22,6 +22,11 @@ export struct TianZiGe {
       .onReady(() => {
         this.draw();
       })
+      // 尺寸变化兜底：onReady 的文档只说「组件构造完成时」触发，没承诺尺寸变化会重发。
+      // 这里本来就是现量现画（draw 里读 ctx.width/height），多触发一次没有代价。
+      .onAreaChange((_o: Area, _n: Area) => {
+        this.draw();
+      })
   }
 
   private draw(): void {

@@ -77,11 +77,19 @@ export struct StrokeCanvas {
           this.doneReady = true;
           this.redrawDone();
         })
+        // 尺寸变化兜底（onReady 不承诺尺寸变化会重发）。两个重绘函数本来就是
+        // 现量现画 + 幂等，且不动动画状态 —— 尺寸变化不会打断正在播的笔顺。
+        .onAreaChange((_o: Area, _n: Area) => {
+          this.redrawDone();
+        })
       Canvas(this.animCtx)
         .width('100%')
         .height('100%')
         .onReady(() => {
           this.animReady = true;
+        })
+        .onAreaChange((_o: Area, _n: Area) => {
+          this.redrawAnimLayer(this.animIndex >= 0 ? this.progress : -1);
         })
     }
     .width('100%')

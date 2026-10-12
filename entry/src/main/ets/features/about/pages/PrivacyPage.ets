@@ -44,6 +44,8 @@ export struct PrivacyPage {
               .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
               .lineHeight(23)
               .width('100%')
+              // 宽屏上限：一行 1400vp 的字没法读（Scroll 的 align 会自动居中）
+              .constraintSize({ maxWidth: AppConstants.TEXT_MAX_WIDTH })
               .padding({ top: 4, bottom: 16 })
           }
           .layoutWeight(1)
