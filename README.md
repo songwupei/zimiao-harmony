@@ -4,8 +4,11 @@
 详情（田字格 + 逐笔动画）→ 手写练习（描红校验）。视觉是「练字本」方向，见 NOTES.md 设计系统一节。
 
 - 包名：`com.songwupei.zimiao`
-- 目标：手机（phone）；`compatibleSdkVersion` 5.1.0(18)，可装在 API 26 的设备上
-- 环境：`~/harmony/command-line-tools`（命令行套件，无需 DevEco Studio）
+- 目标：手机（phone）；1.0.2 起加平板（tablet，见 `TODO.md`）
+- `compatibleSdkVersion` 6.0.0(20)——**HarmonyOS 5.1.x 及更早的设备装不了 1.0.2**，
+  版本字段之间的区别与踩过的坑见 `NOTES.md` 一之二
+- 环境：`~/harmony/command-line-tools-26.0.0`（命令行套件 API 26，无需 DevEco Studio）。
+  **构建脚本会自己切工具链**，`source env.sh` 那步照旧（它的默认指向是给其他应用用的）
 
 ## 目录
 

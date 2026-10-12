@@ -13,6 +13,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source "$HOME/harmony/env.sh" >/dev/null 2>&1
 
+# ---- 工具链：本工程自 1.0.2 起走 API 26 那套（见 build-profile.json5）----
+# env.sh 里 HARMONY_HOME 指的还是 5.1.0.840 / SDK API 18 那套（工作区里其他应用
+# 还在用，别去动它），所以这里显式盖掉。**PATH 里的 hvigorw / hdc 必须一起换**：
+# 只改 HARMONY_HOME 的话，编译用的还是老 hvigor，而 SDK 路径已经指到新的了 ——
+# 一半新一半旧，报出来的错会很难懂。
+export HARMONY_HOME="$HOME/harmony/command-line-tools-26.0.0"
+export HOS_SDK_HOME="$HARMONY_HOME/sdk"
+export DEVECO_SDK_HOME="$HARMONY_HOME/sdk"
+export PATH="$HARMONY_HOME/bin:$HARMONY_HOME/sdk/default/openharmony/toolchains:$PATH"
+if [ ! -x "$HARMONY_HOME/bin/hvigorw" ]; then
+  echo "没找到 API 26 工具链（$HARMONY_HOME/bin/hvigorw）" >&2
+  exit 1
+fi
+
 SIG_DIR="signature"
 SIGN_TOOL="$HARMONY_HOME/sdk/default/openharmony/toolchains/lib/hap-sign-tool.jar"
 OUT_DIR="entry/build/default/outputs/default"
@@ -59,7 +73,7 @@ java -jar "$SIGN_TOOL" sign-app \
   -keyAlias "habit-debug" \
   -keyPwd "$PWD_SIG" \
   -keystorePwd "$PWD_SIG" \
-  -compatibleVersion 18 2>&1 | tail -5
+  -compatibleVersion 20 2>&1 | tail -5
 
 ls -lh "$SIGNED"
 

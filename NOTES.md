@@ -52,11 +52,54 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 
 | ds.md 的说法 | 实际做法 | 原因 |
 |---|---|---|
-| DevEco Studio 建工程 / API 26 (HarmonyOS 7) | 手工搭标准 hvigor 工程，`compatibleSdkVersion: 5.1.0(18)` | 本机是命令行套件 5.1.0.840（SDK API 18），没有 DevEco GUI；API 18 编译产物可正常安装在 API 26 的设备上（咿呀毅芽/奁已实测） |
+| DevEco Studio 建工程 / API 26 (HarmonyOS 7) | 手工搭标准 hvigor 工程；**1.0.2 起**用 26.0.0.851 工具链编译，`compatibleSdkVersion: 6.0.0(20)`（此前 `5.1.0(18)`） | 本机没有 DevEco GUI，走命令行套件；一开始只有 5.1.0.840（API 18），2026-10-12 才有第二套 26.0.0.851 并把编译线切过去（坑见上一节） |
 | 笔画数据从 cnchar 源码提取 | 改用 `hanzi-writer-data`（Make Me a Hanzi 衍生） | 实测 cnchar 系（`cnchar-order` 70KB、`cnchar-draw` 56KB）里 **0 条 SVG 路径**，只有笔画数/笔画名等元数据，做不了轮廓动画。hanzi-writer-data 的 `strokes`（轮廓）+ `medians`（中线）正是需要的格式 |
 | `product/default/src/main/ets/...` 目录 | 标准 `entry/src/main/ets/`，内部分 `common/` `features/` | ds.md 的布局不是可编译的 hvigor 布局；分层思想保留 |
 | medians 是 `"M ..."` 字符串 | medians 是点数组 `[[x,y],...]` | 数据实际格式如此，且点数组更好做采样/打分 |
 | 平面单文件 JSON | 按 64 码点分 353 个分片 + LRU 缓存 | 全量 29MB，启动时整包解析会卡；分片后详情页只解析 ~200KB |
+
+## 一之二、工具链升级：SDK API 18 → 26（1.0.2，2026-10-12）
+
+本机两套 Command Line Tools 并存（分工写在 `~/harmony/env.sh` 头部）。1.0.2 起本工程
+从 **5.1.0.840 / API 18** 切到 **26.0.0.851 / API 26（hvigor 6.26.8）**。切换点只在
+本工程的两个构建脚本里（`source env.sh` 之后显式覆盖 `HARMONY_HOME` **和 `PATH`**），
+**没动 `env.sh`** —— 工作区里其他应用还在用 API 18 那套。只改 `HARMONY_HOME` 不改
+`PATH` 会「一半新一半旧」（SDK 指新的、hvigorw 还是老的），报错很难懂。
+
+**三个版本字段是独立的**（新 hvigor 的 build-profile schema），别当一件事：
+
+| 字段 | 值 | 管什么 |
+|---|---|---|
+| `compileSdkVersion` | **故意不写** | 编译器与可见 API 范围。写了会与工具链自带 SDK 比较、报 `00303313`；不写则默认用工具链那套，以后升工具链也不用回来改 |
+| `compatibleSdkVersion` | `"6.0.0(20)"` | **低于此值的设备装不上**。1.0.2 起放弃 HarmonyOS 5.1.x 及更早的设备 |
+| `targetSdkVersion` | `"26.0.0"` | 系统按哪个版本的行为兼容层跑 |
+
+**版本串格式在 API 26 处分叉**（是报了 `00306042 Specification Limit Violation`
+才知道的）：API 10~25 用 `'5.0.0(12)'` 这种带括号的产品版本串；**API 26 起是
+`'26.0.0'`，没有括号**。而 `targetSdkVersion` 又额外只认纯版本号形式 —— 写 `26`
+报 `00308018 api version parameter is illegal`，`26.0.0(26)` 两边都不认。
+
+其余实测结论：
+
+- hvigor 6.26.8 **原样接受** `modelVersion: 5.0.0`，`hvigor-config.json5` 不用迁移
+- 新 SDK 的 `hap-sign-tool.jar` 在**同样的相对路径**（`sdk/default/openharmony/toolchains/lib/`），
+  签名单里的 `-compatibleVersion` 跟着从 18 改成 20
+- 新编译器的告警 `Function may throw exceptions. Special handling is required.`
+  指向 `PrivacyConsent.record()`（35~39 行）与 `RawFile.readText()`（8 行）——
+  两处都在 async 函数里、调用方都有 `.catch()`，抛出来是 rejected promise，
+  **不是 bug**，暂不处理
+- `deviceInfo.apiAvailable(20)`（API 26 引入）是「低 compatible + 用新 API」的官方解药：
+  编译器在 ets-loader 里专门识别它来豁免 since 检查。本次把 compatible 抬到 20，
+  API ≤ 20 的能力可以直接用，不必写这个分支；API 21+ 仍会触发 since 检查
+
+⚠️ **行为变更清单没有离线来源**（华为开发者联盟的文档抓不到）。`targetSdkVersion`
+从 18 抬到 26 会启用新的行为兼容层，本次以「升级后逐页冒烟」作为回归证据；
+若后续发现某条行为变更影响本应用，再单独处理。
+
+升级当天在折叠屏（Mate X5 内屏 712×799vp）上的冒烟结论：首启门槛 → 列表 → 详情 →
+练习 → 关于全部正常渲染。**但恰好暴露出详情/练习页在大屏上溢出**（`width('88%')
+.aspectRatio(1)` 算出的 627vp 方块超过可用高度，压在控制按钮下面）—— 这是
+大屏适配要修的东西，不是升级引入的。深色模式回归见 `TODO.md`。
 
 ## 二、关键实现决策
 

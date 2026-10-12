@@ -7,8 +7,18 @@
       {
         "name": "default",
         "signingConfig": "default",
-        // 本机 SDK 是 5.1.0(18)；目标机 API 26 可正常安装（向后兼容）
-        "compatibleSdkVersion": "5.1.0(18)",
+        // 版本字段互相独立，别当一件事：
+        //   compileSdkVersion     编译器与可见的 API 范围。**故意不写**：写了会与工具链
+        //                         自带 SDK 比较（报 00303313），不写则默认用工具链那套，
+        //                         升级工具链时也不用回来改这里
+        //   compatibleSdkVersion  低于此值的设备装不上。1.0.2 起放弃 HarmonyOS 5.1.x
+        //                         及更早的设备，换取 API 20 起的新能力（如 splitPlaceholder）
+        //   targetSdkVersion      系统按哪个版本的行为兼容层跑。
+        // **版本串格式在 API 26 处分叉**（报 00306042 Specification Limit Violation 才发现）：
+        //   API 10~25  → '5.0.0(12)' 这种带括号的产品版本串
+        //   API 26+    → '26.0.0'，**没有括号**，写成 "26.0.0(26)" 两个都不认
+        "compatibleSdkVersion": "6.0.0(20)",
+        "targetSdkVersion": "26.0.0",
         "runtimeOS": "HarmonyOS"
       }
     ],

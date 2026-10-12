@@ -13,6 +13,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source "$HOME/harmony/env.sh" >/dev/null 2>&1
 
+# ---- 工具链：本工程自 1.0.2 起走 API 26 那套（见 build-profile.json5）----
+# 同 build-and-sign.sh 里的说明：env.sh 指的是 API 18 那套（其他应用在用），
+# 这里连 SDK 路径带 PATH 一起盖掉，别只换一半。
+export HARMONY_HOME="$HOME/harmony/command-line-tools-26.0.0"
+export HOS_SDK_HOME="$HARMONY_HOME/sdk"
+export DEVECO_SDK_HOME="$HARMONY_HOME/sdk"
+export PATH="$HARMONY_HOME/bin:$HARMONY_HOME/sdk/default/openharmony/toolchains:$PATH"
+if [ ! -x "$HARMONY_HOME/bin/hvigorw" ]; then
+  echo "没找到 API 26 工具链（$HARMONY_HOME/bin/hvigorw）" >&2
+  exit 1
+fi
+
 SIG_DIR="signature"
 SIGN_TOOL="$HARMONY_HOME/sdk/default/openharmony/toolchains/lib/hap-sign-tool.jar"
 OUT_DIR="entry/build/default/outputs/default"
@@ -61,7 +73,7 @@ java -jar "$SIGN_TOOL" sign-app \
   -keyAlias "habit-debug" \
   -keyPwd "$PWD_SIG" \
   -keystorePwd "$PWD_SIG" \
-  -compatibleVersion 18 2>&1 | tail -3
+  -compatibleVersion 20 2>&1 | tail -3
 
 # ---- 发布不变式自查 ----
 # 字苗是纯离线应用：发布包绝不能带网络权限（module.json5 里现在也没有）

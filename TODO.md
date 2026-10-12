@@ -3,9 +3,54 @@
 > 分两条线：**上架线**（只差 AGC/主体侧操作）与**工程线**。
 > 恢复工作的完整说明见 `HANDOFF.md`；动代码前先看 `NOTES.md`。
 
-**更新时间**：2026-10-09
-**状态**：**1.0.0 提审被打回（首启无隐私提示）；1.0.1 已修复、冒烟全过、
-市场包已出并复核（待 AGC 上传重提）。** 见第〇节。
+**更新时间**：2026-10-12
+**状态**：**1.0.1 已修复、冒烟全过、市场包已出并复核（待 AGC 上传重提）；1.0.2
+在研：工具链已升到 API 26（A 段完成），接下来做折叠屏 / 平板适配（B 段）。**
+1.0.1 见第〇节，1.0.2 见第一节。
+
+---
+
+## 一、1.0.2：工具链升级 + 折叠屏/平板适配（2026-10-12 起）
+
+**目标**：让折叠屏展开态与平板都得到「为它设计过」的布局，并且能装在平板上。
+**决策**（2026-10-12）：`compatibleSdkVersion` 抬到 `6.0.0(20)`（放弃 HarmonyOS 5.1.x
+及更早的设备）、`targetSdkVersion` 到 `26.0.0`、宽屏用 Navigation Split + 详情/练习
+双栏；**不做**悬停态专属布局与手写笔。
+
+### A 段：工具链升级 —— 已完成 ✅
+
+- [x] 工具链切到 `command-line-tools-26.0.0`（API 26 / hvigor 6.26.8），切换点收在
+      本工程两个构建脚本里，**没动工作区共享的 `env.sh`**
+- [x] `build-profile.json5`：`compatibleSdkVersion: "6.0.0(20)"` +
+      `targetSdkVersion: "26.0.0"`，`compileSdkVersion` 故意不写（写了报 00303313）
+- [x] 编译 / 签名 / 装机 / 冒烟全过（折叠屏 Mate X5 内屏、HarmonyOS 7.0.0 模拟器）：
+      首启门槛 → 列表 → 详情 → 练习 → 关于
+- [x] 踩到的坑与版本串格式分叉记进 `NOTES.md` 一之二
+- [ ] **深色模式回归**（A 段没测：系统没有 shell 开关，要过设置界面点；B 段的
+      截图轮次会覆盖，届时一并确认）
+- [ ] 打 git 检查点（A 段结束时工作树 = 纯升级）
+
+### B 段：折叠屏 / 平板适配 —— 待做
+
+- [ ] `module.json5` 加 `deviceTypes: ["tablet"]`（**加完要出包复核，平板才装得上**）
+- [ ] `LayoutMath.ets`（纯函数）+ `Breakpoints.ets`（mediaquery）+ `tools/test-layout.mjs`
+- [ ] 列表列数/字号自适应（现在 `repeat(6, 1fr)` 写死，展开态是 118vp 巨格）
+- [ ] 田字格边长改 `min(宽预算, 高预算, 上限)`；**练习页 `side` 改由盒子实测尺寸算出
+      再钉死，不再从 `ctx` 反读**（折叠/旋转后打分坐标会错位，是正确性问题）
+- [ ] 练习页笔迹改存字形坐标（`GlyphTransform.fromGlyph` 逆变换），尺寸变化不丢笔迹
+- [ ] Navigation Split（`.mode()` 用**我们的断点**、不用 `Auto`）+ `splitPlaceholder`
+      （API 20，替掉手写占位页）；`navBarWidth + minContentWidth ≤ 600` 是硬约束
+- [ ] 详情/练习双栏（判据 `盒子宽≥700 且 高≥500`，与窗口级断点分开）
+- [ ] 关于/隐私/门槛卡片加行宽上限
+- [ ] 模拟器全形态截图核对（折叠屏折叠/展开 + 平板；tablet 镜像已下）
+- [ ] 版本号 1.0.2（versionCode 1000002）+ 上架材料（`store/listing.md` 的「支持设备」、
+      `docs/上架提审材料.md` 的大屏适配说明与 pad 截图）
+
+**验证环境**（2026-10-12 摸清）：SDK 自带 `Emulator` 能做折叠态切换与截图——
+`-create <name> -deviceType foldable -screenProfile "Mate X5"`、`-instance <name>
+-foldedState`、`-screenshot`、`-rotation`；foldable/triplefold/widefold 镜像已下载，
+tablet 镜像沿用 `-install -deviceType tablet` 拉取。截图用
+`hdc shell snapshot_display -f /data/local/tmp/x.jpeg` + `hdc file recv`。
 
 ---
 
