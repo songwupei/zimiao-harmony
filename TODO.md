@@ -211,4 +211,4 @@ tablet 镜像沿用 `-install -deviceType tablet` 拉取。截图用
 - 发布包铁律：**不得含 INTERNET 权限**（`build-release.sh` 已内置自查）
 - 本仓库外的相关目录：
   - `~/harmony/releases/` 出包归档
-  - `~/NutstoreFiles/projects/habit-racetrack-harmony/` 咿呀毅芽（上架流程与提审材料的参照）
+  - `~/harmony/apps/yiyayiya/source/` 咿呀毅芽（上架流程与提审材料的参照）

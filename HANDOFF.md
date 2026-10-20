@@ -21,7 +21,7 @@ source ~/harmony/env.sh
 hdc tconn 192.168.43.1:<手机无线调试显示的端口号>
 
 # 3. 编译 + 签名 + 装机 + 启动
-cd /home/songwp/NutstoreFiles/2-Code/zimiao-harmony
+cd /home/songwp/harmony/apps/zimiao/source
 ./tools/build-and-sign.sh --install
 # 注意 versionCode 只能递增；降级安装会报 install version downgrade，先 hdc uninstall
 
