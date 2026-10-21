@@ -167,18 +167,34 @@ export struct CharDetailPage {
             }) {
               // ① 板面区
               Column() {
-                // 字头小注：拼音 + 部首（像字典页眉），与格子同宽
+                // 字头小注：拼音 + 部首（像字典页眉），与格子同宽。
+                // 拼音和部首是孩子认字时最先看的注音信息，字号要压得住格子。
                 Row() {
                   Text(this.pinyin)
-                    .fontSize(14)
-                    .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                    .fontSize(22)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
                     .layoutWeight(1)
-                  Text(this.radical.length > 0 ? `部首 ${this.radical}` : '')
-                    .fontSize(13)
-                    .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                  if (this.radical.length > 0) {
+                    Row() {
+                      Text('部首')
+                        .fontSize(13)
+                        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                      Text(this.radical)
+                        .fontSize(20)
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor(AppConstants.COLOR_VERMILION)
+                        .margin({ left: 4 })
+                    }
+                    .alignItems(VerticalAlign.Center)
+                    .padding({ left: 10, right: 10, top: 2, bottom: 2 })
+                    .borderRadius(14)
+                    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+                  }
                 }
+                .alignItems(VerticalAlign.Center)
                 .width(this.boardSide > 0 ? this.boardSide : '100%')
-                .margin({ bottom: 6 })
+                .margin({ bottom: 8 })
 
                 // 板面的**量取容器**：它拿到多少空间，田字格就从这里算。
                 // 量的是容器、钉的是内层边长 —— 不能用「画布 ctx 反读边长」那套，
