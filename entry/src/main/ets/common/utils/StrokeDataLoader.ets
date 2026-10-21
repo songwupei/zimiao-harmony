@@ -20,18 +20,18 @@ export interface CharMeta {
   radical: string;
 }
 
-interface IndexJson {
-  count: number;
-  chars: string[];
-  strokeCounts: number[];
-}
-
-interface MetaJson {
+/**
+ * 字典字表：CJK 基本区 20,902 字 + 原字库保留的 43 个扩展/部件字。
+ * `hasStrokes` 标记该字有没有分笔笔顺几何（没有就只能是查字 + 整字描红）。
+ */
+interface DictJson {
   count: number;
   chars: string[];
   pinyin: string[];
   pinyinSearch: string[];
   radicals: string[];
+  strokeCounts: number[];
+  hasStrokes: number[];
 }
 
 interface ShardJson {
@@ -47,7 +47,7 @@ const MAX_CACHED_SHARDS: number = 8;
 
 /**
  * rawfile 笔画数据加载器（单例）。
- * 字表（index.json）一次加载；单字数据按码点分片惰性加载，LRU 缓存。
+ * 字表（dict.json）一次加载；单字数据按码点分片惰性加载，LRU 缓存。
  */
 export class StrokeDataLoader {
   private static instance: StrokeDataLoader | null = null;
@@ -61,7 +61,10 @@ export class StrokeDataLoader {
 
   private chars: string[] = [];
   private strokeCounts: number[] = [];
+  private strokeCountMap: Map<string, number> = new Map();
   private metas: Map<string, CharMeta> = new Map();
+  /** 有分笔几何数据的字；不在其中的字不能 loadChar，否则会去读不存在的分片 */
+  private strokeChars: Set<string> = new Set();
   private shards: Map<string, Map<string, CharStrokeData>> = new Map();
   /** 分片访问序，配合 LRU 淘汰 */
   private shardOrder: string[] = [];
@@ -80,33 +83,34 @@ export class StrokeDataLoader {
   }
 
   private async readIndex(context: common.Context): Promise<void> {
-    const text: string = await RawFile.readText(context, 'strokes/index.json');
-    const json: IndexJson = JSON.parse(text) as IndexJson;
+    const text: string = await RawFile.readText(context, 'strokes/dict.json');
+    const json: DictJson = JSON.parse(text) as DictJson;
     this.chars = json.chars;
     this.strokeCounts = json.strokeCounts;
-
-    // 元数据（拼音/部首）与字表按下标对齐
-    const metaText: string = await RawFile.readText(context, 'strokes/meta.json');
-    const meta: MetaJson = JSON.parse(metaText) as MetaJson;
-    if (meta.count !== this.chars.length) {
-      Logger.warn(`meta.json 与字表数量不一致：${meta.count} vs ${this.chars.length}`);
+    if (json.count !== this.chars.length || json.pinyin.length !== json.count ||
+        json.pinyinSearch.length !== json.count || json.radicals.length !== json.count ||
+        json.strokeCounts.length !== json.count || json.hasStrokes.length !== json.count) {
+      Logger.warn(`dict.json 数组长度不一致：count=${json.count} chars=${json.chars.length} ` +
+        `pinyin=${json.pinyin.length} pinyinSearch=${json.pinyinSearch.length} ` +
+        `radicals=${json.radicals.length} strokeCounts=${json.strokeCounts.length} ` +
+        `hasStrokes=${json.hasStrokes.length}`);
     }
-    for (let i = 0; i < this.chars.length && i < meta.chars.length; i++) {
-      if (meta.chars[i] !== this.chars[i]) {
-        Logger.warn(`meta.json 第 ${i} 项与字表不对齐：${meta.chars[i]} vs ${this.chars[i]}`);
-        break;
-      }
-    }
-    for (let i = 0; i < meta.chars.length; i++) {
-      this.metas.set(meta.chars[i], {
-        pinyin: meta.pinyin[i],
-        pinyinSearch: meta.pinyinSearch[i],
-        radical: meta.radicals[i]
+    for (let i = 0; i < json.chars.length; i++) {
+      const ch: string = json.chars[i];
+      this.metas.set(ch, {
+        pinyin: json.pinyin[i],
+        pinyinSearch: json.pinyinSearch[i],
+        radical: json.radicals[i]
       });
+      this.strokeCountMap.set(ch, json.strokeCounts[i]);
+      if (json.hasStrokes[i] === 1) {
+        this.strokeChars.add(ch);
+      }
     }
 
     this.indexLoaded = true;
-    Logger.info(`字表加载完成：${this.chars.length} 字，元数据 ${this.metas.size} 条`);
+    Logger.info(`字表加载完成：${this.chars.length} 字（分笔 ${this.strokeChars.size}），` +
+      `元数据 ${this.metas.size} 条`);
   }
 
   /** 字表（主 CJK 块在前，按码点升序） */
@@ -125,14 +129,18 @@ export class StrokeDataLoader {
   }
 
   getStrokeCount(char: string): number {
-    const i: number = this.chars.indexOf(char);
-    return i < 0 ? 0 : this.strokeCounts[i];
+    return this.strokeCountMap.get(char) ?? 0;
+  }
+
+  /** 这个字有没有分笔笔顺几何数据（没有就只能整字描红） */
+  hasStrokeData(char: string): boolean {
+    return this.strokeChars.has(char);
   }
 
   /** 按字取数据；未命中则加载所在分片 */
   async loadChar(context: common.Context, char: string): Promise<CharStrokeData | undefined> {
     await this.ensureIndex(context);
-    if (char.length === 0) {
+    if (char.length === 0 || !this.strokeChars.has(char)) {
       return undefined;
     }
     const cp: number = char.codePointAt(0) as number;

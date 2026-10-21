@@ -29,12 +29,20 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 
 ## 〇之二、搜索与筛选
 
-- 数据：`tools/extract-meta.mjs` 从 Make Me a Hanzi 的 dictionary.txt 抽
-  `pinyin` / `pinyinSearch`（去声调小写）/ `radical`（字形部首，如 氵艹扌），
-  与字表按下标对齐，写进 `strokes/meta.json`（~236KB，随字表一起启动加载）
+- 数据：`tools/extract-dict.mjs` 产出 `strokes/dict.json`（20,945 字，约 619KB），
+  数组与 `chars` 按下标一一对齐：`pinyin` / `pinyinSearch`（去声调小写）/
+  `radical`（字形部首，如 氵艹扌）/ `strokeCounts` / `hasStrokes`
+  - 现有 9,574 字沿用 `meta.json` 的 MMAH 字典值（多音字、课本部首更完整）；
+  - 其余 11,371 字从 Unihan 16.0.0 补：`kMandarin`（拼音）、`kRSUnicode`
+    （部首编号，经 `CJKRadicals.txt` 转成 龍 这样的部首字）、`kTotalStrokes`；
+  - 范围 U+4E00–U+9FA5 共 20,902 字，后面保留原字库 43 个部首补充/扩展 A 部件字；
+  - 19 字上游本来就没有拼音（兙兡嗧…），不编造；搜索按汉字仍可命中
+- 没有分笔几何的 11,371 字：详情页显示「共 N 画」+「照着写」→ 整字描红页
+  （`features/trace/TracePage`）。描红不判笔顺、不打分，只保留笔迹；笔迹存
+  字形坐标，折叠/旋转/分屏不丢
 - 搜索：含汉字 → 字面匹配；纯字母 → 拼音全拼（去声调、v→u，多音字任一读音命中，
   子串匹配："shui"→水睡税谁，"miao"→苗妙庙）；搜索词归一化与
-  `extract-meta.mjs` 的 stripTone 保持一致
+  `extract-dict.mjs` 的 stripTone 保持一致
 - 筛选：部首 / 笔画数 两个入口（同构的半模态面板：字符/数字 + 各自字数，
   按频次降序），与搜索取交集；空结果显示指路文案而不是空网格
 - **两个选择器联动（faceted）**：笔画面板只列当前部首下真实存在的笔画数，
@@ -42,8 +50,9 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
   零选项隐藏——面板里选不出空结果（`refreshFacets()`）
 - 数据源许可：MMAH 字典衍生自 **Unihan / CJKlib**，许可 **LGPL-3.0-or-later**
   —— 2026-10-08 按上游 `COPYING` 核实（两个独立镜像逐字一致）并修正；
-  此前记的 "CC-CEDICT / CC BY-SA" 是错的。许可全文与 Unihan 声明随包在
-  `licenses/LGPL.txt`，关于页可读
+  此前记的 "CC-CEDICT / CC BY-SA" 是错的。新增的 Unihan 字段按
+  **Unicode License** 分发（可商用，保留版权与许可声明）；两份全文随包在
+  `licenses/LGPL.txt`、`licenses/UNICODE-LICENSE.txt`，关于页可读
 - 版本：`AppScope/app.json5` versionName **1.0.1** / versionCode **1000001**
   （1.0.0 已提审被打回，重提见 `TODO.md` 第〇节）；
   升级安装注意 versionCode 只能递增（降级会被设备拒装，需先卸载）

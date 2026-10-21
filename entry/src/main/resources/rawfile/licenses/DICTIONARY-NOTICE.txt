@@ -1,14 +1,21 @@
-部首与拼音数据来源
+部首、拼音与笔画数数据来源
 ================================
 
-原始数据：Make Me a Hanzi 项目的 dictionary.txt
+一、现有 9574 字（有分笔笔顺数据的字）
+来源：Make Me a Hanzi 项目的 dictionary.txt
 （github.com/skishore/makemeahanzi，其字典数据衍生自 Unihan 与 CJKlib）。
+许可：LGPL-3.0-or-later。
 
-本应用中的改动：2026-10-08，由 tools/extract-meta.mjs 抽取本项目字表所需的
-部首与拼音字段，转写为与字表对齐的 JSON 数组格式（strokes/meta.json），
-未改动字段内容。
+二、新增的 11371 字（暂无分笔笔顺数据）
+来源：Unicode 字符数据库 Unihan 16.0.0
+（www.unicode.org/Public/16.0.0/ucd/），字段 kMandarin（拼音）、
+kRSUnicode（部首）、kTotalStrokes（笔画数）。
+许可：Unicode License（可商用，须保留版权与许可声明）。
+完整许可文本见同目录 UNICODE-LICENSE.txt。
 
-许可：LGPL-3.0-or-later（GNU Lesser General Public License 第 3 版或更新版本）。
-完整许可文本、以及数据源 Unihan 所附的 Unicode 版权与许可声明
-（要求保留声明并注明数据已被修改），见同目录 LGPL.txt。
-改后的数据同样按 LGPL-3.0-or-later 提供。
+三、本应用中的改动
+2026-10-21，由 tools/extract-dict.mjs 抽取上述字段，把部首编号转换为部首字，
+合并为与字表对齐的 JSON 数组（strokes/dict.json），按 CJK 基本区
+U+4E00–U+9FA5 共 20902 字排列，后面保留原字库已有的
+43 个部首补充/扩展 A 部件字；字段内容未改动。
+改后的数据同样按上述两份许可提供。

@@ -39,31 +39,73 @@ for (const f of shardFiles) {
 }
 console.log(`分片 ${shards.size} 个`);
 
-// meta.json：拼音/部首，与字表按下标对齐
-const metaPath = path.join(DIR, 'meta.json');
-if (fs.existsSync(metaPath)) {
-  const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-  if (meta.count !== index.chars.length) {
-    fail(`meta.json 数量 ${meta.count} 与字表 ${index.chars.length} 不一致`);
-  }
-  for (let i = 0; i < index.chars.length; i++) {
-    if (meta.chars[i] !== index.chars[i]) {
-      fail(`meta.json 第 ${i} 项与字表不对齐：${meta.chars[i]} vs ${index.chars[i]}`);
-      break;
-    }
-    if (!meta.radicals[i]) fail(`「${index.chars[i]}」缺部首`);
-    if (!/^[a-z ]*$/.test(meta.pinyinSearch[i])) {
-      fail(`「${index.chars[i]}」拼音搜索串异常：${meta.pinyinSearch[i]}`);
-    }
-    if (meta.pinyinSearch[i].length > 0 && meta.pinyin[i].length === 0) {
-      fail(`「${index.chars[i]}」有搜索拼音但无声调拼音`);
-    }
-  }
-  const radicalKinds = new Set(meta.radicals).size;
-  const noPy = meta.pinyinSearch.filter((s) => s.length === 0).length;
-  console.log(`meta.json：${meta.count} 字，部首 ${radicalKinds} 种，无拼音 ${noPy} 字`);
+// dict.json：应用真正加载的字表（CJK 基本区 20,902 + 原字库 43 个扩展/部件字）。
+// 所有字段必须与 chars 按下标一一对齐；有分笔数据的字必须能在分片里取到。
+const dictPath = path.join(DIR, 'dict.json');
+if (!fs.existsSync(dictPath)) {
+  fail('dict.json 缺失（列表/搜索/详情都从它取字）');
 } else {
-  console.log('（meta.json 不存在，跳过元数据校验）');
+  const dict = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
+  const keys = ['chars', 'pinyin', 'pinyinSearch', 'radicals', 'strokeCounts', 'hasStrokes'];
+  if (dict.count !== dict.chars.length) {
+    fail(`dict.count=${dict.count} 与 chars 长度 ${dict.chars.length} 不一致`);
+  }
+  for (const k of keys) {
+    if (dict[k].length !== dict.count) fail(`dict.${k} 长度 ${dict[k].length} ≠ count ${dict.count}`);
+  }
+  const dictSet = new Set(dict.chars);
+  if (dictSet.size !== dict.count) fail(`dict.chars 有重复：${dict.count - dictSet.size} 个`);
+
+  // 基本区必须一字不缺（这是「2 万多字」的口径）
+  let missingBase = 0;
+  for (let cp = 0x4e00; cp <= 0x9fa5; cp++) {
+    if (!dictSet.has(String.fromCodePoint(cp))) missingBase++;
+  }
+  if (missingBase > 0) fail(`CJK 基本区缺 ${missingBase} 字`);
+
+  // 分片里的字必须都在 dict 里，否则列表里搜不到
+  const dictStrokeSet = new Set();
+  const indexCountMap = new Map();
+  for (let i = 0; i < index.chars.length; i++) indexCountMap.set(index.chars[i], index.strokeCounts[i]);
+
+  let radicalMissing = 0;
+  let pinyinMissing = 0;
+  for (let i = 0; i < dict.count; i++) {
+    const ch = dict.chars[i];
+    if (!(dict.strokeCounts[i] > 0)) fail(`「${ch}」笔画数缺失`);
+    if (!dict.radicals[i]) {
+      radicalMissing++;
+      if (radicalMissing <= 5) fail(`「${ch}」缺部首`);
+    }
+    if (!/^[a-z ]*$/.test(dict.pinyinSearch[i])) {
+      fail(`「${ch}」拼音搜索串异常：${dict.pinyinSearch[i]}`);
+    }
+    if (dict.pinyinSearch[i].length > 0 && dict.pinyin[i].length === 0) {
+      fail(`「${ch}」有搜索拼音但无声调拼音`);
+    }
+    if (dict.pinyin[i].length === 0) pinyinMissing++;
+    if (dict.hasStrokes[i] === 1) {
+      dictStrokeSet.add(ch);
+      const n = indexCountMap.get(ch);
+      if (n === undefined) {
+        fail(`「${ch}」标了有分笔数据，但不在 index.json 里`);
+      } else if (n !== dict.strokeCounts[i]) {
+        fail(`「${ch}」笔画数与分笔数据对不上：${dict.strokeCounts[i]} vs ${n}`);
+      }
+    } else if (indexCountMap.has(ch)) {
+      fail(`「${ch}」在 index.json 里有分笔数据，但 dict 标成没有`);
+    }
+  }
+  for (const ch of index.chars) {
+    if (!dictSet.has(ch)) fail(`分片字「${ch}」不在 dict.json 里`);
+  }
+  if (dictStrokeSet.size !== index.chars.length) {
+    fail(`dict 中有分笔数据的字 ${dictStrokeSet.size} ≠ 分片字数 ${index.chars.length}`);
+  }
+
+  const radicalKinds = new Set(dict.radicals).size;
+  console.log(`dict.json：${dict.count} 字，分笔 ${dictStrokeSet.size}，仅元数据 ${dict.count - dictStrokeSet.size}，` +
+    `部首 ${radicalKinds} 种，无拼音 ${pinyinMissing} 字，缺部首 ${radicalMissing} 字`);
 }
 
 // 分片内的字必须也在 index 里（防孤儿数据），且无跨桶重复

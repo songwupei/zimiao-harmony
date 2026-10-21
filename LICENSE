@@ -31,16 +31,18 @@ SOFTWARE.
 |---|---|---|---|
 | 笔画轮廓与中线 | `entry/src/main/resources/rawfile/strokes/*.json` | [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（衍生自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)） | **Arphic Public License** |
 | 部首与拼音字典 | 同上 · `strokes/meta.json` | Make Me a Hanzi 的 `dictionary.txt`（衍生自 Unihan 与 CJKlib） | **LGPL-3.0-or-later** |
+| 扩展字的拼音/部首/笔画数 | 同上 · `strokes/dict.json` | Unicode 字符数据库 **Unihan 16.0.0**（`kMandarin` / `kRSUnicode` / `kTotalStrokes`） | **Unicode License** |
 | 甲骨文字形（仅用于生成图标） | `tools/oracle/*.svg` | Wikimedia Commons | **公有领域** |
 
 许可全文和数据改动的说明随仓库和安装包一起分发：
 
 - `entry/src/main/resources/rawfile/licenses/ARPHICPL.TXT`
-- `entry/src/main/resources/rawfile/licenses/LGPL.txt`（含 Unihan 的版权与许可声明）
+- `entry/src/main/resources/rawfile/licenses/LGPL.txt`
+- `entry/src/main/resources/rawfile/licenses/UNICODE-LICENSE.txt`（Unihan 数据）
 - `entry/src/main/resources/rawfile/licenses/DICTIONARY-NOTICE.txt`
 - `entry/src/main/resources/rawfile/licenses/STROKE-DATA-NOTICE.txt`
 - `tools/oracle/README.md`
 
 使用这个项目时，**上面这几份许可的要求独立生效** —— 尤其是 Arphic Public
-License 要求附许可全文并注明改动；LGPL 同样要求附许可全文、保留声明，
-并注明数据已被修改（Unihan 声明亦同）。
+License 要求附许可全文并注明改动；LGPL 与 Unicode License 同样要求附许可全文、
+保留版权与许可声明，并注明数据已被修改。

@@ -8,8 +8,8 @@ export class AboutRouteParam {
 }
 
 /**
- * 关于页：版本信息 + 数据来源与改动说明，附 Arphic Public License 与
- * LGPL-3.0 全文（许可要求随分发提供，文本在 rawfile/licenses/）。
+ * 关于页：版本信息 + 数据来源与改动说明，附 Arphic Public License、
+ * Unicode License 与 LGPL-3.0 全文（许可要求随分发提供，文本在 rawfile/licenses/）。
  */
 @Component
 export struct AboutPage {
@@ -17,6 +17,7 @@ export struct AboutPage {
   @State notice: string = '';
   @State dictNotice: string = '';
   @State license: string = '';
+  @State unicodeLicense: string = '';
   @State lgpl: string = '';
   @State loaded: boolean = false;
   /** 版本号读的是打包配置，避免升级时漏改这里 */
@@ -47,13 +48,15 @@ export struct AboutPage {
       RawFile.readText(ctx, 'licenses/STROKE-DATA-NOTICE.txt'),
       RawFile.readText(ctx, 'licenses/ARPHICPL.TXT'),
       RawFile.readText(ctx, 'licenses/DICTIONARY-NOTICE.txt'),
+      RawFile.readText(ctx, 'licenses/UNICODE-LICENSE.txt'),
       RawFile.readText(ctx, 'licenses/LGPL.txt')
     ])
       .then((texts: string[]) => {
         this.notice = texts[0];
         this.license = texts[1];
         this.dictNotice = texts[2];
-        this.lgpl = texts[3];
+        this.unicodeLicense = texts[3];
+        this.lgpl = texts[4];
         this.loaded = true;
       })
       .catch((err: Error) => {
@@ -112,7 +115,7 @@ export struct AboutPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else {
-          // 整块内容一起滚 —— 两份来源说明 + 两份许可全文（Arphic、LGPL）
+          // 整块内容一起滚 —— 两份来源说明 + 三份许可全文（Arphic、Unicode、LGPL）
           // 加起来两万多字符，分开滚会把后面的挤出屏幕。
           Scroll() {
             Column() {
@@ -143,7 +146,16 @@ export struct AboutPage {
                 .padding({ left: 12, top: 2, bottom: 2 })
                 .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
 
-              this.sectionTitle('LGPL-3.0 全文（含 Unihan 版权与许可声明）')
+              this.sectionTitle('Unicode License 全文（Unihan 数据）')
+              Text(this.unicodeLicense)
+                .fontSize(11)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .lineHeight(16)
+                .width('100%')
+                .padding({ left: 12, top: 2, bottom: 2 })
+                .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
+
+              this.sectionTitle('LGPL-3.0 全文')
               Text(this.lgpl)
                 .fontSize(11)
                 .fontColor(AppConstants.COLOR_TEXT_SECONDARY)

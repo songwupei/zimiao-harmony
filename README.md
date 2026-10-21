@@ -1,7 +1,9 @@
 # 字苗 · 汉字笔顺学习（HarmonyOS）
 
 给用常用字表学写字的场景做的 ArkTS 应用：汉字列表（搜索 / 拼音 / 部首 / 笔画筛选）→
-详情（田字格 + 逐笔动画）→ 手写练习（描红校验）。视觉是「练字本」方向，见 NOTES.md 设计系统一节。
+详情（田字格 + 逐笔动画）→ 手写练习（描红校验）。字表覆盖 CJK 基本区 20,945 字：
+其中 9,574 字有分笔笔顺几何（逐笔动画 + 逐笔打分），其余 11,371 字提供拼音/部首/笔画数，
+可以查字和整字描红。视觉是「练字本」方向，见 NOTES.md 设计系统一节。
 
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
@@ -32,16 +34,20 @@ entry/src/main/ets/
     ├── char-list/pages/CharListPage.ets
     ├── char-detail/pages/CharDetailPage.ets
     ├── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 整字/单笔提交校验
+    ├── trace/pages/TracePage.ets       # 整字描红：无分笔数据的扩展字，照着灰字描
     └── about/pages/
         ├── AboutPage.ets               # 关于 / 数据来源 / 许可全文
         └── PrivacyPage.ets             # 隐私政策（文本与商店提审同源）
 entry/src/main/resources/rawfile/
-├── strokes/index.json                  # 9574 字表 + 笔画数
-├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据
-└── licenses/                           # Arphic Public License + 数据改动说明
+├── strokes/dict.json                   # 应用字表：20,945 字（拼音/部首/笔画数/有无分笔）
+├── strokes/index.json                  # 管线中间产物：9574 字 + 笔画数（extract-dict 输入）
+├── strokes/meta.json                   # 管线中间产物：MMAH 拼音/部首（同上）
+├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据（9574 字）
+└── licenses/                           # Arphic / Unicode / LGPL 许可 + 数据改动说明
 tools/
 ├── extract-strokes.mjs                 # 笔画数据管线：hanzi-writer-data → rawfile
 ├── extract-meta.mjs                    # 元数据管线：拼音/部首（MMAH 字典）→ meta.json
+├── extract-dict.mjs                    # 全量字表管线：Unihan 补 1.1 万字 → dict.json
 ├── make-icon.mjs                       # 生成甲骨文「字」应用图标
 ├── oracle/                             # 图标用的甲骨文字形（公有领域，附来源）
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
@@ -99,8 +105,9 @@ source ~/harmony/env.sh
 ## 许可
 
 代码是 MIT（见 `LICENSE`）。**汉字数据不适用 MIT** —— 笔画数据是 Arphic
-Public License、字典数据是 LGPL-3.0-or-later，各自的要求独立生效。详见
-`LICENSE` 末节和 `entry/src/main/resources/rawfile/licenses/`。
+Public License，字典数据是 LGPL-3.0-or-later，从 Unihan 补的拼音/部首/笔画数是
+Unicode License，各自的要求独立生效。详见 `LICENSE` 末节和
+`entry/src/main/resources/rawfile/licenses/`。
 
 ## 数据管线
 
@@ -112,7 +119,14 @@ Public License、字典数据是 LGPL-3.0-or-later，各自的要求独立生效
 node tools/extract-strokes.mjs               # 自动下载（缓存到 tools/.cache）
 node tools/extract-strokes.mjs --source DIR  # 或指定已解包目录
 node tools/extract-meta.mjs                  # 拼音/部首（同上，自动下载或 --source FILE）
+node tools/extract-dict.mjs                  # 全量字表：MMAH 元数据 + Unihan 补足 → dict.json
 ```
+
+`extract-dict.mjs` 必须在后两个脚本之后跑：它沿用现有 9,574 字的 MMAH 元数据
+（多音字与课本部首写法更完整），其余字从 Unihan 16.0.0 的 `kMandarin` /
+`kRSUnicode` / `kTotalStrokes` 补齐，产出 20,945 字的 `strokes/dict.json`。
+Unihan 部分按 **Unicode License** 分发，许可全文随包在
+`rawfile/licenses/UNICODE-LICENSE.txt`。
 
 坐标系 1024×1024、y 轴朝上；每个字有 `strokes`（轮廓 SVG 路径，M/L/Q/C/Z）
 和 `medians`（中线点列）。输出按 64 码点分桶，详情页按需加载单桶（~200KB）并做 LRU 缓存，
@@ -129,7 +143,7 @@ node tools/preview-render.mjs   # 产物在 tools/.cache/preview/*.png
 ## 测试
 
 ```bash
-node tools/verify-data.mjs   # 9574 字全部能按设备端公式取到；11 万条路径全解析、形状校验
+node tools/verify-data.mjs   # dict 20,945 字与数组对齐；9574 字按设备端公式取数、11 万条路径全解析
 node tools/test-scorer.mjs   # 评分器：贴准/抖动/写歪/写一半/乱涂/来回涂/绕圈/点画 共 32 项断言
 node tools/test-scorer.mjs --all  # 另跑全量回归：9574 字 / 112617 笔完美描摹不得误拒（约 5 秒）
 ```

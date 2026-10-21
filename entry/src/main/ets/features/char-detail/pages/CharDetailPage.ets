@@ -41,6 +41,9 @@ export struct CharDetailPage {
   /** 字头小注（拼音 / 部首） */
   @State pinyin: string = '';
   @State radical: string = '';
+  /** 扩展字：只有元数据，没有分笔笔顺几何 */
+  @State noStrokes: boolean = false;
+  @State strokeCount: number = 0;
   /** 田字格边长（vp），由量取容器算出；0 = 还没量到（此时不建板面，免得先画错一帧） */
   @State boardSide: number = 0;
   /**
@@ -67,19 +70,34 @@ export struct CharDetailPage {
       this.failed = true;
       return;
     }
-    StrokeDataLoader.get().loadChar(ctx, this.char)
-      .then((d: CharStrokeData | undefined) => {
-        if (d === undefined) {
-          Logger.warn(`字库中没有「${this.char}」`);
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+    loader.ensureIndex(ctx)
+      .then(async () => {
+        const meta: CharMeta | undefined = loader.getMeta(this.char);
+        if (meta === undefined && !loader.hasStrokeData(this.char)) {
+          // 字表外的字（扩展 B 等）：不是「暂无分笔数据」，是根本没有这个字
+          Logger.warn(`字表里没有「${this.char}」`);
           this.failed = true;
           return;
         }
-        this.dataRef = d;
-        const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(this.char);
         if (meta !== undefined) {
           this.pinyin = meta.pinyin;
           this.radical = meta.radical;
         }
+        this.strokeCount = loader.getStrokeCount(this.char);
+        if (!loader.hasStrokeData(this.char)) {
+          // 扩字后的生僻字：只有拼音/部首/笔画数，没有分笔几何
+          this.noStrokes = true;
+          this.loaded = true;
+          return;
+        }
+        const d: CharStrokeData | undefined = await loader.loadChar(ctx, this.char);
+        if (d === undefined) {
+          Logger.warn(`「${this.char}」标了有分笔数据，但分片里取不到`);
+          this.failed = true;
+          return;
+        }
+        this.dataRef = d;
         this.loaded = true;
       })
       .catch((err: Error) => {
@@ -204,23 +222,32 @@ export struct CharDetailPage {
                     // 田字格 + 笔画两层画布
                     Stack() {
                       TianZiGe()
-                      StrokeCanvas({
-                        charData: this.dataRef,
-                        drawnStrokes: this.drawn,
-                        stopToken: this.stopToken,
-                        playToken: this.playToken,
-                        speed: this.speed,
-                        onStrokeStart: (index: number) => {
-                          this.current = index;
-                        },
-                        onStrokeDone: (index: number) => {
-                          // 逐笔接力由画布自己完成，这里只维护计数与墨色
-                          this.drawn = index + 1;
-                        },
-                        onPlayFinished: () => {
-                          this.playing = false;
-                        }
-                      })
+                      if (this.noStrokes) {
+                        // 没有分笔数据：整字用系统字体浅浅地垫在格子里，
+                        // 孩子可以照着整字描红（描红页同样的画法）
+                        Text(this.char)
+                          .fontSize(this.boardSide * 0.72)
+                          .fontColor(AppConstants.COLOR_GUIDE_FAINT)
+                          .textAlign(TextAlign.Center)
+                      } else {
+                        StrokeCanvas({
+                          charData: this.dataRef,
+                          drawnStrokes: this.drawn,
+                          stopToken: this.stopToken,
+                          playToken: this.playToken,
+                          speed: this.speed,
+                          onStrokeStart: (index: number) => {
+                            this.current = index;
+                          },
+                          onStrokeDone: (index: number) => {
+                            // 逐笔接力由画布自己完成，这里只维护计数与墨色
+                            this.drawn = index + 1;
+                          },
+                          onPlayFinished: () => {
+                            this.playing = false;
+                          }
+                        })
+                      }
                     }
                     .width(this.boardSide)
                     .height(this.boardSide)
@@ -237,88 +264,118 @@ export struct CharDetailPage {
 
               // ② 控制区：双栏时是靠右一列，单栏时在下面一整块
               Column() {
+                if (this.noStrokes) {
+                  // 扩字后的生僻字：没有分笔几何，只能给笔画数和整字描红
+                  Column() {
+                    Text(`共 ${this.strokeCount} 画`)
+                      .fontSize(18)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                      .margin({ bottom: 8 })
+                    Text('这个字暂时没有分笔笔顺数据，可以先照着格子里灰色的字整字描红。')
+                      .fontSize(14)
+                      .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                      .textAlign(TextAlign.Center)
+                      .lineHeight(22)
+                      .margin({ bottom: 20 })
+                    Button('照着写')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .width('100%')
+                      .backgroundColor(AppConstants.COLOR_INK)
+                      .fontColor(AppConstants.COLOR_ON_INK)
+                      .onClick(() => {
+                        this.navStack.pushPathByName('Trace', new CharRouteParam(this.char));
+                      })
+                  }
+                  .width('100%')
+                  .padding({ left: 8, right: 8 })
+                  .margin({ bottom: this.twoPane ? 0 : 20 })
+                } else {
+                  // 笔画控制
+                  Row() {
+                    Button('上一笔')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(15)
+                      .height(40)
+                      .backgroundColor(AppConstants.COLOR_CARD_BG)
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+                      .enabled(!this.playing && this.drawn > 0)
+                      .onClick(() => this.prevStroke())
 
-          // 笔画控制
-          Row() {
-            Button('上一笔')
-              .type(ButtonType.Normal)
-              .borderRadius(8)
-              .fontSize(15)
-              .height(40)
-              .backgroundColor(AppConstants.COLOR_CARD_BG)
-              .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-              .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-              .enabled(!this.playing && this.drawn > 0)
-              .onClick(() => this.prevStroke())
+                    Text(`第 ${this.playing ? this.current + 1 : this.drawn} / ${this.total()} 笔`)
+                      .fontSize(16)
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
 
-            Text(`第 ${this.playing ? this.current + 1 : this.drawn} / ${this.total()} 笔`)
-              .fontSize(16)
-              .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                    Button('下一笔')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(15)
+                      .height(40)
+                      .backgroundColor(AppConstants.COLOR_CARD_BG)
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+                      .enabled(!this.playing && this.drawn < this.total())
+                      .onClick(() => this.nextStroke())
+                  }
+                  .width('100%')
+                  .justifyContent(FlexAlign.SpaceBetween)
+                  .padding({ left: 8, right: 8 })
+                  .margin({ bottom: 16 })
 
-            Button('下一笔')
-              .type(ButtonType.Normal)
-              .borderRadius(8)
-              .fontSize(15)
-              .height(40)
-              .backgroundColor(AppConstants.COLOR_CARD_BG)
-              .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-              .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-              .enabled(!this.playing && this.drawn < this.total())
-              .onClick(() => this.nextStroke())
-          }
-          .width('100%')
-          .justifyContent(FlexAlign.SpaceBetween)
-          .padding({ left: 8, right: 8 })
-          .margin({ bottom: 16 })
+                  // 操作按钮：主动作用墨色，红色只留给“正在写的那一笔”
+                  Row() {
+                    Button('播放笔顺')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .layoutWeight(1)
+                      .backgroundColor(AppConstants.COLOR_INK)
+                      .fontColor(AppConstants.COLOR_ON_INK)
+                      .enabled(!this.playing)
+                      .onClick(() => this.play())
 
-          // 操作按钮：主动作用墨色，红色只留给“正在写的那一笔”
-          Row() {
-            Button('播放笔顺')
-              .type(ButtonType.Normal)
-              .borderRadius(8)
-              .fontSize(16)
-              .height(46)
-              .layoutWeight(1)
-              .backgroundColor(AppConstants.COLOR_INK)
-              .fontColor(AppConstants.COLOR_ON_INK)
-              .enabled(!this.playing)
-              .onClick(() => this.play())
+                    Button('重置')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .layoutWeight(1)
+                      .backgroundColor(AppConstants.COLOR_CARD_BG)
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+                      .margin({ left: 12 })
+                      .enabled(this.playing || this.drawn > 0)
+                      .onClick(() => this.reset())
+                  }
+                  .width('100%')
+                  .padding({ left: 8, right: 8 })
+                  .margin({ bottom: 12 })
 
-            Button('重置')
-              .type(ButtonType.Normal)
-              .borderRadius(8)
-              .fontSize(16)
-              .height(46)
-              .layoutWeight(1)
-              .backgroundColor(AppConstants.COLOR_CARD_BG)
-              .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-              .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-              .margin({ left: 12 })
-              .enabled(this.playing || this.drawn > 0)
-              .onClick(() => this.reset())
-          }
-          .width('100%')
-          .padding({ left: 8, right: 8 })
-          .margin({ bottom: 12 })
-
-          // 进入手写练习
-          Row() {
-            Button('开始练习')
-              .type(ButtonType.Normal)
-              .borderRadius(8)
-              .fontSize(16)
-              .height(46)
-              .width('100%')
-              .backgroundColor(AppConstants.COLOR_CARD_BG)
-              .fontColor(AppConstants.COLOR_INK)
-              .border({ width: 1.5, color: AppConstants.COLOR_INK })
-              .onClick(() => {
-                this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
-              })
-          }
-          .width('100%')
-          .padding({ left: 8, right: 8 })
-          .margin({ bottom: this.twoPane ? 0 : 20 })
+                  // 进入手写练习
+                  Row() {
+                    Button('开始练习')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .width('100%')
+                      .backgroundColor(AppConstants.COLOR_CARD_BG)
+                      .fontColor(AppConstants.COLOR_INK)
+                      .border({ width: 1.5, color: AppConstants.COLOR_INK })
+                      .onClick(() => {
+                        this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
+                      })
+                  }
+                  .width('100%')
+                  .padding({ left: 8, right: 8 })
+                  .margin({ bottom: this.twoPane ? 0 : 20 })
+                }
               }
               .width(this.twoPane ? AppConstants.PANE_PANEL_WIDTH : '100%')
               .justifyContent(FlexAlign.Center)

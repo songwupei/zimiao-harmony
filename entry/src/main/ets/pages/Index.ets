@@ -6,6 +6,7 @@ import { Breakpoints } from '../common/utils/Breakpoints';
 import { CharListPage } from '../features/char-list/pages/CharListPage';
 import { CharDetailPage, CharRouteParam } from '../features/char-detail/pages/CharDetailPage';
 import { PracticePage } from '../features/practice/pages/PracticePage';
+import { TracePage } from '../features/trace/pages/TracePage';
 import { AboutPage } from '../features/about/pages/AboutPage';
 import { PrivacyPage } from '../features/about/pages/PrivacyPage';
 import { PrivacyGate } from '../features/privacy/components/PrivacyGate';
@@ -37,7 +38,8 @@ function guidePlaceholder() {
  * 未同意隐私政策（首启/政策改版后）只渲染 PrivacyGate，主界面不构建。
  * 路由表（汉字相关路由参数统一用 CharRouteParam）：
  *   CharDetail — 汉字详情（笔顺动画）
- *   Practice   — 手写练习
+ *   Practice   — 手写练习（逐笔打分）
+ *   Trace      — 整字描红（没有分笔笔顺数据的扩展字）
  *   About      — 关于 / 开源许可
  *
  * 宽屏（折叠屏展开 / 平板）：Navigation 用 Split，字表常驻左栏、详情在右栏。
@@ -85,6 +87,8 @@ struct Index {
       CharDetailPage({ char: (param as CharRouteParam).char })
     } else if (name === 'Practice') {
       PracticePage({ char: (param as CharRouteParam).char })
+    } else if (name === 'Trace') {
+      TracePage({ char: (param as CharRouteParam).char })
     } else if (name === 'About') {
       AboutPage()
     } else if (name === 'Privacy') {
