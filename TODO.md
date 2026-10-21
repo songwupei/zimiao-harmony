@@ -80,9 +80,12 @@
 - [x] 发布包 + 归档 `releases/1.0.3/`（`字苗-1.0.3.{hap,app}`，
       App Pack sha256 `c30fa232…`，提交后重新归档以清掉 BUILD.json 的脏标记）
 - [x] `store-check.sh zimiao` 通过（没有硬伤）
+- [x] 包文件清理：`~/harmony/releases/` 下的重复件删除，旧 build 输出清掉，
+      统一收在 `apps/zimiao/releases/1.0.3/`（上传备用包在 `upload/`）
 - [x] 提交文档更新
 - [ ] 推送 origin/main（等用户确认）
-- [ ] AGC 上传 `.app` 提审（1.0.2 已上线，需新建版本条目）
+- [ ] AGC 上传 `.app` 提审（优先 `1.0.3/upload/source-default-release.app`，
+      CLT 26 重签、ASCII 名；1.0.2 已上线，需新建版本条目）
 
 ---
 
