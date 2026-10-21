@@ -21,7 +21,7 @@ entry/src/main/ets/
 ├── common/
 │   ├── constants/AppConstants.ets      # 颜色 / 尺寸 / 动画参数 / 断点阈值
 │   ├── utils/PathParser.ets            # SVG path（M/L/Q/C/Z）→ Path2D；中线采样
-│   ├── utils/StrokeScorer.ets          # 练习评分：对称平均距离 + 起收笔端点约束
+│   ├── utils/StrokeScorer.ets          # 练习评分 v2：结构硬门（端点/覆盖/涂画/方向）+ 软分
 │   ├── utils/StrokeDataLoader.ets      # rawfile 分片加载 + LRU 缓存
 │   ├── utils/LayoutMath.ets            # 排版几何纯函数（列数/字号/板面边长/双栏判据）
 │   ├── utils/Breakpoints.ets           # 窗口断点广播（window API → AppStorage）
@@ -130,7 +130,8 @@ node tools/preview-render.mjs   # 产物在 tools/.cache/preview/*.png
 
 ```bash
 node tools/verify-data.mjs   # 9574 字全部能按设备端公式取到；11 万条路径全解析、形状校验
-node tools/test-scorer.mjs   # 评分器：贴准/抖动/写歪/写一半/轻点/乱涂 共 14 项断言
+node tools/test-scorer.mjs   # 评分器：贴准/抖动/写歪/写一半/乱涂/来回涂/绕圈/点画 共 32 项断言
+node tools/test-scorer.mjs --all  # 另跑全量回归：9574 字 / 112617 笔完美描摹不得误拒（约 5 秒）
 ```
 
 脚本会先把对应的 `.ets` 源码同步到 `tools/.cache/*.ts`，再由 node 直接执行

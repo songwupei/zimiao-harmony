@@ -11,9 +11,9 @@ import { TianZiGe } from '../../../common/components/TianZiGe';
 /**
  * 练习页：田字格 + 淡灰底图，用户在格子里按笔顺写，一笔一提交。
  *
- * 交互：在格子里写当前笔 → 「提交」校验（笔迹与标准中线的对称平均距离 +
- * 起收笔端点约束，见 StrokeScorer）→ 通过则落墨进入下一笔；不通过提示重写。
- * 通过后留在格子上的是用户自己的笔迹，不是标准字形。
+ * 交互：在格子里写当前笔 → 「提交」校验（结构硬门 + 软分，见 StrokeScorer）→
+ * 通过则落墨进入下一笔；不通过提示原因并自动播一次示范。
+ * 判对的笔可以「回退」逐笔退回重写；通过后留在格子上的是用户自己的笔迹。
  */
 @Component
 export struct PracticePage {
@@ -30,6 +30,8 @@ export struct PracticePage {
   /** 手正按在屏幕上（决定要不要采样移动点） */
   private drawing: boolean = false;
   @State hint: string = '';
+  /** 提示是否按“正向反馈”上色；由判定结果显式设置，不靠关键字匹配 */
+  @State praiseHint: boolean = false;
   @State finished: boolean = false;
 
   /** 已通过的用户笔迹（字形坐标） */
@@ -53,6 +55,10 @@ export struct PracticePage {
   /** 上一次触摸点（屏幕 vp）+ 板面边长，只用于「移动不足 2vp 忽略」的去抖 */
   private lastTouchX: number = 0;
   private lastTouchY: number = 0;
+  /** 当前这一笔的累计路径长（字形单位），用于画的过程中提示“不要来回涂” */
+  private currentStrokeLen: number = 0;
+  /** 这一笔已经提示过涂画，避免每个 Move 都刷屏 */
+  private scribbleHinted: boolean = false;
 
   private bgCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
   private liveCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
@@ -77,11 +83,23 @@ export struct PracticePage {
   private settleStart: number = 0;
   private settleGlyph: number[][][] = [];
 
+  /** 看示范：沿当前目标笔中线跑一个小圆点，失败后自动播一次 */
+  private demoTimerId: number = -1;
+  private demoDelayId: number = -1;
+  private demoStart: number = 0;
+  private demoDuration: number = 800;
+  private demoIndex: number = -1;
+  /** 示范圆点的字形坐标；空数组表示当前没有示范 */
+  private demoPoint: number[] = [];
+  @State demoRunning: boolean = false;
+
   /** 深浅模式切换时重绘（值本身没用，只看变化） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
 
   aboutToDisappear(): void {
     this.stopSettle();
+    this.stopDemoDelay();
+    this.stopDemo(false); // 页面正在销毁，别再把计时器回调画到画布上
   }
 
   private onThemeChanged(): void {
@@ -110,8 +128,8 @@ export struct PracticePage {
         });
         this.loaded = true;
         // 开场先说清能怎么写：一次攒好几笔是这一版的新能力，不说用户不会试。
-        // 文案里别出现「漂亮/继续/写完」—— isPraise() 按关键字判色，会误判成表扬
         this.hint = '可以整字一起提交，也可以一笔一提交';
+        this.praiseHint = false;
       })
       .catch((err: Error) => {
         Logger.error(`加载「${this.char}」失败：${err.message}`);
@@ -156,8 +174,24 @@ export struct PracticePage {
     if (!this.loaded || this.finished || this.boardSide <= 0) {
       return;
     }
-    if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+    // 抬手才提交；Cancel 是系统/手势抢走了触摸，半截笔迹必须丢弃，
+    // 不能像旧代码那样也走 endStroke —— 那会把“幽灵笔画”收进待提交列表。
+    if (event.type === TouchType.Up) {
       this.endStroke();
+      this.drawLive();
+      return;
+    }
+    if (event.type === TouchType.Cancel) {
+      this.cancelStroke();
+      this.drawLive();
+      return;
+    }
+    // 多指/手掌：第一根手指按下的那一刻就判定；如果第二根手指在写的过程中
+    // 加入，也把当前这一笔作废，避免两根手指的连线被当成笔画。
+    if (event.touches.length > 1) {
+      this.cancelStroke();
+      this.hint = '用一根手指写，一次写一笔';
+      this.praiseHint = false;
       this.drawLive();
       return;
     }
@@ -166,11 +200,19 @@ export struct PracticePage {
     }
     const t: TouchObject = event.touches[0];
     if (event.type === TouchType.Down) {
+      this.stopDemoDelay(); // 自动示范还没开始就作罢
+      this.stopDemo(); // 孩子开始写了，示范让位
+      // 落墨淡出还在跑的话先停掉：淡出帧只画 settleGlyph，会把刚下笔的这一笔盖掉。
+      // 已通过的笔迹早已在 bg 层，不需要它继续淡出。
+      this.stopSettle();
       this.currentStroke = [this.toGlyph(t.x, t.y)];
+      this.currentStrokeLen = 0;
+      this.scribbleHinted = false;
       this.lastTouchX = t.x;
       this.lastTouchY = t.y;
       this.drawing = true;
       this.hint = '';
+      this.praiseHint = false;
       this.drawLive();
     } else if (event.type === TouchType.Move && this.drawing) {
       const dx: number = t.x - this.lastTouchX;
@@ -180,26 +222,71 @@ export struct PracticePage {
       }
       this.lastTouchX = t.x;
       this.lastTouchY = t.y;
-      this.currentStroke.push(this.toGlyph(t.x, t.y));
+      const g: number[] = this.toGlyph(t.x, t.y);
+      const prev: number[] | undefined = this.currentStroke[this.currentStroke.length - 1];
+      if (prev !== undefined) {
+        const gx: number = g[0] - prev[0];
+        const gy: number = g[1] - prev[1];
+        this.currentStrokeLen += Math.sqrt(gx * gx + gy * gy);
+      }
+      this.currentStroke.push(g);
+      this.warnIfScribbling();
       this.drawLive();
     }
   }
 
+  /** 丢弃当前这一笔（Cancel / 多指），不进入待提交列表 */
+  private cancelStroke(): void {
+    this.drawing = false;
+    this.currentStroke = [];
+    this.currentStrokeLen = 0;
+    this.scribbleHinted = false;
+  }
+
   /**
    * 抬手：把这一笔收进待提交列表 —— 一次写完整个字就是「抬手 N 次」。
-   * 只有一两个点的误触不算一笔（提交时也另有「太短」的判断）。
+   * 只有一两个点的误触不算一笔；但**点画**例外：指尖点一下就是一个点，
+   * 允许单点成笔（打分器对点画另有只看落点的分支）。
    */
   private endStroke(): void {
     this.drawing = false;
-    if (this.currentStroke.length >= 2) {
+    const target: number = this.progress + this.pendingStrokes.length;
+    const minPts: number = target < this.dataRef.medians.length &&
+      StrokeScorer.isDot(this.dataRef.medians[target]) ? 1 : 2;
+    if (this.currentStroke.length >= minPts) {
       this.pendingStrokes.push(this.currentStroke);
       // pendingCount 是 @State：它变了「已写 N 笔」和提交按钮才跟着变
       this.pendingCount = this.pendingStrokes.length;
     }
     this.currentStroke = [];
+    this.currentStrokeLen = 0;
+    this.scribbleHinted = false;
   }
 
-  // ---------- 提交 / 重写 ----------
+  /**
+   * 画的过程中做一次便宜的涂画预警：路径长度已经超过目标笔两倍多，
+   * 不用等提交就知道这一笔在来回涂。真正的判定仍在 StrokeScorer。
+   */
+  private warnIfScribbling(): void {
+    // 正在写的是「已通过 + 已抬手待提交」之后的那一笔，不能只看 progress
+    const target: number = this.progress + this.pendingStrokes.length;
+    if (this.scribbleHinted || target >= this.dataRef.medians.length) {
+      return;
+    }
+    const targetLen: number = StrokeScorer.medianLength(this.dataRef.medians[target]);
+    if (targetLen <= 0) {
+      return;
+    }
+    // 短笔画（点）按固定下限放宽，避免正常手抖就触发
+    const limit: number = Math.max(targetLen * 2.2, 200);
+    if (this.currentStrokeLen > limit) {
+      this.scribbleHinted = true;
+      this.hint = '顺着灰色笔画一笔写过去，不要来回涂';
+      this.praiseHint = false;
+    }
+  }
+
+  // ---------- 提交 / 回退 ----------
 
   /**
    * 提交：从第 progress 笔起，把待提交的笔迹**从头逐笔**与标准笔顺比对。
@@ -208,12 +295,16 @@ export struct PracticePage {
    *   用户从错的那一笔接着改，不必整字重来。
    * - 于是「写一笔就提交」和「整字写完再提交」是同一套逻辑的两个特例，
    *   不需要分成两种模式。
+   * - 失败后自动给当前目标笔播一次示范；孩子一开始写就取消。
    */
   private submit(): void {
     this.endStroke(); // 保险：手还没抬就点了提交
+    this.stopDemoDelay();
+    this.stopDemo();
     const written: number[][][] = this.pendingStrokes;
     if (written.length === 0) {
       this.hint = '先在田字格里写一笔';
+      this.praiseHint = false;
       return;
     }
     const medians: number[][][] = this.dataRef.medians;
@@ -225,7 +316,9 @@ export struct PracticePage {
       if (target >= medians.length) {
         break; // 字已经写完了，多写出来的笔不判
       }
-      if (written[i].length < 3) {
+      // 点画允许两个点：孩子用指尖点一下就是一笔，不能按普通笔画的 3 点下限
+      const minPts: number = StrokeScorer.isDot(medians[target]) ? 2 : 3;
+      if (written[i].length < minPts) {
         failAt = target;
         failHint = '这一笔太短了，重新写一下';
         break;
@@ -239,8 +332,10 @@ export struct PracticePage {
       accepted++;
     }
     if (accepted === 0) {
-      // 一笔都没过：笔迹留着，让人对着标准字形改
-      this.hint = `第 ${failAt + 1} 笔：${failHint}`;
+      // 一笔都没过：笔迹留着让人对照示范，提示里告诉孩子下一步按哪里
+      this.hint = `第 ${failAt + 1} 笔：${failHint}。点「回退」清掉重写`;
+      this.praiseHint = false;
+      this.startDemoAfter(failAt, 350);
       return;
     }
     const settled: number[][][] = [];
@@ -261,38 +356,148 @@ export struct PracticePage {
       this.pendingStrokes = [];
       this.pendingCount = 0;
       this.hint = `「${this.char}」写完了！`;
+      this.praiseHint = true;
     } else if (rest.length > 0) {
-      this.hint = `前 ${this.progress} 笔对了，第 ${failAt + 1} 笔：${failHint}`;
+      this.hint = `前 ${this.progress} 笔对了，第 ${failAt + 1} 笔：${failHint}。点「回退」重写`;
+      this.praiseHint = false;
+      // 等落墨过渡结束再播示范，避免两个动画抢 live 画布
+      this.startDemoAfter(this.progress, 300);
     } else {
       this.hint = `对了，继续写第 ${this.progress + 1} 笔`;
+      this.praiseHint = true;
     }
     this.redrawBg();
     this.startSettle(settled); // 朱砂淡出、露出墨色
   }
 
-  private rewrite(): void {
+  /**
+   * 回退（原「重写」）：
+   *   1. 有未提交笔迹 → 先清空 pending（草稿，一次清掉最顺手）；
+   *   2. 没有 pending、但有已通过笔画 → 退掉最后一笔已通过的，回到那一笔重写；
+   *   3. 连续点按可以一笔一笔往前退，直到第 1 笔。
+   *
+   * 旧版只做第 1 步，且按钮只在 pendingCount > 0 时可用，于是「系统判对的笔」
+   * 一笔也退不了。doneTraces 与 progress 一一对应，直接 pop 即可，不需要新状态。
+   */
+  private back(): void {
     this.stopSettle();
-    this.pendingStrokes = [];
-    this.pendingCount = 0;
+    this.stopDemoDelay();
+    this.stopDemo();
     this.currentStroke = [];
     this.drawing = false;
-    this.hint = '';
+    this.currentStrokeLen = 0;
+    this.scribbleHinted = false;
+    this.praiseHint = false;
+    if (this.pendingStrokes.length > 0) {
+      this.pendingStrokes = [];
+      this.pendingCount = 0;
+      this.hint = '清掉了还没提交的笔迹';
+    } else if (this.progress > 0) {
+      this.progress -= 1;
+      if (this.doneTraces.length > 0) {
+        this.doneTraces.pop();
+      }
+      this.finished = false;
+      this.hint = `退回第 ${this.progress + 1} 笔，重写这一笔`;
+    } else {
+      this.hint = '';
+    }
+    this.redrawBg();
     this.drawLive();
   }
 
   private again(): void {
     this.stopSettle();
+    this.stopDemoDelay();
+    this.stopDemo();
     this.progress = 0;
     this.doneTraces = [];
+    this.pendingStrokes = [];
+    this.pendingCount = 0;
+    this.currentStroke = [];
+    this.currentStrokeLen = 0;
+    this.scribbleHinted = false;
+    this.drawing = false;
     this.finished = false;
     this.hint = '';
+    this.praiseHint = false;
     this.redrawBg();
     this.drawLive();
   }
 
-  /** 成功提示（暖色）还是中性提示 */
+  /** 提示是否用暖色（成功）。由判定结果显式设置，不再按关键字猜。 */
   private isPraise(): boolean {
-    return this.hint.indexOf('漂亮') >= 0 || this.hint.indexOf('继续') >= 0 || this.hint.indexOf('写完') >= 0;
+    return this.praiseHint;
+  }
+
+  // ---------- 看示范：沿当前目标笔中线跑一个小圆点 ----------
+
+  private startDemoAfter(index: number, delayMs: number): void {
+    this.stopDemoDelay();
+    if (index < 0 || index >= this.dataRef.medians.length) {
+      return;
+    }
+    this.demoDelayId = setTimeout(() => {
+      this.demoDelayId = -1;
+      this.startDemo(index);
+    }, delayMs);
+  }
+
+  private stopDemoDelay(): void {
+    if (this.demoDelayId !== -1) {
+      clearTimeout(this.demoDelayId);
+      this.demoDelayId = -1;
+    }
+  }
+
+  private startDemo(index: number): void {
+    this.stopDemo();
+    this.stopSettle(); // 落墨淡出帧只画 settleGlyph，会盖掉示范圆点
+    if (!this.loaded || this.finished || this.drawing || index < 0 ||
+        index >= this.dataRef.medians.length || this.boardSide <= 0) {
+      return;
+    }
+    const median: number[][] = this.dataRef.medians[index];
+    if (median.length < 2) {
+      return;
+    }
+    const len: number = StrokeScorer.medianLength(median);
+    this.demoIndex = index;
+    this.demoStart = Date.now();
+    this.demoDuration = Math.max(600, Math.min(1500, len * 1.8));
+    this.demoRunning = true;
+    this.demoTimerId = setInterval(() => {
+      const t: number = (Date.now() - this.demoStart) / this.demoDuration;
+      if (t >= 1) {
+        this.stopDemo();
+        return;
+      }
+      const pts: number[][] = PathParser.prefixUpTo(median, t);
+      this.demoPoint = pts.length > 0 ? pts[pts.length - 1] : [];
+      this.drawLive();
+    }, AppConstants.FRAME_INTERVAL_MS);
+  }
+
+  private stopDemo(redraw: boolean = true): void {
+    if (this.demoTimerId !== -1) {
+      clearInterval(this.demoTimerId);
+      this.demoTimerId = -1;
+    }
+    this.demoIndex = -1;
+    this.demoPoint = [];
+    this.demoRunning = false;
+    if (redraw) {
+      this.drawLive();
+    }
+  }
+
+  private toggleDemo(): void {
+    this.stopDemoDelay();
+    if (this.demoRunning) {
+      this.stopDemo();
+      return;
+    }
+    this.startDemo(this.progress);
   }
 
   // ---------- 落墨过渡：通过后朱砂笔迹淡出，露出底下的墨色 ----------
@@ -386,6 +591,22 @@ export struct PracticePage {
       }
       ctx.stroke();
     }
+    // 当前这一笔的起笔点：一个小朱砂点。孩子先看准从哪儿下笔，
+    // 比只把整笔加深更容易照着写；写完/没数据时不画。
+    if (this.progress < this.dataRef.medians.length) {
+      const median: number[][] = this.dataRef.medians[this.progress];
+      if (median.length > 0) {
+        ctx.fillStyle = AppConstants.COLOR_VERMILION;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.arc(median[0][0], median[0][1], 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(median[0][0], median[0][1], 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
 
   private drawLive(): void {
@@ -398,7 +619,8 @@ export struct PracticePage {
     if (this.boardSide <= 0) {
       return;
     }
-    if (this.pendingStrokes.length === 0 && this.currentStroke.length === 0) {
+    if (this.pendingStrokes.length === 0 && this.currentStroke.length === 0 &&
+        this.demoPoint.length === 0) {
       return;
     }
     const width: number = AppConstants.PRACTICE_INK_WIDTH * (this.boardSide / AppConstants.GLYPH_SIZE);
@@ -412,6 +634,20 @@ export struct PracticePage {
       this.strokeTrace(ctx, trace, width);
     }
     this.strokeTrace(ctx, this.currentStroke, width);
+    // 示范：沿标准中线跑的圆点，带一圈淡光晕
+    if (this.demoPoint.length >= 2) {
+      const p: number[] = this.toScreen(this.demoPoint[0], this.demoPoint[1]);
+      const r: number = Math.max(5, width * 0.55);
+      ctx.fillStyle = AppConstants.COLOR_VERMILION;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], r * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   /** 画一笔（字形坐标 → 屏幕）；只采到一个点也画个圆头，看得见 */
@@ -514,22 +750,45 @@ export struct PracticePage {
 
               // ② 提示 + 操作
               Column() {
+                // 失败提示可能带“前 N 笔对了，第 M 笔：…”的前缀，留两行，
+                // 否则窄面板里第二行会被固定高度裁掉
                 Text(this.hint.length === 0 ? ' ' : this.hint)
                   .fontSize(14)
                   .fontColor(this.isPraise() ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_SECONDARY)
-                  .height(20)
-                  .margin({ top: 12, bottom: 8 })
+                  .width('100%')
+                  .height(38)
+                  .maxLines(2)
+                  .textAlign(TextAlign.Center)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .margin({ top: 10, bottom: 6 })
 
                 if (this.finished) {
-                  Button('再练一遍')
-                    .type(ButtonType.Normal)
-                    .borderRadius(8)
-                    .fontSize(16)
-                    .height(46)
-                    .width('100%')
-                    .backgroundColor(AppConstants.COLOR_INK)
-                    .fontColor(AppConstants.COLOR_ON_INK)
-                    .onClick(() => this.again())
+                  // 写完也能回退：退掉最后一笔，改到满意为止
+                  Row() {
+                    Button('回退')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .layoutWeight(1)
+                      .backgroundColor(AppConstants.COLOR_CARD_BG)
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+                      .enabled(this.progress > 0)
+                      .onClick(() => this.back())
+
+                    Button('再练一遍')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .layoutWeight(1)
+                      .backgroundColor(AppConstants.COLOR_INK)
+                      .fontColor(AppConstants.COLOR_ON_INK)
+                      .margin({ left: 12 })
+                      .onClick(() => this.again())
+                  }
+                  .width('100%')
                 } else {
                   Row() {
                     Button('提交')
@@ -543,19 +802,30 @@ export struct PracticePage {
                       .enabled(this.pendingCount > 0)
                       .onClick(() => this.submit())
 
-                    Button('重写')
+                    Button('回退')
                       .type(ButtonType.Normal)
                       .borderRadius(8)
-                      .type(ButtonType.Capsule)
                       .fontSize(16)
                       .height(46)
                       .layoutWeight(1)
                       .backgroundColor(AppConstants.COLOR_CARD_BG)
                       .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
                       .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-                      .margin({ left: 12 })
-                      .enabled(this.pendingCount > 0)
-                      .onClick(() => this.rewrite())
+                      .margin({ left: 8 })
+                      .enabled(this.pendingCount + this.progress > 0)
+                      .onClick(() => this.back())
+
+                    Button(this.demoRunning ? '停止' : '看示范')
+                      .type(ButtonType.Normal)
+                      .borderRadius(8)
+                      .fontSize(16)
+                      .height(46)
+                      .layoutWeight(1)
+                      .backgroundColor(AppConstants.COLOR_CARD_BG)
+                      .fontColor(this.demoRunning ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
+                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+                      .margin({ left: 8 })
+                      .onClick(() => this.toggleDemo())
                   }
                   .width('100%')
                 }

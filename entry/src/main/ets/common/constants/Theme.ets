@@ -38,7 +38,7 @@ const LIGHT: Palette = {
   gridLine: '#A9C7B3',
   gridBorder: '#86AE92',
   guideFaint: '#E7E4DD',
-  guideActive: '#EBC7BE'
+  guideActive: '#D99A8B'
 };
 
 const DARK: Palette = {
@@ -53,7 +53,7 @@ const DARK: Palette = {
   gridLine: '#3F6350',
   gridBorder: '#557F64',
   guideFaint: '#2C2C31',
-  guideActive: '#5C3129'
+  guideActive: '#7A4032'
 };
 
 export class Theme {
