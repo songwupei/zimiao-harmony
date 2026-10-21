@@ -44,6 +44,10 @@ export struct CharDetailPage {
   /** 扩展字：只有元数据，没有分笔笔顺几何 */
   @State noStrokes: boolean = false;
   @State strokeCount: number = 0;
+  /** 《通用规范汉字表》级别：1/2/3；0 = 未收入 */
+  @State tghzLevel: number = 0;
+  /** 扩展 B 区的字：系统字体多半没有字形，只能查字 */
+  @State glyphRisk: boolean = false;
   /** 田字格边长（vp），由量取容器算出；0 = 还没量到（此时不建板面，免得先画错一帧） */
   @State boardSide: number = 0;
   /**
@@ -85,6 +89,8 @@ export struct CharDetailPage {
           this.radical = meta.radical;
         }
         this.strokeCount = loader.getStrokeCount(this.char);
+        this.tghzLevel = loader.getTghzLevel(this.char);
+        this.glyphRisk = loader.mayLackGlyph(this.char);
         if (!loader.hasStrokeData(this.char)) {
           // 扩字后的生僻字：只有拼音/部首/笔画数，没有分笔几何
           this.noStrokes = true;
@@ -108,6 +114,17 @@ export struct CharDetailPage {
 
   private total(): number {
     return this.dataRef.strokes.length;
+  }
+
+  /** 规范级别名称（只在 tghzLevel > 0 时调用） */
+  private tghzName(): string {
+    if (this.tghzLevel === 1) {
+      return '一级字（常用）';
+    }
+    if (this.tghzLevel === 2) {
+      return '二级字（通用）';
+    }
+    return '三级字（较生僻）';
   }
 
   /**
@@ -212,7 +229,26 @@ export struct CharDetailPage {
                 }
                 .alignItems(VerticalAlign.Center)
                 .width(this.boardSide > 0 ? this.boardSide : '100%')
-                .margin({ bottom: 8 })
+                .margin({ bottom: 4 })
+
+                // 通用规范汉字表级别：规范字标出一/二/三级，表外字明示未收入
+                if (this.tghzLevel > 0) {
+                  Text() {
+                    Span('通用规范汉字表 · ').fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                    Span(this.tghzName())
+                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                      .fontWeight(FontWeight.Medium)
+                  }
+                  .fontSize(13)
+                  .width(this.boardSide > 0 ? this.boardSide : '100%')
+                  .margin({ bottom: 8 })
+                } else {
+                  Text('未收入通用规范汉字表')
+                    .fontSize(13)
+                    .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                    .width(this.boardSide > 0 ? this.boardSide : '100%')
+                    .margin({ bottom: 8 })
+                }
 
                 // 板面的**量取容器**：它拿到多少空间，田字格就从这里算。
                 // 量的是容器、钉的是内层边长 —— 不能用「画布 ctx 反读边长」那套，
@@ -265,30 +301,40 @@ export struct CharDetailPage {
               // ② 控制区：双栏时是靠右一列，单栏时在下面一整块
               Column() {
                 if (this.noStrokes) {
-                  // 扩字后的生僻字：没有分笔几何，只能给笔画数和整字描红
+                  // 扩字后的生僻字：没有分笔几何，只能给笔画数；
+                  // 扩展 B 区还可能连系统字形都没有，不能描红
                   Column() {
                     Text(`共 ${this.strokeCount} 画`)
                       .fontSize(18)
                       .fontWeight(FontWeight.Medium)
                       .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
                       .margin({ bottom: 8 })
-                    Text('这个字暂时没有分笔笔顺数据，可以先照着格子里灰色的字整字描红。')
-                      .fontSize(14)
-                      .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                      .textAlign(TextAlign.Center)
-                      .lineHeight(22)
-                      .margin({ bottom: 20 })
-                    Button('照着写')
-                      .type(ButtonType.Normal)
-                      .borderRadius(8)
-                      .fontSize(16)
-                      .height(46)
-                      .width('100%')
-                      .backgroundColor(AppConstants.COLOR_INK)
-                      .fontColor(AppConstants.COLOR_ON_INK)
-                      .onClick(() => {
-                        this.navStack.pushPathByName('Trace', new CharRouteParam(this.char));
-                      })
+                    if (this.glyphRisk) {
+                      Text('这个字属于扩展 B 区，系统字体通常没有它的字形。' +
+                        '格子里可能显示成方框；这里只能查拼音、部首和笔画数，不能描红或练习。')
+                        .fontSize(14)
+                        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                        .textAlign(TextAlign.Center)
+                        .lineHeight(22)
+                    } else {
+                      Text('这个字暂时没有分笔笔顺数据，可以先照着格子里灰色的字整字描红。')
+                        .fontSize(14)
+                        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                        .textAlign(TextAlign.Center)
+                        .lineHeight(22)
+                        .margin({ bottom: 20 })
+                      Button('照着写')
+                        .type(ButtonType.Normal)
+                        .borderRadius(8)
+                        .fontSize(16)
+                        .height(46)
+                        .width('100%')
+                        .backgroundColor(AppConstants.COLOR_INK)
+                        .fontColor(AppConstants.COLOR_ON_INK)
+                        .onClick(() => {
+                          this.navStack.pushPathByName('Trace', new CharRouteParam(this.char));
+                        })
+                    }
                   }
                   .width('100%')
                   .padding({ left: 8, right: 8 })

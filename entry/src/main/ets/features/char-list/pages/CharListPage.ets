@@ -2,9 +2,11 @@ import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { CharMeta, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
+import { DictSettings, DictTierState } from '../../../common/utils/DictSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
 import { AboutRouteParam } from '../../about/pages/AboutPage';
+import { SettingsRouteParam } from '../../settings/pages/SettingsPage';
 
 /** Grid 的懒加载数据源 */
 class CharListSource implements IDataSource {
@@ -71,7 +73,9 @@ export struct CharListPage {
   /** 筛选：空串 / 0 表示不筛 */
   @State filterRadical: string = '';
   @State filterStrokes: number = 0;
-  /** 筛选面板模式：'radical' | 'stroke' */
+  /** 规范级别：空串不筛；'1' / '2' / '3' 对应三级，'0' = 未收入 */
+  @State filterTghz: string = '';
+  /** 筛选面板模式：'radical' | 'stroke' | 'tghz' */
   @State pickerMode: string = 'radical';
   @State showPickerSheet: boolean = false;
   @State radicalKeyword: string = '';
@@ -83,6 +87,8 @@ export struct CharListPage {
   private radicalCounts: Map<string, number> = new Map();
   /** 每个笔画数各有多少字（筛选面板里显示） */
   private strokeCountMap: Map<number, number> = new Map();
+  /** 规范级别各有多少字（'0'–'3'） */
+  private tghzCounts: Map<string, number> = new Map();
   /** 必须是 @State：加载完成晚于首帧，普通成员不会触发这一行的重算 */
   @State strokeChoices: number[] = [];
   private source: CharListSource = new CharListSource();
@@ -91,6 +97,8 @@ export struct CharListPage {
   @State themeVersion: number = 0;
   /** 窗口够不够宽屏 —— Breakpoints 从 mediaquery 广播过来（判据见 AppConstants.BP_WIDE_VP） */
   @StorageProp('layoutWide') layoutWide: boolean = false;
+  /** 字库范围变化（设置页开关）→ 重建可见字表 */
+  @StorageProp('dictTierTick') @Watch('onTierChanged') dictTierTick: number = 0;
   /**
    * 本页盒子自己的实测宽度（vp），0 = 还没量到。
    * **必须量自己**：Split 分栏后这个列表在导航栏里只有 ~256vp，而窗口是 1440 ——
@@ -122,19 +130,35 @@ export struct CharListPage {
       this.loading = false;
       return;
     }
-    StrokeDataLoader.get().ensureIndex(ctx)
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+    const tiers: DictTierState = DictSettings.read(ctx);
+    loader.ensureIndex(ctx)
+      .then(() => loader.applyTiers(ctx, tiers.tier1, tiers.tier2))
       .then(() => {
-        const loader: StrokeDataLoader = StrokeDataLoader.get();
-        this.allChars = loader.getCharList();
-        this.counts = loader.getStrokeCounts();
-        this.totalCount = this.allChars.length;
-        this.applyFilter();
+        this.reloadVisible();
         this.loading = false;
       })
       .catch((err: Error) => {
         Logger.error(`字表加载失败：${err.message}`);
         this.loading = false;
       });
+  }
+
+  /** 从加载器取当前级别的可见字表，重算筛选与网格 */
+  private reloadVisible(): void {
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+    this.allChars = loader.getCharList();
+    this.counts = loader.getStrokeCounts();
+    this.totalCount = this.allChars.length;
+    this.applyFilter();
+  }
+
+  /** 设置页切换字库范围后重建（加载期间先不动，启动流程会取最新表） */
+  private onTierChanged(): void {
+    if (this.loading) {
+      return;
+    }
+    this.reloadVisible();
   }
 
   /** 关键字是否命中（与 applyFilter 一致的口径） */
@@ -168,6 +192,7 @@ export struct CharListPage {
 
     const radicalCounter: Map<string, number> = new Map();
     const strokeCounter: Map<number, number> = new Map();
+    const tghzCounter: Map<string, number> = new Map();
     let maxStrokes: number = 0;
 
     for (let i = 0; i < this.allChars.length; i++) {
@@ -178,17 +203,26 @@ export struct CharListPage {
       const meta: CharMeta | undefined = loader.getMeta(ch);
       const radical: string = meta === undefined ? '' : meta.radical;
       const strokes: number = this.counts[i];
+      const level: string = `${loader.getTghzLevel(ch)}`;
 
-      if (this.filterStrokes === 0 || strokes === this.filterStrokes) {
+      // 三组条件各自算 facet：每个面板只受另外两个面板约束
+      const passStroke: boolean = this.filterStrokes === 0 || strokes === this.filterStrokes;
+      const passRadical: boolean = this.filterRadical.length === 0 || radical === this.filterRadical;
+      const passTghz: boolean = this.filterTghz.length === 0 || level === this.filterTghz;
+
+      if (passStroke && passTghz) {
         if (radical.length > 0) {
           radicalCounter.set(radical, (radicalCounter.get(radical) ?? 0) + 1);
         }
       }
-      if (this.filterRadical.length === 0 || radical === this.filterRadical) {
+      if (passRadical && passTghz) {
         strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
         if (strokes > maxStrokes) {
           maxStrokes = strokes;
         }
+      }
+      if (passRadical && passStroke) {
+        tghzCounter.set(level, (tghzCounter.get(level) ?? 0) + 1);
       }
     }
 
@@ -211,10 +245,12 @@ export struct CharListPage {
     }
     this.strokeCountMap = strokeCounter;
     this.strokeChoices = choices;
+    this.tghzCounts = tghzCounter;
   }
 
   private hasFilter(): boolean {
-    return this.keyword.trim().length > 0 || this.filterRadical.length > 0 || this.filterStrokes > 0;
+    return this.keyword.trim().length > 0 || this.filterRadical.length > 0 ||
+      this.filterStrokes > 0 || this.filterTghz.length > 0;
   }
 
   private applyFilter(): void {
@@ -238,6 +274,9 @@ export struct CharListPage {
       if (this.filterStrokes > 0 && this.counts[i] !== this.filterStrokes) {
         continue;
       }
+      if (this.filterTghz.length > 0 && `${loader.getTghzLevel(ch)}` !== this.filterTghz) {
+        continue;
+      }
       if (!this.matchesKeyword(ch, kwRaw, py, byPinyin)) {
         continue;
       }
@@ -251,7 +290,39 @@ export struct CharListPage {
     this.keyword = '';
     this.filterRadical = '';
     this.filterStrokes = 0;
+    this.filterTghz = '';
     this.applyFilter();
+  }
+
+  /** 筛选面板里规范级别的四个固定选项 */
+  private tghzOptions(): string[] {
+    return ['1', '2', '3', '0'];
+  }
+
+  private tghzName(key: string): string {
+    if (key === '1') {
+      return '一级（常用）';
+    }
+    if (key === '2') {
+      return '二级（通用）';
+    }
+    if (key === '3') {
+      return '三级（较生僻）';
+    }
+    return '未收入';
+  }
+
+  private tghzShortName(key: string): string {
+    if (key === '1') {
+      return '一级';
+    }
+    if (key === '2') {
+      return '二级';
+    }
+    if (key === '3') {
+      return '三级';
+    }
+    return '未收入';
   }
 
   build() {
@@ -300,6 +371,20 @@ export struct CharListPage {
             .margin({ right: 8 })
             .onClick(() => {
               this.pickerMode = 'stroke';
+              this.showPickerSheet = true;
+            })
+
+          // 规范级别：一级/二级/三级/未收入
+          Text(this.filterTghz.length > 0 ? `规范 ${this.tghzShortName(this.filterTghz)}` : '规范级别 ▾')
+            .fontSize(13)
+            .fontColor(this.filterTghz.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+            .backgroundColor(this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+            .border({ width: 1, color: this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+            .borderRadius(8)
+            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .margin({ right: 8 })
+            .onClick(() => {
+              this.pickerMode = 'tghz';
               this.showPickerSheet = true;
             })
 
@@ -372,7 +457,15 @@ export struct CharListPage {
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
 
-          // 关于/开源许可入口
+          // 设置（字库范围）/ 关于入口
+          Text('设置')
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .padding(6)
+            .onClick(() => {
+              this.navStack.pushPathByName('Settings', new SettingsRouteParam());
+            })
+
           Text('关于')
             .fontSize(12)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
@@ -470,7 +563,7 @@ export struct CharListPage {
         .scrollBar(BarState.Off)
         .layoutWeight(1)
         .width('100%')
-      } else {
+      } else if (this.pickerMode === 'stroke') {
         // 笔画数：与部首面板同构——数字 + 各有几个字
         Grid() {
           ForEach(this.strokeChoices, (n: number) => {
@@ -496,6 +589,43 @@ export struct CharListPage {
         .columnsTemplate('repeat(6, 1fr)')
         .scrollBar(BarState.Off)
         .layoutWeight(1)
+        .width('100%')
+      } else {
+        // 规范级别：四个固定选项，显示当前其他筛选下各有多少字
+        Grid() {
+          ForEach(this.tghzOptions(), (key: string) => {
+            GridItem() {
+              Column() {
+                Text(this.tghzName(key))
+                  .fontSize(17)
+                  .fontWeight(this.filterTghz === key ? FontWeight.Medium : FontWeight.Normal)
+                  .fontColor(this.filterTghz === key ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
+                Text(`${this.tghzCounts.get(key) ?? 0} 字`)
+                  .fontSize(11)
+                  .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                  .margin({ top: 4 })
+              }
+              .width('100%')
+              .height(84)
+              .justifyContent(FlexAlign.Center)
+              .backgroundColor(this.filterTghz === key ? AppConstants.COLOR_CARD_BG : AppConstants.COLOR_PAGE_BG)
+              .borderRadius(10)
+              .border({
+                width: 1,
+                color: this.filterTghz === key ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+              })
+              .onClick(() => {
+                this.filterTghz = this.filterTghz === key ? '' : key;
+                this.showPickerSheet = false;
+                this.applyFilter();
+              })
+            }
+          }, (key: string) => key)
+        }
+        .columnsTemplate('repeat(2, 1fr)')
+        .columnsGap(12)
+        .rowsGap(12)
+        .height(200)
         .width('100%')
       }
     }

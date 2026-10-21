@@ -6,8 +6,21 @@
 //
 // 产出：
 //   entry/src/main/resources/rawfile/strokes/dict.json
-//     chars / pinyin / pinyinSearch / radicals / strokeCounts / hasStrokes
-//     全部数组与 chars 按下标一一对齐，count = 20,902。
+//     基本区字表（20,945 字）：chars / pinyin / pinyinSearch / radicals /
+//     strokeCounts / hasStrokes，全部数组与 chars 按下标一一对齐。
+//   entry/src/main/resources/rawfile/strokes/dict-ext-a.json
+//     扩展 A 区（U+3400–U+4DBF）中基本区字表没有的字（约 6,561 字）。
+//   entry/src/main/resources/rawfile/strokes/dict-ext-b.json
+//     扩展 B 区（U+20000–U+2A6DF）全部字（约 42,720 字，非 BMP）。
+//   扩展包与 dict.json 同构，tier = 1 / 2，hasStrokes 全为 0。
+//   entry/src/main/resources/rawfile/strokes/dict-manifest.json
+//     各级字库的字数（设置页显示用，不必为此加载扩展包）。
+//
+// 三个字典包都带一个与 chars 对齐的 `tghz` 字符串：每位 0–3，表示该字在
+// 《通用规范汉字表》（2013）中的级别（1 一级 / 2 二级 / 3 三级 / 0 未收入）。
+// 一级、二级字表见 tools/data/tghz-level-1.txt、tghz-level-2.txt；
+// 三级字表由“Unihan kTGHZ2013 全集 − 一级 − 二级”推出，脚本内校验 3,500 /
+// 3,000 / 1,605 与总表 8,105 字。
 //   entry/src/main/resources/rawfile/licenses/UNICODE-LICENSE.txt
 //   entry/src/main/resources/rawfile/licenses/DICTIONARY-NOTICE.txt（合并说明）
 //
@@ -34,12 +47,27 @@ const STROKES_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes');
 const INDEX = path.join(STROKES_DIR, 'index.json');
 const META = path.join(STROKES_DIR, 'meta.json');
 const OUT = path.join(STROKES_DIR, 'dict.json');
+const EXT_A_OUT = path.join(STROKES_DIR, 'dict-ext-a.json');
+const EXT_B_OUT = path.join(STROKES_DIR, 'dict-ext-b.json');
+const MANIFEST_OUT = path.join(STROKES_DIR, 'dict-manifest.json');
+const TGHZ_LEVEL1 = path.join(ROOT, 'tools/data/tghz-level-1.txt');
+const TGHZ_LEVEL2 = path.join(ROOT, 'tools/data/tghz-level-2.txt');
 const LIC_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/licenses');
 const TODAY = new Date().toISOString().slice(0, 10);
+
+/** 《通用规范汉字表》三级字数（2013 年公布） */
+const TGHZ_COUNTS = [3500, 3000, 1605];
+const TGHZ_TOTAL = 8105;
 
 /** CJK 基本区：日常用字与绝大多数人名用字的范围 */
 const RANGE_START = 0x4e00;
 const RANGE_END = 0x9fa5;
+/** 扩展 A 区：生僻人名/地名用字，系统字体基本覆盖 */
+const EXT_A_START = 0x3400;
+const EXT_A_END = 0x4dbf;
+/** 扩展 B 区：大量古字/方言字，系统字体几乎不覆盖 */
+const EXT_B_START = 0x20000;
+const EXT_B_END = 0x2a6df;
 
 const log = (m) => console.log(`[dict] ${m}`);
 
@@ -123,6 +151,175 @@ function codePointKey(cp) {
   return `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
+/** 读一级/二级字表：一行一个字，忽略空行与 # 注释 */
+function readLevelList(file, expected) {
+  const chars = [];
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const s = line.trim();
+    if (s.length === 0 || s[0] === '#') {
+      continue;
+    }
+    if (Array.from(s).length !== 1) {
+      throw new Error(`${path.basename(file)} 有一行不是单个汉字：「${s}」`);
+    }
+    chars.push(s);
+  }
+  if (chars.length !== expected) {
+    throw new Error(`${path.basename(file)} 应为 ${expected} 字，实际 ${chars.length}`);
+  }
+  if (new Set(chars).size !== chars.length) {
+    throw new Error(`${path.basename(file)} 有重复字`);
+  }
+  return chars;
+}
+
+/**
+ * 构建 字 → 规范级别 映射（1/2/3；不在表内不放入）。
+ *
+ * 一级、二级用本地列表；三级 = Unihan kTGHZ2013 全集 − 一级 − 二级。
+ * kTGHZ2013 的条数正好是官方总表 8,105 字，用它兜住三级字表里
+ * 容易抄错的非 BMP 字；三个数一起校验，任何一处对不上就报错。
+ */
+function buildTghzLevels(readings) {
+  const official = new Set();
+  readings.forEach((rec, key) => {
+    if (rec.kTGHZ2013 !== undefined) {
+      official.add(String.fromCodePoint(parseInt(key.slice(2), 16)));
+    }
+  });
+  if (official.size !== TGHZ_TOTAL) {
+    throw new Error(`Unihan kTGHZ2013 应为 ${TGHZ_TOTAL} 字，实际 ${official.size}`);
+  }
+  const level1 = readLevelList(TGHZ_LEVEL1, TGHZ_COUNTS[0]);
+  const level2 = readLevelList(TGHZ_LEVEL2, TGHZ_COUNTS[1]);
+  const l1 = new Set(level1);
+  const l2 = new Set(level2);
+  for (const ch of level1) {
+    if (!official.has(ch)) {
+      throw new Error(`一级字「${ch}」不在 Unihan kTGHZ2013 总表里`);
+    }
+  }
+  for (const ch of level2) {
+    if (!official.has(ch)) {
+      throw new Error(`二级字「${ch}」不在 Unihan kTGHZ2013 总表里`);
+    }
+  }
+  const overlap = level1.filter((ch) => l2.has(ch));
+  if (overlap.length > 0) {
+    throw new Error(`一级/二级字表重复：${overlap.join('')}`);
+  }
+  const level3 = [];
+  official.forEach((ch) => {
+    if (!l1.has(ch) && !l2.has(ch)) {
+      level3.push(ch);
+    }
+  });
+  if (level3.length !== TGHZ_COUNTS[2]) {
+    throw new Error(`三级字表应为 ${TGHZ_COUNTS[2]} 字，实际 ${level3.length}`);
+  }
+  const map = new Map();
+  for (const ch of level1) {
+    map.set(ch, 1);
+  }
+  for (const ch of level2) {
+    map.set(ch, 2);
+  }
+  for (const ch of level3) {
+    map.set(ch, 3);
+  }
+  return map;
+}
+
+/**
+ * 抽取一个码点区间的 Unihan 元数据。
+ * 未分配码点、缺部首/笔画数的记录跳过；已经在基本区字表里的字也跳过
+ * （扩展 A 区有 31 字与基本区重复）。
+ */
+function collectRange(start, end, skip, tables) {
+  const chars = [];
+  const pinyin = [];
+  const pinyinSearch = [];
+  const radicals = [];
+  const strokeCounts = [];
+  const levels = [];
+  const noPinyin = [];
+  let skipped = 0;
+  for (let cp = start; cp <= end; cp++) {
+    const ch = String.fromCodePoint(cp);
+    const key = codePointKey(cp);
+    const rec = tables.irg.get(key);
+    const mandarin = tables.readings.get(key)?.kMandarin ?? '';
+    if (rec === undefined && mandarin.length === 0) {
+      continue; // 未分配码点
+    }
+    if (skip.has(ch)) {
+      skipped++;
+      continue;
+    }
+    const radicalNo = parseInt((rec?.kRSUnicode ?? '').split('.')[0], 10);
+    const radical = Number.isFinite(radicalNo) ? tables.radicalMap.get(radicalNo) : undefined;
+    const strokes = parseInt(rec?.kTotalStrokes ?? '0', 10) || 0;
+    if (radical === undefined || strokes <= 0) {
+      // 搜不到部首、排不了笔画数，收进来只会是坏数据
+      continue;
+    }
+    const py = mandarin.trim();
+    if (py.length === 0) {
+      noPinyin.push(ch);
+    }
+    chars.push(ch);
+    pinyin.push(py);
+    pinyinSearch.push(stripTone(py));
+    radicals.push(radical);
+    strokeCounts.push(strokes);
+    levels.push(String(tables.tghz.get(ch) ?? 0));
+  }
+  return { chars, pinyin, pinyinSearch, radicals, strokeCounts, levels, noPinyin, skipped };
+}
+
+/** 扩展包自检：数组对齐、无重复、拼音搜索串合法 */
+function checkPack(label, table) {
+  const n = table.chars.length;
+  for (const arr of [table.pinyin, table.pinyinSearch, table.radicals, table.strokeCounts, table.levels]) {
+    if (arr.length !== n) {
+      throw new Error(`${label}数组长度不一致：${arr.length} != ${n}`);
+    }
+  }
+  if (new Set(table.chars).size !== n) {
+    throw new Error(`${label}有重复字`);
+  }
+  for (let i = 0; i < n; i++) {
+    if (!/^[a-z ]*$/.test(table.pinyinSearch[i])) {
+      throw new Error(`${label}拼音搜索串异常：「${table.chars[i]}」${table.pinyinSearch[i]}`);
+    }
+    if (!/^[0-3]$/.test(table.levels[i])) {
+      throw new Error(`${label}规范级别异常：「${table.chars[i]}」${table.levels[i]}`);
+    }
+  }
+}
+
+function writePack(file, tier, start, end, table, note) {
+  checkPack(note, table);
+  fs.writeFileSync(file, JSON.stringify({
+    meta: `${note} (${table.chars.length} chars, ${codePointKey(start)}-${codePointKey(end)}). ` +
+      `Pinyin/radical/stroke count from Unihan ${UCD_VERSION} ` +
+      `(kMandarin/kRSUnicode/kTotalStrokes, Unicode License). No stroke geometry. ` +
+      `Generated ${TODAY} by tools/extract-dict.mjs.`,
+    generated: TODAY,
+    ucdVersion: UCD_VERSION,
+    tier,
+    range: [codePointKey(start), codePointKey(end)],
+    count: table.chars.length,
+    chars: table.chars,
+    pinyin: table.pinyin,
+    pinyinSearch: table.pinyinSearch,
+    radicals: table.radicals,
+    strokeCounts: table.strokeCounts,
+    hasStrokes: new Array(table.chars.length).fill(0),
+    tghz: table.levels.join('')
+  }));
+}
+
 function main() {
   if (!fs.existsSync(INDEX) || !fs.existsSync(META)) {
     throw new Error('缺少 index.json / meta.json，请先跑 tools/extract-strokes.mjs 和 tools/extract-meta.mjs');
@@ -145,10 +342,12 @@ function main() {
 
   const files = ensureUnihan();
   fetchTo(LICENSE_URL, files.license);
-  const readings = parseUnihan(files.readings, new Set(['kMandarin']));
+  const readings = parseUnihan(files.readings, new Set(['kMandarin', 'kTGHZ2013']));
   const irg = parseUnihan(files.irg, new Set(['kRSUnicode', 'kTotalStrokes']));
   const radicalMap = parseRadicals(files.radicals);
-  log(`Unihan ${UCD_VERSION}，部首映射 ${radicalMap.size} 个`);
+  const tghz = buildTghzLevels(readings);
+  log(`Unihan ${UCD_VERSION}，部首映射 ${radicalMap.size} 个，` +
+    `通用规范汉字表 ${tghz.size} 字（${TGHZ_COUNTS.join(' / ')}）`);
 
   const chars = [];
   const pinyin = [];
@@ -156,6 +355,7 @@ function main() {
   const radicals = [];
   const strokeCounts = [];
   const hasStrokes = [];
+  const tghzLevels = [];
   const noPinyin = [];
   let inherited = 0;
   let fromUnihan = 0;
@@ -164,6 +364,7 @@ function main() {
     const ch = String.fromCodePoint(cp);
     const key = codePointKey(cp);
     chars.push(ch);
+    tghzLevels.push(String(tghz.get(ch) ?? 0));
     const old = oldMeta.get(ch);
     if (old !== undefined) {
       inherited++;
@@ -211,6 +412,7 @@ function main() {
     radicals.push(old.radical);
     strokeCounts.push(old.strokeCount);
     hasStrokes.push(1);
+    tghzLevels.push(String(tghz.get(ch) ?? 0));
   }
 
   const total = chars.length;
@@ -245,8 +447,41 @@ function main() {
     pinyinSearch,
     radicals,
     strokeCounts,
-    hasStrokes
+    hasStrokes,
+    tghz: tghzLevels.join('')
   }));
+
+  // 扩展包：与 dict.json 同构、不带分笔几何，供「设置 → 扩展字库」按需加载
+  const tables = { readings, irg, radicalMap, tghz };
+  const baseSet = new Set(chars);
+  const extA = collectRange(EXT_A_START, EXT_A_END, baseSet, tables);
+  const extB = collectRange(EXT_B_START, EXT_B_END, baseSet, tables);
+  if (extA.chars.length === 0 || extB.chars.length === 0) {
+    throw new Error(`扩展包为空：A=${extA.chars.length} B=${extB.chars.length}`);
+  }
+  writePack(EXT_A_OUT, 1, EXT_A_START, EXT_A_END, extA,
+    'CJK Unified Ideographs Extension A lookup pack, excluding characters already in the base dictionary');
+  writePack(EXT_B_OUT, 2, EXT_B_START, EXT_B_END, extB,
+    'CJK Unified Ideographs Extension B lookup pack');
+
+  // 设置页要显示各级字数，但不能为了显示去解析 1MB 的扩展包
+  const baseStrokes = hasStrokes.filter((v) => v === 1).length;
+  fs.writeFileSync(MANIFEST_OUT, JSON.stringify({
+    generated: TODAY,
+    ucdVersion: UCD_VERSION,
+    base: total,
+    strokes: baseStrokes,
+    extA: extA.chars.length,
+    extB: extB.chars.length,
+    tier1: total + extA.chars.length,
+    tier2: total + extA.chars.length + extB.chars.length,
+    tghz: {
+      level1: TGHZ_COUNTS[0],
+      level2: TGHZ_COUNTS[1],
+      level3: TGHZ_COUNTS[2],
+      total: TGHZ_TOTAL
+    }
+  }, null, 2) + '\n');
 
   fs.mkdirSync(LIC_DIR, { recursive: true });
   const licenseText = fs.readFileSync(files.license, 'utf8');
@@ -258,23 +493,42 @@ function main() {
     `来源：Make Me a Hanzi 项目的 dictionary.txt\n` +
     `（github.com/skishore/makemeahanzi，其字典数据衍生自 Unihan 与 CJKlib）。\n` +
     `许可：LGPL-3.0-or-later。\n\n` +
-    `二、新增的 ${fromUnihan} 字（暂无分笔笔顺数据）\n` +
+    `二、新增的 ${fromUnihan + extA.chars.length + extB.chars.length} 字（暂无分笔笔顺数据）\n` +
     `来源：Unicode 字符数据库 Unihan ${UCD_VERSION}\n` +
     `（www.unicode.org/Public/${UCD_VERSION}/ucd/），字段 kMandarin（拼音）、\n` +
     `kRSUnicode（部首）、kTotalStrokes（笔画数）。\n` +
+    `  · CJK 基本区中原来没有的 ${fromUnihan} 字（U+4E00–U+9FA5）\n` +
+    `  · 扩展 A 区 ${extA.chars.length} 字（U+3400–U+4DBF，已去掉与基本区重复的 ${extA.skipped} 字）\n` +
+    `  · 扩展 B 区 ${extB.chars.length} 字（U+20000–U+2A6DF）\n` +
     `许可：Unicode License（可商用，须保留版权与许可声明）。\n` +
     `完整许可文本见同目录 UNICODE-LICENSE.txt。\n\n` +
     `三、本应用中的改动\n` +
     `${TODAY}，由 tools/extract-dict.mjs 抽取上述字段，把部首编号转换为部首字，\n` +
-    `合并为与字表对齐的 JSON 数组（strokes/dict.json），按 CJK 基本区\n` +
-    `U+4E00–U+9FA5 共 ${total - extras.length} 字排列，后面保留原字库已有的\n` +
-    `${extras.length} 个部首补充/扩展 A 部件字；字段内容未改动。\n` +
-    `改后的数据同样按上述两份许可提供。\n`);
+    `合并为与字表对齐的 JSON 数组：\n` +
+    `  · strokes/dict.json：CJK 基本区 U+4E00–U+9FA5 共 ${total - extras.length} 字，\n` +
+    `    后面保留原字库已有的 ${extras.length} 个部首补充/扩展 A 部件字；\n` +
+    `  · strokes/dict-ext-a.json：扩展 A 区在基本区之外的 ${extA.chars.length} 字；\n` +
+    `  · strokes/dict-ext-b.json：扩展 B 区 ${extB.chars.length} 字。\n` +
+    `扩展包只在用户主动打开「扩展字库」后才会加载；字段内容未改动。\n` +
+    `Unihan 与 Make Me a Hanzi 部分的改动同样按上述两份许可提供。\n\n` +
+    `四、通用规范汉字表级别\n` +
+    `来源：教育部、国家语言文字工作委员会 2013 年公布的《通用规范汉字表》\n` +
+    `（共 ${TGHZ_TOTAL} 字：一级 ${TGHZ_COUNTS[0]}、二级 ${TGHZ_COUNTS[1]}、三级 ${TGHZ_COUNTS[2]}）。\n` +
+    `一级、二级字表见 tools/data/tghz-level-1.txt、tghz-level-2.txt；\n` +
+    `三级字表由 Unihan kTGHZ2013 全集减去一级、二级得出，并与公开转录交叉核对。\n` +
+    `字典包的 tghz 字段逐字记录 0–3，0 表示未收入该表。\n` +
+    `该表是公开发布的国家语言文字规范，本应用只做事实性标注。\n`);
 
   const bytes = Buffer.byteLength(fs.readFileSync(OUT, 'utf8'));
-  const withStrokes = hasStrokes.filter((v) => v === 1).length;
+  const extABytes = Buffer.byteLength(fs.readFileSync(EXT_A_OUT, 'utf8'));
+  const extBBytes = Buffer.byteLength(fs.readFileSync(EXT_B_OUT, 'utf8'));
+  const withStrokes = baseStrokes;
   log(`dict.json：${total} 字（分笔 ${withStrokes}，仅元数据 ${total - withStrokes}），` +
     `无拼音 ${noPinyin.length} 字，${(bytes / 1024).toFixed(0)}KB`);
+  log(`dict-ext-a.json：${extA.chars.length} 字（跳过基本区重复 ${extA.skipped}），` +
+    `无拼音 ${extA.noPinyin.length} 字，${(extABytes / 1024).toFixed(0)}KB`);
+  log(`dict-ext-b.json：${extB.chars.length} 字，无拼音 ${extB.noPinyin.length} 字，` +
+    `${(extBBytes / 1024).toFixed(0)}KB`);
   log('完成');
 }
 

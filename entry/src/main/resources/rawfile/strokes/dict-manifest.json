@@ -1,0 +1,16 @@
+{
+  "generated": "2026-10-21",
+  "ucdVersion": "16.0.0",
+  "base": 20945,
+  "strokes": 9574,
+  "extA": 6561,
+  "extB": 42720,
+  "tier1": 27506,
+  "tier2": 70226,
+  "tghz": {
+    "level1": 3500,
+    "level2": 3000,
+    "level3": 1605,
+    "total": 8105
+  }
+}

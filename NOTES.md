@@ -29,25 +29,40 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 
 ## 〇之二、搜索与筛选
 
-- 数据：`tools/extract-dict.mjs` 产出 `strokes/dict.json`（20,945 字，约 619KB），
-  数组与 `chars` 按下标一一对齐：`pinyin` / `pinyinSearch`（去声调小写）/
-  `radical`（字形部首，如 氵艹扌）/ `strokeCounts` / `hasStrokes`
+- 数据：`tools/extract-dict.mjs` 产出基础字表 `strokes/dict.json`（20,945 字，约 639KB）、
+  扩展包 `dict-ext-a.json`（6,561 字，约 196KB）、`dict-ext-b.json`（42,720 字，约 1,145KB）
+  和 `dict-manifest.json`（各档字数）。数组与 `chars` 按下标一一对齐：
+  `pinyin` / `pinyinSearch`（去声调小写）/ `radical`（字形部首，如 氵艹扌）/
+  `strokeCounts` / `hasStrokes` / `tghz`（规范级别 1/2/3/0）
   - 现有 9,574 字沿用 `meta.json` 的 MMAH 字典值（多音字、课本部首更完整）；
   - 其余 11,371 字从 Unihan 16.0.0 补：`kMandarin`（拼音）、`kRSUnicode`
     （部首编号，经 `CJKRadicals.txt` 转成 龍 这样的部首字）、`kTotalStrokes`；
   - 范围 U+4E00–U+9FA5 共 20,902 字，后面保留原字库 43 个部首补充/扩展 A 部件字；
+  - 扩展 A 区 U+3400–U+4DBF（去掉与基础区重复的 31 字）、扩展 B 区
+    U+20000–U+2A6DF 只补元数据，`hasStrokes` 全为 0；
   - 19 字上游本来就没有拼音（兙兡嗧…），不编造；搜索按汉字仍可命中
-- 没有分笔几何的 11,371 字：详情页显示「共 N 画」+「照着写」→ 整字描红页
+- **字库范围三档**：设置页两个开关（累加），加载器里对应 tier 0/1/2：
+  - tier 0（默认，全关）9,574 字，只放出 `hasStrokes=1` 的字；
+  - tier 1（扩展字库）27,506 字 = 基础区 20,945 + 扩展 A 6,561；
+  - tier 2（扩展 B 区，实验）70,226 字 = tier 1 + 扩展 B 42,720。
+  开关存在 preferences 的 `dict` 库（`extendedLibrary` / `extendedLibraryB`，
+  二号隐含一号）；切换后加载器重建可见字表并广播 `dictTierTick`，列表页据此重载。
+  扩展 B 的系统字形多半缺失，详情页明示「只能查字」，不显示描红/练习入口。
+- 《通用规范汉字表》标注：`kTGHZ2013` 定成员（8,105 字），`tools/data/` 的一级/
+  二级字表定级别，三级由全集相减；详情页在字头下显示「一级字（常用）」等，
+  表外字明示「未收入通用规范汉字表」。字表出处见 `tools/data/README.md`。
+- 没有分笔几何的扩展字：详情页显示「共 N 画」+「照着写」→ 整字描红页
   （`features/trace/TracePage`）。描红不判笔顺、不打分，只保留笔迹；笔迹存
-  字形坐标，折叠/旋转/分屏不丢
+  字形坐标，折叠/旋转/分屏不丢。扩展 B 区连字形都可能没有，只给提示、不给入口。
 - 搜索：含汉字 → 字面匹配；纯字母 → 拼音全拼（去声调、v→u，多音字任一读音命中，
   子串匹配："shui"→水睡税谁，"miao"→苗妙庙）；搜索词归一化与
   `extract-dict.mjs` 的 stripTone 保持一致
-- 筛选：部首 / 笔画数 两个入口（同构的半模态面板：字符/数字 + 各自字数，
-  按频次降序），与搜索取交集；空结果显示指路文案而不是空网格
-- **两个选择器联动（faceted）**：笔画面板只列当前部首下真实存在的笔画数，
-  部首面板只列当前笔画数下真实存在的部首，计数随另一边与搜索词实时重算，
-  零选项隐藏——面板里选不出空结果（`refreshFacets()`）
+- 筛选：部首 / 笔画数 / 规范级别 三个入口（同构的半模态面板：字符/数字 + 各自字数，
+  按频次降序；规范级别固定为一级/二级/三级/未收入四格），与搜索取交集；
+  空结果显示指路文案而不是空网格
+- **三个选择器联动（faceted）**：每类面板只列另外两类与搜索词下真实存在的选项，
+  计数实时重算，零选项隐藏——面板里选不出空结果（`refreshFacets()`）；
+  切换字库档位后同样重算
 - 数据源许可：MMAH 字典衍生自 **Unihan / CJKlib**，许可 **LGPL-3.0-or-later**
   —— 2026-10-08 按上游 `COPYING` 核实（两个独立镜像逐字一致）并修正；
   此前记的 "CC-CEDICT / CC BY-SA" 是错的。新增的 Unihan 字段按

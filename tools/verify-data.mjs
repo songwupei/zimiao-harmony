@@ -106,6 +106,128 @@ if (!fs.existsSync(dictPath)) {
   const radicalKinds = new Set(dict.radicals).size;
   console.log(`dict.json：${dict.count} 字，分笔 ${dictStrokeSet.size}，仅元数据 ${dict.count - dictStrokeSet.size}，` +
     `部首 ${radicalKinds} 种，无拼音 ${pinyinMissing} 字，缺部首 ${radicalMissing} 字`);
+
+  // —— 规范级别（dict + 两个扩展包）——
+  const tghz = typeof dict.tghz === 'string' ? dict.tghz : '';
+  if (tghz.length !== dict.count) {
+    fail(`dict.tghz 长度 ${tghz.length} ≠ count ${dict.count}`);
+  }
+  const levels = new Map();
+  const levelCounts = [0, 0, 0, 0];
+  for (let i = 0; i < dict.count; i++) {
+    const lv = tghz.charCodeAt(i) - 48;
+    if (!(lv >= 0 && lv <= 3)) {
+      fail(`「${dict.chars[i]}」规范级别异常：${tghz[i]}`);
+      continue;
+    }
+    if (lv > 0) levels.set(dict.chars[i], lv);
+    levelCounts[lv]++;
+  }
+
+  // —— 扩展包：与 dict 同构、无分笔几何、与基本区不重复 ——
+  const allChars = new Set(dict.chars);
+  function verifyExt(name, expected, lo, hi) {
+    const file = path.join(DIR, name);
+    if (!fs.existsSync(file)) {
+      fail(`${name} 缺失`);
+      return null;
+    }
+    const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (d.count !== expected || d.chars.length !== expected) {
+      fail(`${name} 应为 ${expected} 字，实际 count=${d.count} chars=${d.chars.length}`);
+    }
+    for (const k of ['pinyin', 'pinyinSearch', 'radicals', 'strokeCounts', 'hasStrokes']) {
+      if (d[k].length !== d.count) fail(`${name}.${k} 长度 ${d[k].length} ≠ count ${d.count}`);
+    }
+    const t = typeof d.tghz === 'string' ? d.tghz : '';
+    if (t.length !== d.count) fail(`${name}.tghz 长度 ${t.length} ≠ count ${d.count}`);
+    const seen = new Set();
+    let noRadical = 0;
+    let noStrokes = 0;
+    let withGeometry = 0;
+    for (let i = 0; i < d.count; i++) {
+      const ch = d.chars[i];
+      const cp = ch.codePointAt(0);
+      if (seen.has(ch) || allChars.has(ch)) fail(`${name} 的「${ch}」与其他字表重复`);
+      seen.add(ch);
+      if (cp < lo || cp > hi) fail(`${name} 的「${ch}」不在 U+${lo.toString(16)}–U+${hi.toString(16)}`);
+      if (!(d.strokeCounts[i] > 0)) {
+        noStrokes++;
+        if (noStrokes <= 5) fail(`${name} 的「${ch}」笔画数缺失`);
+      }
+      if (!d.radicals[i]) {
+        noRadical++;
+        if (noRadical <= 5) fail(`${name} 的「${ch}」缺部首`);
+      }
+      if (d.hasStrokes[i] !== 0) withGeometry++;
+      if (!/^[a-z ]*$/.test(d.pinyinSearch[i])) fail(`${name} 的「${ch}」拼音搜索串异常`);
+      if (d.pinyinSearch[i].length > 0 && d.pinyin[i].length === 0) {
+        fail(`${name} 的「${ch}」有搜索拼音但无声调拼音`);
+      }
+      const lv = t.charCodeAt(i) - 48;
+      if (!(lv >= 0 && lv <= 3)) {
+        fail(`${name} 的「${ch}」规范级别异常：${t[i]}`);
+        continue;
+      }
+      if (lv > 0) levels.set(ch, lv);
+      levelCounts[lv]++;
+    }
+    if (withGeometry > 0) fail(`${name} 有 ${withGeometry} 字标了分笔数据，扩展包不应带几何`);
+    for (const ch of d.chars) allChars.add(ch);
+    console.log(`${name}：${d.count} 字，部首 ${new Set(d.radicals).size} 种，缺部首 ${noRadical} 字`);
+    return d;
+  }
+  const extA = verifyExt('dict-ext-a.json', 6561, 0x3400, 0x4dbf);
+  const extB = verifyExt('dict-ext-b.json', 42720, 0x20000, 0x2a6df);
+
+  // —— 各级字数清单（设置页显示，必须和实际数据一致）——
+  const manifestPath = path.join(DIR, 'dict-manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    fail('dict-manifest.json 缺失（设置页字数要靠它）');
+  } else {
+    const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const extACount = extA === null ? -1 : extA.count;
+    const extBCount = extB === null ? -1 : extB.count;
+    if (m.base !== dict.count) fail(`manifest.base=${m.base} ≠ dict ${dict.count}`);
+    if (m.strokes !== dictStrokeSet.size) fail(`manifest.strokes=${m.strokes} ≠ 分笔 ${dictStrokeSet.size}`);
+    if (m.extA !== extACount) fail(`manifest.extA=${m.extA} ≠ ${extACount}`);
+    if (m.extB !== extBCount) fail(`manifest.extB=${m.extB} ≠ ${extBCount}`);
+    if (m.tier1 !== dict.count + extACount) fail(`manifest.tier1=${m.tier1} ≠ ${dict.count + extACount}`);
+    if (m.tier2 !== dict.count + extACount + extBCount) {
+      fail(`manifest.tier2=${m.tier2} ≠ ${dict.count + extACount + extBCount}`);
+    }
+  }
+
+  // —— 一级/二级字表必须与打包数据逐字对上；三级只能查总数 ——
+  const readLevelFile = (file, expected) => {
+    const chars = fs.readFileSync(file, 'utf8').split('\n').map((s) => s.trim()).filter((s) => s.length > 0);
+    if (chars.length !== expected) fail(`${path.basename(file)} 应为 ${expected} 字，实际 ${chars.length}`);
+    return chars;
+  };
+  const level1 = readLevelFile(path.join(ROOT, 'tools/data/tghz-level-1.txt'), 3500);
+  const level2 = readLevelFile(path.join(ROOT, 'tools/data/tghz-level-2.txt'), 3000);
+  let l1Found = 0;
+  for (const ch of level1) {
+    const lv = levels.get(ch);
+    if (lv === undefined) continue;
+    if (lv !== 1) fail(`「${ch}」应为一级字，实际 ${lv}`);
+    l1Found++;
+  }
+  let l2Found = 0;
+  for (const ch of level2) {
+    const lv = levels.get(ch);
+    if (lv === undefined) continue;
+    if (lv !== 2) fail(`「${ch}」应为二级字，实际 ${lv}`);
+    l2Found++;
+  }
+  if (l1Found !== 3500) fail(`一级字只找到 ${l1Found}/3500`);
+  // 二级缺 1 字：𬉼（U+2C27C，扩展 E 区，当前字库只到扩展 B）
+  if (l2Found !== 2999) fail(`二级字只找到 ${l2Found}/2999`);
+  if (levelCounts[1] !== 3500) fail(`一级字打包 ${levelCounts[1]} 字，应为 3500`);
+  if (levelCounts[2] !== 2999) fail(`二级字打包 ${levelCounts[2]} 字，应为 2999`);
+  if (levelCounts[3] !== 1443) fail(`三级字打包 ${levelCounts[3]} 字，应为 1443`);
+  console.log(`规范级别：一级 ${levelCounts[1]} / 二级 ${levelCounts[2]} / 三级 ${levelCounts[3]}，` +
+    `未收入 ${levelCounts[0]} 字（表内另有 163 字在扩展 C 及以后，当前字库不含）`);
 }
 
 // 分片内的字必须也在 index 里（防孤儿数据），且无跨桶重复

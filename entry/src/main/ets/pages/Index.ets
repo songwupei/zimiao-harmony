@@ -9,6 +9,7 @@ import { PracticePage } from '../features/practice/pages/PracticePage';
 import { TracePage } from '../features/trace/pages/TracePage';
 import { AboutPage } from '../features/about/pages/AboutPage';
 import { PrivacyPage } from '../features/about/pages/PrivacyPage';
+import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { PrivacyGate } from '../features/privacy/components/PrivacyGate';
 
 /**
@@ -40,6 +41,7 @@ function guidePlaceholder() {
  *   CharDetail — 汉字详情（笔顺动画）
  *   Practice   — 手写练习（逐笔打分）
  *   Trace      — 整字描红（没有分笔笔顺数据的扩展字）
+ *   Settings   — 设置（字库范围开关）
  *   About      — 关于 / 开源许可
  *
  * 宽屏（折叠屏展开 / 平板）：Navigation 用 Split，字表常驻左栏、详情在右栏。
@@ -89,6 +91,8 @@ struct Index {
       PracticePage({ char: (param as CharRouteParam).char })
     } else if (name === 'Trace') {
       TracePage({ char: (param as CharRouteParam).char })
+    } else if (name === 'Settings') {
+      SettingsPage()
     } else if (name === 'About') {
       AboutPage()
     } else if (name === 'Privacy') {

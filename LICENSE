@@ -31,7 +31,8 @@ SOFTWARE.
 |---|---|---|---|
 | 笔画轮廓与中线 | `entry/src/main/resources/rawfile/strokes/*.json` | [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（衍生自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)） | **Arphic Public License** |
 | 部首与拼音字典 | 同上 · `strokes/meta.json` | Make Me a Hanzi 的 `dictionary.txt`（衍生自 Unihan 与 CJKlib） | **LGPL-3.0-or-later** |
-| 扩展字的拼音/部首/笔画数 | 同上 · `strokes/dict.json` | Unicode 字符数据库 **Unihan 16.0.0**（`kMandarin` / `kRSUnicode` / `kTotalStrokes`） | **Unicode License** |
+| 扩展字的拼音/部首/笔画数 | 同上 · `strokes/dict.json`、`strokes/dict-ext-a.json`、`strokes/dict-ext-b.json` | Unicode 字符数据库 **Unihan 16.0.0**（`kMandarin` / `kRSUnicode` / `kTotalStrokes`） | **Unicode License** |
+| 《通用规范汉字表》级别 | 同上 · 各字表的 `tghz` 字段；`tools/data/tghz-level-1.txt`、`tghz-level-2.txt` | 2013 年教育部、国家语委公布的《通用规范汉字表》；成员取自 Unihan `kTGHZ2013`，一级/二级字序转录自 [general_standard_chinese](https://github.com/ben-hua/general_standard_chinese) | 国家语言文字规范（事实性标注）；转录部分 **Apache-2.0** |
 | 甲骨文字形（仅用于生成图标） | `tools/oracle/*.svg` | Wikimedia Commons | **公有领域** |
 
 许可全文和数据改动的说明随仓库和安装包一起分发：
@@ -41,6 +42,7 @@ SOFTWARE.
 - `entry/src/main/resources/rawfile/licenses/UNICODE-LICENSE.txt`（Unihan 数据）
 - `entry/src/main/resources/rawfile/licenses/DICTIONARY-NOTICE.txt`
 - `entry/src/main/resources/rawfile/licenses/STROKE-DATA-NOTICE.txt`
+- `tools/data/README.md`（通用规范汉字表字序的出处与核对）
 - `tools/oracle/README.md`
 
 使用这个项目时，**上面这几份许可的要求独立生效** —— 尤其是 Arphic Public
