@@ -77,9 +77,10 @@
 
 - [x] `AppScope/app.json5`：versionName 1.0.3 / versionCode 1000003
 - [x] `store/listing.md`：版本号与更新说明改为 1.0.3
-- [ ] 发布包 + 归档 `releases/1.0.3/`
-- [ ] `store-check.sh zimiao` 通过
-- [ ] 提交文档更新
+- [x] 发布包 + 归档 `releases/1.0.3/`（`字苗-1.0.3.{hap,app}`，
+      App Pack sha256 `c30fa232…`，提交后重新归档以清掉 BUILD.json 的脏标记）
+- [x] `store-check.sh zimiao` 通过（没有硬伤）
+- [x] 提交文档更新
 - [ ] 推送 origin/main（等用户确认）
 - [ ] AGC 上传 `.app` 提审（1.0.2 已上线，需新建版本条目）
 
@@ -141,8 +142,8 @@
 
 ### 待用户侧（AGC）
 
-- [ ] 1.0.2 提审：贴更新日志（`store/listing.md` 第六节，174 字）+ 大屏截图
-- [ ] 系统要求写 HarmonyOS 6.0.0+ —— 5.1.x 的用户收不到这次更新，客服话术可能要备一句
+- [x] 1.0.2 提审并上线（2026-10-21 确认）
+- [x] 系统要求写 HarmonyOS 6.0.0+（已生效，客服话术已备）
 
 **验证环境**（2026-10-12 摸清）：SDK 自带 `Emulator` 能做折叠态切换与截图——
 `-create <name> -deviceType foldable -screenProfile "Mate X5"`、`-instance <name>
