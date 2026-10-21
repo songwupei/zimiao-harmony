@@ -316,8 +316,8 @@ export struct PracticePage {
       if (target >= medians.length) {
         break; // 字已经写完了，多写出来的笔不判
       }
-      // 点画允许两个点：孩子用指尖点一下就是一笔，不能按普通笔画的 3 点下限
-      const minPts: number = StrokeScorer.isDot(medians[target]) ? 2 : 3;
+      // 点画允许单点：孩子用指尖点一下就是一笔，打分器对点画只看落点
+      const minPts: number = StrokeScorer.isDot(medians[target]) ? 1 : 3;
       if (written[i].length < minPts) {
         failAt = target;
         failHint = '这一笔太短了，重新写一下';
@@ -538,12 +538,21 @@ export struct PracticePage {
     ctx.clearRect(0, 0, ctx.width, ctx.height);
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = AppConstants.COLOR_VERMILION;
+    ctx.fillStyle = AppConstants.COLOR_VERMILION;
     ctx.lineWidth = AppConstants.PRACTICE_INK_WIDTH * (this.boardSide / AppConstants.GLYPH_SIZE);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     // 一次可能落好几笔（整字提交时），一起淡出。
     // 字形坐标 → 屏幕：每帧都按**当前**边长投影，淡出中途改尺寸也不会错位。
     for (const trace of this.settleGlyph) {
+      if (trace.length === 1) {
+        // 点画的单点笔迹：画成圆点，不然落墨动画里什么都看不到
+        const p: number[] = this.toScreen(trace[0][0], trace[0][1]);
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
       if (trace.length < 2) {
         continue;
       }
@@ -577,10 +586,18 @@ export struct PracticePage {
     }
     // 已通过的用户笔迹
     ctx.strokeStyle = AppConstants.COLOR_STROKE_DONE;
+    ctx.fillStyle = AppConstants.COLOR_STROKE_DONE;
     ctx.lineWidth = AppConstants.PRACTICE_INK_WIDTH;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const trace of this.doneTraces) {
+      if (trace.length === 1) {
+        // 点画的单点笔迹：画成圆点，不然「点一下」通过后看不出落墨
+        ctx.beginPath();
+        ctx.arc(trace[0][0], trace[0][1], AppConstants.PRACTICE_INK_WIDTH / 2, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
       if (trace.length < 2) {
         continue;
       }
