@@ -31,6 +31,7 @@ entry/src/main/ets/
 │   ├── utils/PathParser.ets            # SVG path（M/L/Q/C/Z）→ Path2D；中线采样
 │   ├── utils/StrokeScorer.ets          # 练习评分 v2：结构硬门（端点/覆盖/涂画/方向）+ 软分
 │   ├── utils/StrokeDataLoader.ets      # 分档字表 + rawfile 分片加载 + LRU 缓存
+│   ├── utils/LexiconLoader.ets         # 一级字简释/组词（读 rawfile/lexicon）
 │   ├── utils/DictSettings.ets          # 字库范围开关（preferences 持久化）
 │   ├── utils/LayoutMath.ets            # 排版几何纯函数（列数/字号/板面边长/双栏判据）
 │   ├── utils/Breakpoints.ets           # 窗口断点广播（window API → AppStorage）
@@ -54,8 +55,11 @@ entry/src/main/resources/rawfile/
 ├── strokes/index.json                  # 管线中间产物：9574 字 + 笔画数（extract-dict 输入）
 ├── strokes/meta.json                   # 管线中间产物：MMAH 拼音/部首（同上）
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据（9574 字）
+├── lexicon/level1.json                 # 一级字简释/组词（目标 3,500 条；draft=true 不进发布包）
 └── licenses/                           # Arphic / Unicode / LGPL 许可 + 数据改动说明
 tools/
+├── data/lexicon/                       # 简释/组词 TSV（说明与样例见该目录 README）
+├── build-lexicon.mjs                   # 校验 TSV → rawfile/lexicon/level1.json
 ├── data/tghz-level-1.txt               # 通用规范汉字表一级字（3,500，出处见 data/README.md）
 ├── data/tghz-level-2.txt               # 通用规范汉字表二级字（3,000）
 ├── extract-strokes.mjs                 # 笔画数据管线：hanzi-writer-data → rawfile

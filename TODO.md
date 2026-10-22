@@ -3,11 +3,12 @@
 > 分两条线：**上架线**（只差 AGC/主体侧操作）与**工程线**。
 > 恢复工作的完整说明见 `HANDOFF.md`；动代码前先看 `NOTES.md`。
 
-**更新时间**：2026-10-21
+**更新时间**：2026-10-22
 **状态**：**1.0.2 已上线（工具链 API 26 + 折叠屏/平板适配 + 整字提交）。
 字库分档（9,574 / 27,506 / 70,226）与《通用规范汉字表》标注/筛选已复核，
-以 1.0.3（versionCode 1000003）出包提交。** 1.0.1 见第〇节，
-1.0.2 见第一节，1.0.3 见一之五。
+以 1.0.3（versionCode 1000003）出包提交；1.1.0（versionCode 1001000）
+补入一级字简释/组词与名句关联，准备出包。** 1.0.1 见第〇节，
+1.0.2 见第一节，1.0.3 见一之五，1.1.0 见一之六。
 
 ---
 
@@ -86,6 +87,28 @@
 - [ ] 推送 origin/main（等用户确认）
 - [ ] AGC 上传 `.app` 提审（优先 `1.0.3/upload/source-default-release.app`，
       CLT 26 重签、ASCII 名；1.0.2 已上线，需新建版本条目）
+
+---
+
+## 一之六、1.1.0：一级字简释/组词 + 名句关联（2026-10-22）
+
+**口径**：3,500 个一级字全部配原创简释与 3–4 个常用组词；1,283 个字关联
+2,059 句诗词名句。数据随包内置，仍然完全离线、零权限。
+
+- [x] 词典管线：`tools/lexicon-batch.mjs`（next/review/approve）+ `build-lexicon.mjs`
+      + `tools/data/lexicon/level1.tsv`（35 批 × 100 字）
+- [x] 全量严格校验：3,500 条、已审 3,500，参考释义无 8 字以上重合
+- [x] `level1.json` 以 `draft=false` 生成（3,500 条，约 330KB）
+- [x] 名句管线 `tools/poem-lines.mjs`：1,283 字 / 2,059 句（覆盖 36.7%）
+- [x] 详情页「意思」「组词」「名句」卡；列表页、关于页与数据校验同步
+- [x] 模拟器验证：茸、军、橘的简释/组词/名句显示正常
+- [x] `AppScope/app.json5`：versionName 1.1.0 / versionCode 1001000
+- [x] `store/listing.md`：一句话简介、详细介绍、1.1.0 更新说明
+- [x] `docs/上架提审材料.md`：版本号与功能介绍
+- [x] `DICTIONARY-NOTICE.txt`：补名句来源与引用说明
+- [ ] `tools/build-release.sh` 出包 + 归档 `releases/1.1.0/`
+- [ ] `store-check.sh zimiao` 自查
+- [ ] 提交 1.1.0 全部改动（词典、名句、UI、文案）
 
 ---
 
@@ -279,7 +302,7 @@ tablet 镜像沿用 `-install -deviceType tablet` 拉取。截图用
 
 ## 三、操作备忘（容易忘的）
 
-- `versionCode` 只能递增（当前 **1000001**，对应 1.0.1；0.2.0 时是 2000）；降级安装会报
+- `versionCode` 只能递增（当前 **1001000**，对应 1.1.0；0.2.0 时是 2000）；降级安装会报
   `install version downgrade`，需先 `hdc uninstall com.songwupei.zimiao`
 - 站点文案在 `~/harmony/apps/zimiao/app.conf` 的 `SITE_TITLE` / `SITE_DESC` /
   `SITE_BRAND` / `SOURCE_URL`；改完跑 `~/harmony/bin/build-pages.sh zimiao` 重发

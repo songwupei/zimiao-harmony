@@ -2,6 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { CharMeta, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
+import { LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { DictSettings, DictTierState } from '../../../common/utils/DictSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
@@ -130,6 +131,11 @@ export struct CharListPage {
       this.loading = false;
       return;
     }
+    // 字义数据在列表页就预读（约 400KB），详情页打开时不再闪一下分段条。
+    // 读不到静默降级：一级字少一个「字义」分段，其余功能不受影响。
+    LexiconLoader.get().ensureLoaded(ctx).catch((err: Error) => {
+      Logger.warn(`字义数据预加载失败：${err.message}`);
+    });
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     const tiers: DictTierState = DictSettings.read(ctx);
     loader.ensureIndex(ctx)

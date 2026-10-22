@@ -128,7 +128,7 @@ export struct AboutPage {
                 .padding({ left: 12, top: 2, bottom: 2 })
                 .border({ width: { left: 2 }, color: AppConstants.COLOR_HAIRLINE })
 
-              this.sectionTitle('部首、拼音与规范级别数据来源')
+              this.sectionTitle('部首、拼音、规范级别、简释、组词与名句数据来源')
               Text(this.dictNotice)
                 .fontSize(12)
                 .fontColor(AppConstants.COLOR_TEXT_SECONDARY)

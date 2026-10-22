@@ -1,6 +1,8 @@
 import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
 import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
+import { LexEntry, LexiconLoader } from '../../../common/utils/LexiconLoader';
+import { PoemLine, PoemLineLoader } from '../../../common/utils/PoemLineLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { TianZiGe } from '../../../common/components/TianZiGe';
@@ -58,6 +60,15 @@ export struct CharDetailPage {
    */
   @State twoPane: boolean = false;
 
+  /** 手机端分段：0 = 笔顺，1 = 字义（平板不分段，右栏常驻） */
+  @State tab: number = 0;
+  /** 一级字才有的简释与组词；没有数据时保持原布局 */
+  @State gloss: string = '';
+  @State words: string[] = [];
+  @State hasLexicon: boolean = false;
+  /** 与这个字相关的一两句名句；没有匹配时卡片不出现 */
+  @State poemLines: PoemLine[] = [];
+
   private speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重建（颜色 getter 重新求值；画布由 StrokeCanvas 自己重绘） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
@@ -74,6 +85,23 @@ export struct CharDetailPage {
       this.failed = true;
       return;
     }
+    // 字义与笔画互不依赖：字义读不到就少一个分段，不拖慢笔画
+    LexiconLoader.get().ensureLoaded(ctx).then(() => {
+      const entry: LexEntry | undefined = LexiconLoader.get().get(this.char);
+      if (entry !== undefined) {
+        this.gloss = entry.gloss;
+        this.words = entry.words;
+        this.hasLexicon = true;
+      }
+    }).catch((err: Error) => {
+      Logger.warn(`读取「${this.char}」字义失败：${err.message}`);
+    });
+    // 名句与字义也互不依赖：没有匹配的字不显示卡片
+    PoemLineLoader.get().ensureLoaded(ctx).then(() => {
+      this.poemLines = PoemLineLoader.get().get(this.char);
+    }).catch((err: Error) => {
+      Logger.warn(`读取「${this.char}」名句失败：${err.message}`);
+    });
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     loader.ensureIndex(ctx)
       .then(async () => {
@@ -114,6 +142,11 @@ export struct CharDetailPage {
 
   private total(): number {
     return this.dataRef.strokes.length;
+  }
+
+  /** 有简释或名句，才显示「字义」分段 / 右栏 */
+  private hasExtras(): boolean {
+    return this.hasLexicon || this.poemLines.length > 0;
   }
 
   /** 规范级别名称（只在 tghzLevel > 0 时调用） */
@@ -172,6 +205,394 @@ export struct CharDetailPage {
     this.drawn++;
   }
 
+  /** 手机端切换「笔顺 / 字义」。切走时画布会被移除，先停掉接力动画 */
+  private switchTab(next: number): void {
+    if (this.tab === next) {
+      return;
+    }
+    if (this.playing) {
+      this.playing = false;
+      this.current = this.drawn;
+      this.stopToken++;
+    }
+    this.tab = next;
+  }
+
+  /** 字头小注：拼音 + 部首 + 规范级别（板面、字义页共用） */
+  @Builder
+  infoHeader() {
+    Column() {
+      // 拼音和部首是孩子认字时最先看的注音信息，字号要压得住格子。
+      Row() {
+        Text(this.pinyin)
+          .fontSize(22)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .layoutWeight(1)
+        if (this.radical.length > 0) {
+          Row() {
+            Text('部首')
+              .fontSize(13)
+              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            Text(this.radical)
+              .fontSize(20)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(AppConstants.COLOR_VERMILION)
+              .margin({ left: 4 })
+          }
+          .alignItems(VerticalAlign.Center)
+          .padding({ left: 10, right: 10, top: 2, bottom: 2 })
+          .borderRadius(14)
+          .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+        }
+      }
+      .alignItems(VerticalAlign.Center)
+      .width('100%')
+      .margin({ bottom: 4 })
+
+      // 通用规范汉字表级别：规范字标出一/二/三级，表外字明示未收入
+      if (this.tghzLevel > 0) {
+        Text() {
+          Span('通用规范汉字表 · ').fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          Span(this.tghzName())
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+            .fontWeight(FontWeight.Medium)
+        }
+        .fontSize(13)
+        .width('100%')
+        .margin({ bottom: 8 })
+      } else {
+        Text('未收入通用规范汉字表')
+          .fontSize(13)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .width('100%')
+          .margin({ bottom: 8 })
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  /** 意思卡 */
+  @Builder
+  meaningCard() {
+    Column() {
+      Text('意思')
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ bottom: 8 })
+      Text(this.gloss)
+        .fontSize(17)
+        .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+        .lineHeight(30)
+        .width('100%')
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(14)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(12)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+    .margin({ bottom: 12 })
+  }
+
+  /** 组词卡：词用芯片排，多了自动换行 */
+  @Builder
+  wordsCard() {
+    Column() {
+      Text('组词')
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ bottom: 10 })
+      Flex({ wrap: FlexWrap.Wrap }) {
+        ForEach(this.words, (word: string) => {
+          Text(word)
+            .fontSize(16)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+            .height(34)
+            .lineHeight(34)
+            .textAlign(TextAlign.Center)
+            .padding({ left: 12, right: 12 })
+            .margin({ right: 8, bottom: 8 })
+            .borderRadius(8)
+            .backgroundColor(AppConstants.COLOR_PAGE_BG)
+            .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+        }, (word: string) => word)
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(14)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(12)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+  }
+
+  /** 名句出处：《篇名》 作者（朝代） */
+  private poemSource(item: PoemLine): string {
+    const dynasty: string = item.dynasty.length > 0 ? `（${item.dynasty}）` : '';
+    return `《${item.title}》 ${item.author}${dynasty}`;
+  }
+
+  /** 名句卡：一年级诵读本里的原句，最多两句 */
+  @Builder
+  poemCard() {
+    Column() {
+      Text('名句')
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ bottom: 10 })
+      ForEach(this.poemLines, (item: PoemLine, index: number) => {
+        Column() {
+          Text(item.text)
+            .fontSize(17)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+            .lineHeight(30)
+            .width('100%')
+          Text(this.poemSource(item))
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .lineHeight(20)
+            .width('100%')
+            .margin({ top: 2 })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .margin({ bottom: index < this.poemLines.length - 1 ? 12 : 0 })
+      }, (item: PoemLine) => `${item.poemId}:${item.text}`)
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(14)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(12)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+    .margin({ bottom: 12 })
+  }
+
+  /** 手机端「笔顺 / 字义」分段开关 */
+  @Builder
+  tabBar() {
+    Row() {
+      Row() {
+        Text('笔顺')
+          .fontSize(14)
+          .fontWeight(this.tab === 0 ? FontWeight.Medium : FontWeight.Normal)
+          .fontColor(this.tab === 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+          .textAlign(TextAlign.Center)
+          .height(34)
+          .lineHeight(34)
+          .layoutWeight(1)
+          .borderRadius(8)
+          .backgroundColor(this.tab === 0 ? AppConstants.COLOR_INK : Color.Transparent)
+          .onClick(() => this.switchTab(0))
+        Text('字义')
+          .fontSize(14)
+          .fontWeight(this.tab === 1 ? FontWeight.Medium : FontWeight.Normal)
+          .fontColor(this.tab === 1 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+          .textAlign(TextAlign.Center)
+          .height(34)
+          .lineHeight(34)
+          .layoutWeight(1)
+          .borderRadius(8)
+          .backgroundColor(this.tab === 1 ? AppConstants.COLOR_INK : Color.Transparent)
+          .onClick(() => this.switchTab(1))
+      }
+      .width('100%')
+      .padding(3)
+      .backgroundColor(AppConstants.COLOR_CARD_BG)
+      .borderRadius(10)
+      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+    }
+    .width('100%')
+    .padding({ left: 16, right: 16, top: 8, bottom: 10 })
+    .constraintSize({ maxWidth: AppConstants.CONTENT_MAX_WIDTH })
+  }
+
+  /** 手机端字义页：没有板面，整页滚动 */
+  @Builder
+  meaningPage() {
+    Scroll() {
+      Column() {
+        this.infoHeader()
+        if (this.gloss.length > 0) {
+          this.meaningCard()
+        }
+        if (this.words.length > 0) {
+          this.wordsCard()
+        }
+        if (this.poemLines.length > 0) {
+          this.poemCard()
+        }
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 4, bottom: 24 })
+      .constraintSize({ maxWidth: AppConstants.CONTENT_MAX_WIDTH })
+    }
+    .width('100%')
+    .layoutWeight(1)
+    .scrollBar(BarState.Off)
+    // Scroll 的 align(Top) 同时把窄内容水平居中
+    .align(Alignment.Top)
+  }
+
+  /** 平板右栏：字义卡 + 组词卡 + 分隔线 + 原有控制，整栏可滚 */
+  @Builder
+  sidePanel() {
+    Scroll() {
+      Column() {
+        if (this.gloss.length > 0) {
+          this.meaningCard()
+        }
+        if (this.words.length > 0) {
+          this.wordsCard()
+        }
+        if (this.poemLines.length > 0) {
+          this.poemCard()
+        }
+        Divider()
+          .strokeWidth(1)
+          .color(AppConstants.COLOR_HAIRLINE)
+          .margin({ top: 18, bottom: 18 })
+        this.strokeControls()
+      }
+      .width('100%')
+      .padding({ left: 12, right: 12, top: 4, bottom: 24 })
+    }
+    .width(AppConstants.PANE_PANEL_WIDTH)
+    .height('100%')
+    .scrollBar(BarState.Off)
+    .align(Alignment.Top)
+  }
+
+  /** 笔画控制（上一笔/下一笔、播放/重置、开始练习） */
+  @Builder
+  strokeControls() {
+    if (this.noStrokes) {
+      // 扩字后的生僻字：没有分笔几何，只能给笔画数；
+      // 扩展 B 区还可能连系统字形都没有，不能描红
+      Column() {
+        Text(`共 ${this.strokeCount} 画`)
+          .fontSize(18)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .margin({ bottom: 8 })
+        if (this.glyphRisk) {
+          Text('这个字属于扩展 B 区，系统字体通常没有它的字形。' +
+            '格子里可能显示成方框；这里只能查拼音、部首和笔画数，不能描红或练习。')
+            .fontSize(14)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .textAlign(TextAlign.Center)
+            .lineHeight(22)
+        } else {
+          Text('这个字暂时没有分笔笔顺数据，可以先照着格子里灰色的字整字描红。')
+            .fontSize(14)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .textAlign(TextAlign.Center)
+            .lineHeight(22)
+            .margin({ bottom: 20 })
+          Button('照着写')
+            .type(ButtonType.Normal)
+            .borderRadius(8)
+            .fontSize(16)
+            .height(46)
+            .width('100%')
+            .backgroundColor(AppConstants.COLOR_INK)
+            .fontColor(AppConstants.COLOR_ON_INK)
+            .onClick(() => {
+              this.navStack.pushPathByName('Trace', new CharRouteParam(this.char));
+            })
+        }
+      }
+      .width('100%')
+      .padding({ left: 8, right: 8 })
+      .margin({ bottom: this.twoPane ? 0 : 20 })
+    } else {
+      // 笔画控制
+      Row() {
+        Button('上一笔')
+          .type(ButtonType.Normal)
+          .borderRadius(8)
+          .fontSize(15)
+          .height(40)
+          .backgroundColor(AppConstants.COLOR_CARD_BG)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+          .enabled(!this.playing && this.drawn > 0)
+          .onClick(() => this.prevStroke())
+
+        Text(`第 ${this.playing ? this.current + 1 : this.drawn} / ${this.total()} 笔`)
+          .fontSize(16)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+
+        Button('下一笔')
+          .type(ButtonType.Normal)
+          .borderRadius(8)
+          .fontSize(15)
+          .height(40)
+          .backgroundColor(AppConstants.COLOR_CARD_BG)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+          .enabled(!this.playing && this.drawn < this.total())
+          .onClick(() => this.nextStroke())
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.SpaceBetween)
+      .padding({ left: 8, right: 8 })
+      .margin({ bottom: 16 })
+
+      // 操作按钮：主动作用墨色，红色只留给“正在写的那一笔”
+      Row() {
+        Button('播放笔顺')
+          .type(ButtonType.Normal)
+          .borderRadius(8)
+          .fontSize(16)
+          .height(46)
+          .layoutWeight(1)
+          .backgroundColor(AppConstants.COLOR_INK)
+          .fontColor(AppConstants.COLOR_ON_INK)
+          .enabled(!this.playing)
+          .onClick(() => this.play())
+
+        Button('重置')
+          .type(ButtonType.Normal)
+          .borderRadius(8)
+          .fontSize(16)
+          .height(46)
+          .layoutWeight(1)
+          .backgroundColor(AppConstants.COLOR_CARD_BG)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+          .margin({ left: 12 })
+          .enabled(this.playing || this.drawn > 0)
+          .onClick(() => this.reset())
+      }
+      .width('100%')
+      .padding({ left: 8, right: 8 })
+      .margin({ bottom: 12 })
+
+      // 进入手写练习
+      Row() {
+        Button('开始练习')
+          .type(ButtonType.Normal)
+          .borderRadius(8)
+          .fontSize(16)
+          .height(46)
+          .width('100%')
+          .backgroundColor(AppConstants.COLOR_CARD_BG)
+          .fontColor(AppConstants.COLOR_INK)
+          .border({ width: 1.5, color: AppConstants.COLOR_INK })
+          .onClick(() => {
+            this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
+          })
+      }
+      .width('100%')
+      .padding({ left: 8, right: 8 })
+      .margin({ bottom: this.twoPane ? 0 : 20 })
+    }
+  }
+
   build() {
     NavDestination() {
       Column() {
@@ -191,248 +612,107 @@ export struct CharDetailPage {
           // 外层只负责量尺寸：**不受限宽影响** —— 若把 maxWidth 也压在这一层，
           // 就会出现「限宽 → 量到 560 → 判成单栏 → 继续限宽」的死锁
           Column() {
-            Flex({
-              // 一棵树两种排布：页面自己够宽（≥PANE_MIN_WIDTH）就左右分栏，否则上下单栏。
-              // 用 Flex 换主轴而不是 if/else 写两份 —— 换断点时**子组件不重建**，
-              // 正在播放的笔顺动画不会被打断。
-              direction: this.twoPane ? FlexDirection.Row : FlexDirection.Column,
-              // Flex 的交叉轴默认是 Start（Row/Column 才是 Center），
-              // 不写 Stretch，单栏时格子容器不会占满宽度 —— 而且现象很隐蔽
-              alignItems: ItemAlign.Stretch
-            }) {
-              // ① 板面区
-              Column() {
-                // 字头小注：拼音 + 部首（像字典页眉），与格子同宽。
-                // 拼音和部首是孩子认字时最先看的注音信息，字号要压得住格子。
-                Row() {
-                  Text(this.pinyin)
-                    .fontSize(22)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                    .layoutWeight(1)
-                  if (this.radical.length > 0) {
-                    Row() {
-                      Text('部首')
-                        .fontSize(13)
-                        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                      Text(this.radical)
-                        .fontSize(20)
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor(AppConstants.COLOR_VERMILION)
-                        .margin({ left: 4 })
-                    }
-                    .alignItems(VerticalAlign.Center)
-                    .padding({ left: 10, right: 10, top: 2, bottom: 2 })
-                    .borderRadius(14)
-                    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-                  }
-                }
-                .alignItems(VerticalAlign.Center)
-                .width(this.boardSide > 0 ? this.boardSide : '100%')
-                .margin({ bottom: 4 })
-
-                // 通用规范汉字表级别：规范字标出一/二/三级，表外字明示未收入
-                if (this.tghzLevel > 0) {
-                  Text() {
-                    Span('通用规范汉字表 · ').fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                    Span(this.tghzName())
-                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                      .fontWeight(FontWeight.Medium)
-                  }
-                  .fontSize(13)
-                  .width(this.boardSide > 0 ? this.boardSide : '100%')
-                  .margin({ bottom: 8 })
-                } else {
-                  Text('未收入通用规范汉字表')
-                    .fontSize(13)
-                    .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                    .width(this.boardSide > 0 ? this.boardSide : '100%')
-                    .margin({ bottom: 8 })
-                }
-
-                // 板面的**量取容器**：它拿到多少空间，田字格就从这里算。
-                // 量的是容器、钉的是内层边长 —— 不能用「画布 ctx 反读边长」那套，
-                // 那读到的是上一次排布的结果（折叠/旋转的头一帧就是错的）。
-                Column() {
-                  if (this.boardSide > 0) {
-                    // 田字格 + 笔画两层画布
-                    Stack() {
-                      TianZiGe()
-                      if (this.noStrokes) {
-                        // 没有分笔数据：整字用系统字体浅浅地垫在格子里，
-                        // 孩子可以照着整字描红（描红页同样的画法）
-                        Text(this.char)
-                          .fontSize(this.boardSide * 0.72)
-                          .fontColor(AppConstants.COLOR_GUIDE_FAINT)
-                          .textAlign(TextAlign.Center)
-                      } else {
-                        StrokeCanvas({
-                          charData: this.dataRef,
-                          drawnStrokes: this.drawn,
-                          stopToken: this.stopToken,
-                          playToken: this.playToken,
-                          speed: this.speed,
-                          onStrokeStart: (index: number) => {
-                            this.current = index;
-                          },
-                          onStrokeDone: (index: number) => {
-                            // 逐笔接力由画布自己完成，这里只维护计数与墨色
-                            this.drawn = index + 1;
-                          },
-                          onPlayFinished: () => {
-                            this.playing = false;
-                          }
-                        })
-                      }
-                    }
-                    .width(this.boardSide)
-                    .height(this.boardSide)
-                  }
-                }
-                .width('100%')
-                .layoutWeight(1)
-                .justifyContent(FlexAlign.Center)
-                .onAreaChange((_o: Area, n: Area) => {
-                  this.onStageChanged(LayoutMath.toVp(n.width), LayoutMath.toVp(n.height));
-                })
-              }
-              .layoutWeight(1)
-
-              // ② 控制区：双栏时是靠右一列，单栏时在下面一整块
-              Column() {
-                if (this.noStrokes) {
-                  // 扩字后的生僻字：没有分笔几何，只能给笔画数；
-                  // 扩展 B 区还可能连系统字形都没有，不能描红
-                  Column() {
-                    Text(`共 ${this.strokeCount} 画`)
-                      .fontSize(18)
-                      .fontWeight(FontWeight.Medium)
-                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                      .margin({ bottom: 8 })
-                    if (this.glyphRisk) {
-                      Text('这个字属于扩展 B 区，系统字体通常没有它的字形。' +
-                        '格子里可能显示成方框；这里只能查拼音、部首和笔画数，不能描红或练习。')
-                        .fontSize(14)
-                        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                        .textAlign(TextAlign.Center)
-                        .lineHeight(22)
-                    } else {
-                      Text('这个字暂时没有分笔笔顺数据，可以先照着格子里灰色的字整字描红。')
-                        .fontSize(14)
-                        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-                        .textAlign(TextAlign.Center)
-                        .lineHeight(22)
-                        .margin({ bottom: 20 })
-                      Button('照着写')
-                        .type(ButtonType.Normal)
-                        .borderRadius(8)
-                        .fontSize(16)
-                        .height(46)
-                        .width('100%')
-                        .backgroundColor(AppConstants.COLOR_INK)
-                        .fontColor(AppConstants.COLOR_ON_INK)
-                        .onClick(() => {
-                          this.navStack.pushPathByName('Trace', new CharRouteParam(this.char));
-                        })
-                    }
-                  }
-                  .width('100%')
-                  .padding({ left: 8, right: 8 })
-                  .margin({ bottom: this.twoPane ? 0 : 20 })
-                } else {
-                  // 笔画控制
-                  Row() {
-                    Button('上一笔')
-                      .type(ButtonType.Normal)
-                      .borderRadius(8)
-                      .fontSize(15)
-                      .height(40)
-                      .backgroundColor(AppConstants.COLOR_CARD_BG)
-                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-                      .enabled(!this.playing && this.drawn > 0)
-                      .onClick(() => this.prevStroke())
-
-                    Text(`第 ${this.playing ? this.current + 1 : this.drawn} / ${this.total()} 笔`)
-                      .fontSize(16)
-                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-
-                    Button('下一笔')
-                      .type(ButtonType.Normal)
-                      .borderRadius(8)
-                      .fontSize(15)
-                      .height(40)
-                      .backgroundColor(AppConstants.COLOR_CARD_BG)
-                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-                      .enabled(!this.playing && this.drawn < this.total())
-                      .onClick(() => this.nextStroke())
-                  }
-                  .width('100%')
-                  .justifyContent(FlexAlign.SpaceBetween)
-                  .padding({ left: 8, right: 8 })
-                  .margin({ bottom: 16 })
-
-                  // 操作按钮：主动作用墨色，红色只留给“正在写的那一笔”
-                  Row() {
-                    Button('播放笔顺')
-                      .type(ButtonType.Normal)
-                      .borderRadius(8)
-                      .fontSize(16)
-                      .height(46)
-                      .layoutWeight(1)
-                      .backgroundColor(AppConstants.COLOR_INK)
-                      .fontColor(AppConstants.COLOR_ON_INK)
-                      .enabled(!this.playing)
-                      .onClick(() => this.play())
-
-                    Button('重置')
-                      .type(ButtonType.Normal)
-                      .borderRadius(8)
-                      .fontSize(16)
-                      .height(46)
-                      .layoutWeight(1)
-                      .backgroundColor(AppConstants.COLOR_CARD_BG)
-                      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-                      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-                      .margin({ left: 12 })
-                      .enabled(this.playing || this.drawn > 0)
-                      .onClick(() => this.reset())
-                  }
-                  .width('100%')
-                  .padding({ left: 8, right: 8 })
-                  .margin({ bottom: 12 })
-
-                  // 进入手写练习
-                  Row() {
-                    Button('开始练习')
-                      .type(ButtonType.Normal)
-                      .borderRadius(8)
-                      .fontSize(16)
-                      .height(46)
-                      .width('100%')
-                      .backgroundColor(AppConstants.COLOR_CARD_BG)
-                      .fontColor(AppConstants.COLOR_INK)
-                      .border({ width: 1.5, color: AppConstants.COLOR_INK })
-                      .onClick(() => {
-                        this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
-                      })
-                  }
-                  .width('100%')
-                  .padding({ left: 8, right: 8 })
-                  .margin({ bottom: this.twoPane ? 0 : 20 })
-                }
-              }
-              .width(this.twoPane ? AppConstants.PANE_PANEL_WIDTH : '100%')
-              .justifyContent(FlexAlign.Center)
-              .padding({ left: this.twoPane ? 12 : 0, right: this.twoPane ? 12 : 0 })
+            // 手机：有字义或名句才出现分段；平板不分段
+            if (!this.twoPane && this.hasExtras()) {
+              this.tabBar()
             }
-            .width('100%')
-            .height('100%')
-            // 单栏：一块居中的「纸」；双栏：板面和控制挨着，别中间空一大块
-            .constraintSize({
-              maxWidth: this.twoPane ? AppConstants.TWO_PANE_MAX_WIDTH : AppConstants.CONTENT_MAX_WIDTH
-            })
+            if (!this.twoPane && this.hasExtras() && this.tab === 1) {
+              this.meaningPage()
+            } else {
+              Flex({
+                // 一棵树两种排布：页面自己够宽（≥PANE_MIN_WIDTH）就左右分栏，否则上下单栏。
+                // 用 Flex 换主轴而不是 if/else 写两份 —— 换断点时板面不重建，
+                // 正在播放的笔顺动画不会被打断。
+                direction: this.twoPane ? FlexDirection.Row : FlexDirection.Column,
+                // Flex 的交叉轴默认是 Start（Row/Column 才是 Center），
+                // 不写 Stretch，单栏时格子容器不会占满宽度 —— 而且现象很隐蔽
+                alignItems: ItemAlign.Stretch
+              }) {
+                // ① 板面区
+                Column() {
+                  // 字头小注与格子同宽
+                  Column() {
+                    this.infoHeader()
+                  }
+                  .width(this.boardSide > 0 ? this.boardSide : '100%')
+
+                  // 板面的**量取容器**：它拿到多少空间，田字格就从这里算。
+                  // 量的是容器、钉的是内层边长 —— 不能用「画布 ctx 反读边长」那套，
+                  // 那读到的是上一次排布的结果（折叠/旋转的头一帧就是错的）。
+                  Column() {
+                    if (this.boardSide > 0) {
+                      // 田字格 + 笔画两层画布
+                      Stack() {
+                        TianZiGe()
+                        if (this.noStrokes) {
+                          // 没有分笔数据：整字用系统字体浅浅地垫在格子里，
+                          // 孩子可以照着整字描红（描红页同样的画法）
+                          Text(this.char)
+                            .fontSize(this.boardSide * 0.72)
+                            .fontColor(AppConstants.COLOR_GUIDE_FAINT)
+                            .textAlign(TextAlign.Center)
+                        } else {
+                          StrokeCanvas({
+                            charData: this.dataRef,
+                            drawnStrokes: this.drawn,
+                            stopToken: this.stopToken,
+                            playToken: this.playToken,
+                            speed: this.speed,
+                            onStrokeStart: (index: number) => {
+                              this.current = index;
+                            },
+                            onStrokeDone: (index: number) => {
+                              // 逐笔接力由画布自己完成，这里只维护计数与墨色
+                              this.drawn = index + 1;
+                            },
+                            onPlayFinished: () => {
+                              this.playing = false;
+                            }
+                          })
+                        }
+                      }
+                      .width(this.boardSide)
+                      .height(this.boardSide)
+                    }
+                  }
+                  .width('100%')
+                  .layoutWeight(1)
+                  .justifyContent(FlexAlign.Center)
+                  .onAreaChange((_o: Area, n: Area) => {
+                    this.onStageChanged(LayoutMath.toVp(n.width), LayoutMath.toVp(n.height));
+                  })
+                }
+                .layoutWeight(1)
+
+                // ② 控制区：双栏时是靠右一列（有字义就把字义卡一并放进去），
+                //    单栏时在下面一整块
+                if (this.twoPane) {
+                  if (this.hasExtras()) {
+                    this.sidePanel()
+                  } else {
+                    // 二级、三级字没有字义/名句：维持原来的垂直居中控制栏
+                    Column() {
+                      this.strokeControls()
+                    }
+                    .width(AppConstants.PANE_PANEL_WIDTH)
+                    .justifyContent(FlexAlign.Center)
+                    .padding({ left: 12, right: 12 })
+                  }
+                } else {
+                  Column() {
+                    this.strokeControls()
+                  }
+                  .width('100%')
+                  .justifyContent(FlexAlign.Center)
+                }
+              }
+              .width('100%')
+              .layoutWeight(1)
+              // 单栏：一块居中的「纸」；双栏：板面和控制挨着，别中间空一大块
+              .constraintSize({
+                maxWidth: this.twoPane ? AppConstants.TWO_PANE_MAX_WIDTH : AppConstants.CONTENT_MAX_WIDTH
+              })
+            }
           }
           .width('100%')
           .height('100%')

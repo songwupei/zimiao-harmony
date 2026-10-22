@@ -31,6 +31,15 @@ OUT_DIR="entry/build/default/outputs/default"
 UNSIGNED="$OUT_DIR/entry-default-unsigned.hap"
 SIGNED="$OUT_DIR/entry-default-signed.hap"
 VERSION="$(grep -o '"versionName": *"[^"]*"' AppScope/app.json5 | cut -d'"' -f4)"
+LEXICON="entry/src/main/resources/rawfile/lexicon/level1.json"
+
+# 简释与组词：draft=true 是样例/未审数据，绝不能进发布包。
+# 正式数据由 `node tools/build-lexicon.mjs` 在全量审校后生成。
+if [ -f "$LEXICON" ] && grep -q '"draft": *true' "$LEXICON"; then
+  echo "!! $LEXICON 是预览数据（draft=true）。" >&2
+  echo "   请先完成 3,500 条审校，再用 tools/build-lexicon.mjs 正式构建。" >&2
+  exit 1
+fi
 
 echo "==> release 模式编译（$VERSION）"
 hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon

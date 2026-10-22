@@ -307,6 +307,72 @@ for (const [, shard] of shards) {
   minShardChars = Math.min(minShardChars, shard.chars.length);
 }
 
+// ---- 一级字简释/组词与名句 ----
+// 这两份数据是 1.1.0 新增的：level1.json 在批量起草期间可能还没收满，
+// poem-lines.json 只是详情页的增强卡，缺文件时只报告，不判失败。
+const level1Set = new Set(fs.readFileSync(path.join(ROOT, 'tools/data/tghz-level-1.txt'), 'utf8')
+  .split('\n').map((s) => s.trim()).filter(Boolean));
+if (level1Set.size !== 3500) fail(`一级字表应为 3500 字，实际 ${level1Set.size}`);
+
+const lexPath = path.join(ROOT, 'entry/src/main/resources/rawfile/lexicon/level1.json');
+if (!fs.existsSync(lexPath)) {
+  console.log('简释/组词：尚未生成（批量起草中可缺）');
+} else {
+  const lex = JSON.parse(fs.readFileSync(lexPath, 'utf8'));
+  if (lex.count !== lex.chars.length) fail(`level1.count=${lex.count} 与 chars 长度 ${lex.chars.length} 不一致`);
+  for (const k of ['pinyin', 'glosses', 'words']) {
+    if (lex[k].length !== lex.count) fail(`level1.${k} 长度 ${lex[k].length} ≠ count ${lex.count}`);
+  }
+  const seen = new Set();
+  for (let i = 0; i < lex.count; i++) {
+    const ch = lex.chars[i];
+    if (seen.has(ch)) fail(`level1.chars 重复：「${ch}」`);
+    seen.add(ch);
+    if (!level1Set.has(ch)) fail(`level1 收录了非一级字：「${ch}」`);
+    if (!lex.glosses[i]) fail(`「${ch}」简释为空`);
+    if (!Array.isArray(lex.words[i]) || lex.words[i].length === 0) {
+      fail(`「${ch}」没有组词`);
+    } else if (lex.words[i].some((w) => typeof w !== 'string' || !w.includes(ch))) {
+      fail(`「${ch}」的组词不含本字：${lex.words[i].join('|')}`);
+    }
+  }
+  console.log(`简释/组词：${lex.count}/3500 字${lex.draft ? '（draft，未收满）' : ''}`);
+}
+
+const poemPath = path.join(ROOT, 'entry/src/main/resources/rawfile/lexicon/poem-lines.json');
+if (!fs.existsSync(poemPath)) {
+  console.log('名句：尚未生成（可选）');
+} else {
+  const poem = JSON.parse(fs.readFileSync(poemPath, 'utf8'));
+  if (poem.count !== poem.chars.length || poem.lines.length !== poem.count) {
+    fail(`poem-lines 长度不一致：count=${poem.count} chars=${poem.chars.length} lines=${poem.lines.length}`);
+  }
+  const seen = new Set();
+  let totalLines = 0;
+  for (let i = 0; i < poem.count; i++) {
+    const ch = poem.chars[i];
+    if (seen.has(ch)) fail(`poem-lines.chars 重复：「${ch}」`);
+    seen.add(ch);
+    if (!level1Set.has(ch)) fail(`名句关联了非一级字：「${ch}」`);
+    const entries = poem.lines[i];
+    if (!Array.isArray(entries) || entries.length < 1 || entries.length > 2) {
+      fail(`「${ch}」应有 1–2 句名句，实际 ${Array.isArray(entries) ? entries.length : '非数组'}`);
+      continue;
+    }
+    for (const item of entries) {
+      totalLines++;
+      if (!item || typeof item.text !== 'string' || !item.text) { fail(`「${ch}」名句正文为空`); continue; }
+      if (!item.text.includes(ch)) fail(`「${ch}」的名句不含本字：${item.text}`);
+      if (!item.title || !item.author || !item.dynasty || !item.poemId) {
+        fail(`「${ch}」名句出处不全：${item.text}`);
+      }
+      const han = (item.text.match(/\p{Script=Han}/gu) || []).length;
+      if (han < 3 || han > 16) fail(`「${ch}」名句 ${han} 个汉字，超出 3–16：${item.text}`);
+    }
+  }
+  console.log(`名句：${poem.count}/3500 字，${totalLines} 句（覆盖 ${(poem.count / 3500 * 100).toFixed(1)}%）`);
+}
+
 console.log(`解析完成：${index.count} 字 / ${totalStrokes} 笔，最长路径 ${maxPath} 字符，耗时 ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 console.log(`分片装载规模：最少 ${minShardChars} 字 / 最多 ${maxShardChars} 字`);
 console.log(failures === 0 ? '全部断言通过' : `${failures} 个断言失败`);
