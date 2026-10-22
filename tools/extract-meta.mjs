@@ -65,6 +65,13 @@ const radicals = [];
 let missing = 0;
 let noPinyin = 0;
 
+// MMAH 的首读音不总是日常最常用读音（如 肋 lē、杠 gāng）。
+// 这几个字按常用读音重排，第二个读音仍保留，搜索也能匹配。
+const PINYIN_ORDER_FIXES = new Map([
+  ['肋', ['lèi', 'lē']],
+  ['杠', ['gàng', 'gāng']],
+]);
+
 for (const ch of chars) {
   const rec = dict.get(ch);
   if (rec === undefined) {
@@ -74,10 +81,12 @@ for (const ch of chars) {
     radicals.push('');
     continue;
   }
-  const py = (rec.pinyin || []).join(' ');
+  const fix = PINYIN_ORDER_FIXES.get(ch);
+  const readings = fix ? [...new Set([...fix, ...(rec.pinyin || [])])] : (rec.pinyin || []);
+  const py = readings.join(' ');
   if (py.length === 0) noPinyin++;
   pinyin.push(py);
-  pinyinSearch.push((rec.pinyin || []).map(stripTone).join(' '));
+  pinyinSearch.push(readings.map(stripTone).join(' '));
   radicals.push(rec.radical || '');
 }
 
@@ -95,19 +104,8 @@ fs.writeFileSync(OUT, JSON.stringify({
   radicals,
 }));
 
-fs.mkdirSync(LIC_DIR, { recursive: true });
-fs.writeFileSync(path.join(LIC_DIR, 'DICTIONARY-NOTICE.txt'),
-  `部首与拼音数据来源\n` +
-  `================================\n\n` +
-  `原始数据：Make Me a Hanzi 项目的 dictionary.txt\n` +
-  `（github.com/skishore/makemeahanzi，其字典数据衍生自 Unihan 与 CJKlib）。\n\n` +
-  `本应用中的改动：${TODAY}，由 tools/extract-meta.mjs 抽取本项目字表所需的\n` +
-  `部首与拼音字段，转写为与字表对齐的 JSON 数组格式（strokes/meta.json），\n` +
-  `未改动字段内容。\n\n` +
-  `许可：LGPL-3.0-or-later（GNU Lesser General Public License 第 3 版或更新版本）。\n` +
-  `完整许可文本、以及数据源 Unihan 所附的 Unicode 版权与许可声明\n` +
-  `（要求保留声明并注明数据已被修改），见同目录 LGPL.txt。\n` +
-  `改后的数据同样按 LGPL-3.0-or-later 提供。\n`);
+// DICTIONARY-NOTICE.txt 由 tools/extract-dict.mjs 统一生成（含扩展字库与规范级别说明），
+// 这里不再覆盖，避免把完整来源声明写回旧模板。
 
 const radicalKinds = new Set(radicals.filter((r) => r.length > 0));
 const bytes = Buffer.byteLength(fs.readFileSync(OUT, 'utf8'));

@@ -1,0 +1,110 @@
+# tools/data/lexicon — 一级字简释与组词
+
+字苗 1.1.0 起，详情页在拼音、部首、笔画之外，再显示一张「意思」卡和一组
+「组词」。数据只覆盖《通用规范汉字表》一级字 3,500 字；二级、三级字暂不显示。
+
+## 文件
+
+| 文件 | 说明 |
+|---|---|
+| `sample.tsv` | 20 条样例，用来定语气和长度，不参与构建 |
+| `level1.tsv` | 全量 3,500 条，构建输入（批量起草后生成） |
+| `tools/.cache/lexicon/batch-NNN.tsv` | 每批 100 字的草稿，不进仓库 |
+| `tools/.cache/lexicon/batch-NNN.reference.tsv` | 参考读音/释义/候选词，不进仓库 |
+| `tools/.cache/lexicon/batch-NNN.review.md` | 审查表（必审 + 抽检 + 全表），不进仓库 |
+| `entry/src/main/resources/rawfile/lexicon/poem-lines.json` | 一级字 → 1–2 句名句，`tools/poem-lines.mjs` 生成 |
+
+## 列
+
+```
+char	pinyin	gloss	words	reviewed
+```
+
+- `char`：单个汉字，必须在一级字表里。
+- `pinyin`：与 app 里 `meta.json` 的常用读音一致。多音字**只解释常用读音**，
+  另一个读音留到以后做多音字卡片时再说。
+- `gloss`：一句话简释，10–30 字，小学生能懂；尽量不在释义里用本字。
+- `words`：3–4 个组词，用 `|` 分隔；必须含本字、常用、和释义对得上，
+  不收专名、成语和生僻词。虚词可以用短语（如「我的」「来了」「好吗」）。
+- `reviewed`：`0` 待审，`1` 已审。只有 `1` 的条目才会进发布包。
+
+以 `#` 开头的行是注释，构建时跳过。
+
+## 内容来源与许可
+
+- **简释全部原创**：LLM 起草 + 人工审校，不复制任何字典、词典的句子。
+- **组词候选**用 jieba 词典（MIT）的词频筛选，再人工删改；发布包里只存词，
+  不存 jieba 的释义或词频。
+- `chinese-xinhua`、`mapull/chinese-dictionary`、萌典等只放在
+  `tools/.cache/` 里做**校对参考**，不进仓库、不进安装包。它们要么是爬取数据、
+  授权不明，要么是 CC BY-ND（禁止改写），不能作为发布内容。
+  参考词典只用来核对读音/义项、找候选词；简释必须自己写，不能照抄或改写原句。
+  `--ref` 指定的词典也按同样规则处理，**不要提交到仓库**。
+- 详情页「关于」里的数据来源说明需要补一行：组词由 jieba 词典（MIT）辅助筛选。
+
+## 批量流程
+
+每批 100 字，共 35 批；每批审查脚本标记的条目，再随机抽 20%；每 5 批提交一次。
+
+```bash
+# 参考词典只读放在仓库外，用环境变量或 --ref 指定
+export LEXICON_REF=/path/to/reference.json
+
+node tools/lexicon-batch.mjs status
+node tools/lexicon-batch.mjs next --size 100
+# 填 tools/.cache/lexicon/batch-NNN.tsv 的 gloss / words
+
+node tools/lexicon-batch.mjs review tools/.cache/lexicon/batch-NNN.tsv
+# 按 batch-NNN.review.md 核对「必审」和「抽检」
+
+node tools/lexicon-batch.mjs approve tools/.cache/lexicon/batch-NNN.tsv
+```
+
+- `next` 会生成草稿、参考表和候选词；已出现在 `level1.tsv` 或任一
+  `batch-*.tsv` 里的字不会重复抽取。
+- `review` 的标记：`NO_REF`、`PINYIN_CONFLICT`、`PINYIN_TONE`、`MULTI`、
+  `HAS_CHAR`、`LONG_MATCH`、`FEW_WORDS`、`EMPTY` 为必审；`SAMPLE` 为 20% 抽检。
+- `approve` 校验后并入 `level1.tsv`，并把本批 `reviewed` 置 1；
+  `merge` 只并入、不改 `reviewed`。
+- jieba 词频词典（MIT）放在 `tools/.cache/py/jieba/dict.txt`。缺失时组词只能靠
+  参考例句，`next` 会提示；安装示例：
+  `python3 -m pip install --target tools/.cache/py --no-deps jieba`。
+
+## 名句关联
+
+`tools/poem-lines.mjs` 从一年级诵读本 `book.json` 里取名句，按字选 1–2 句，
+生成 `rawfile/lexicon/poem-lines.json`（约 290KB，覆盖约 1,280 个一级字）。
+
+```bash
+node tools/poem-lines.mjs --book /path/to/books/grade-01/book.json
+node tools/poem-lines.mjs --book ... --check   # 只报覆盖率/校验，不写文件
+```
+
+规则：
+
+- 只取 `lines`、`title`、`author`、`dynasty`；不取校名、卷首语、注释、插图。
+- 短句整句保留；超过 16 个汉字的句子拆成 3–9 字的小句。
+- 优先课本单元、名句、五/七言；每字最多两句，优先取自不同诗篇；
+  凑不够两句时，同一首可以再取一句。
+- 毛泽东诗词等教材篇目正常收录；`元日` 保留通行文本校订。
+- `了`、`子` 的简释讲轻声/后缀，诗句里多是另一读音，默认跳过；
+  加 `--include-risk` 可强制收入。
+- 名句以古典诗词/古文为主，也包含教材中的现代作品；个别字在名句中的读音可能
+  不同于简释的常用读音，详情页的「名句」卡只作诵读示例。
+
+## 发布构建
+
+1. `node tools/build-lexicon.mjs --check --ref "$LEXICON_REF" --strict-overlap`
+   做全量检查：字数、读音、词是否含本字、重复、释义长度、是否用了本字，
+   以及与参考释义连续 8 字以上的重合；只检查，不写文件；
+2. `node tools/build-lexicon.mjs`：只把 `reviewed=1` 的条目写成
+   `entry/src/main/resources/rawfile/lexicon/level1.json`；
+   未收满 3,500 条时 `draft=true`，`tools/build-release.sh` 会拒绝出包；
+3. 详情页读这个 JSON；没有条目的字不显示「意思」卡。
+
+## 语气基准（以样例为准）
+
+- 说人话，不写「本义」「指事」「引申为」；
+- 一句能读完，不堆义项；多义字最多带一个「也指……」；
+- 不写文言例句，不引《说文》《诗经》；
+- 虚词用「放在……后面/末尾，表示……」的句式。

@@ -487,7 +487,7 @@ function main() {
   const licenseText = fs.readFileSync(files.license, 'utf8');
   fs.writeFileSync(path.join(LIC_DIR, 'UNICODE-LICENSE.txt'), licenseText);
   fs.writeFileSync(path.join(LIC_DIR, 'DICTIONARY-NOTICE.txt'),
-    `部首、拼音与笔画数数据来源\n` +
+    `部首、拼音、笔画数与组词数据来源\n` +
     `================================\n\n` +
     `一、现有 ${inherited} 字（有分笔笔顺数据的字）\n` +
     `来源：Make Me a Hanzi 项目的 dictionary.txt\n` +
@@ -517,7 +517,12 @@ function main() {
     `一级、二级字表见 tools/data/tghz-level-1.txt、tghz-level-2.txt；\n` +
     `三级字表由 Unihan kTGHZ2013 全集减去一级、二级得出，并与公开转录交叉核对。\n` +
     `字典包的 tghz 字段逐字记录 0–3，0 表示未收入该表。\n` +
-    `该表是公开发布的国家语言文字规范，本应用只做事实性标注。\n`);
+    `该表是公开发布的国家语言文字规范，本应用只做事实性标注。\n\n` +
+    `五、简释与组词（一级字 3500 字）\n` +
+    `简释：本应用原创撰写，先由语言模型起草，再逐条人工审校；\n` +
+    `不复制任何字典、词典的释义原文。\n` +
+    `组词：用 jieba 中文分词词典（MIT 许可）的词语和词频辅助筛选常用词，\n` +
+    `再经人工删改；发布包只保存最终词条，不包含 jieba 的释义或词频数据。\n`);
 
   const bytes = Buffer.byteLength(fs.readFileSync(OUT, 'utf8'));
   const extABytes = Buffer.byteLength(fs.readFileSync(EXT_A_OUT, 'utf8'));
