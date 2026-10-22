@@ -70,6 +70,32 @@ let noPinyin = 0;
 const PINYIN_ORDER_FIXES = new Map([
   ['肋', ['lèi', 'lē']],
   ['杠', ['gàng', 'gāng']],
+  ['驯', ['xùn', 'xún']],
+  ['罗', ['luó', 'luō']],
+  ['迹', ['jì', 'jī']],
+  ['绩', ['jì', 'jī']],
+  ['卓', ['zhuó', 'zhuō']],
+  ['拓', ['tuò', 'tà']],
+  ['著', ['zhù', 'zhe']],
+  ['沈', ['shěn', 'chén']],
+  ['瞭', ['liào', 'liǎo']],
+  ['乾', ['qián', 'gān']],
+  ['咳', ['ké', 'hāi']],
+  ['绷', ['bēng', 'běng']],
+  ['辗', ['zhǎn', 'niǎn']],
+  ['臊', ['sào', 'sāo']],
+  ['啥', ['shá', 'shà']],
+  ['茄', ['qié', 'jiā']],
+  ['甚', ['shèn', 'shén']],
+  ['怔', ['zhèng', 'zhēng']],
+  ['拽', ['zhuài', 'zhuāi', 'yè']],
+  ['挣', ['zhèng', 'zhēng']],
+]);
+
+// 少数几个字 MMAH 给的读音里混有不常用的异读，直接按常用读音整组替换。
+const PINYIN_REPLACES = new Map([
+  ['甸', ['diàn']],
+  ['呢', ['ne', 'ní']],
 ]);
 
 for (const ch of chars) {
@@ -81,8 +107,9 @@ for (const ch of chars) {
     radicals.push('');
     continue;
   }
+  const replace = PINYIN_REPLACES.get(ch);
   const fix = PINYIN_ORDER_FIXES.get(ch);
-  const readings = fix ? [...new Set([...fix, ...(rec.pinyin || [])])] : (rec.pinyin || []);
+  const readings = replace || (fix ? [...new Set([...fix, ...(rec.pinyin || [])])] : (rec.pinyin || []));
   const py = readings.join(' ');
   if (py.length === 0) noPinyin++;
   pinyin.push(py);
