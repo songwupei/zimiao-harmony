@@ -96,6 +96,7 @@ const PINYIN_ORDER_FIXES = new Map([
   ['椎', ['zhuī', 'chuí']],
   ['琢', ['zhuó', 'zuó']],
   ['晃', ['huàng', 'huǎng']],
+  ['脊', ['jǐ', 'jí']],
 ]);
 
 // 少数几个字 MMAH 给的读音里混有不常用的异读，直接按常用读音整组替换。
