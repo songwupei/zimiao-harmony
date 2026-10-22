@@ -106,9 +106,11 @@
 - [x] `store/listing.md`：一句话简介、详细介绍、1.1.0 更新说明
 - [x] `docs/上架提审材料.md`：版本号与功能介绍
 - [x] `DICTIONARY-NOTICE.txt`：补名句来源与引用说明
-- [ ] `tools/build-release.sh` 出包 + 归档 `releases/1.1.0/`
-- [ ] `store-check.sh zimiao` 自查
-- [ ] 提交 1.1.0 全部改动（词典、名句、UI、文案）
+- [x] `tools/build-release.sh` 出包 + 归档 `releases/1.1.0/`（2026-10-22）
+      `字苗-1.1.0.hap`（34.4MB）/ `字苗-1.1.0.app`（15.3MB），
+      App Pack sha256 `4bc74c54a9f5…`，`gitDirty=false`，无 INTERNET 权限
+- [x] `store-check.sh zimiao` 自查（2026-10-22 全项通过）
+- [x] 提交 1.1.0 全部改动（词典、名句、UI、文案）——`c66d636`
 
 ---
 
