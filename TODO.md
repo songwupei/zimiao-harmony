@@ -119,6 +119,8 @@
 - [x] `releases/1.1.0/upload/SHA256SUMS`：`source-default-release.app` 校验和
 - [x] 图标改造提交 `60dac24`（透明底双色 + 分层图标 + 启动页）
 - [x] 推送 origin/main —— `9db68d8`（含 `60dac24` 图标提交，2026-10-30）
+- [x] 图标回退（2026-10-30 晚）：桌面图标改回米白底原版，仅启动页
+      `startIcon.png` 保持透明底双色；删除分层图标资源，`make-icon.mjs` 同步
 - [x] 商店截图补拍（2026-10-30）：手机 `07-详情-字义组词名句.jpeg`（共 7 张）
       + 大屏 `23-平板横屏-字义组词.jpeg`（共 4 张），store-check 通过
 - [x] `releases/1.1.0/upload/AGC-上传说明.md` + 官方模板文本

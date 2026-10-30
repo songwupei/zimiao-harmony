@@ -7,29 +7,21 @@
 // 组合时对屋顶做了轻微纵向压扁（甲骨文单字「宀」带长墙，作偏旁时应更扁）。
 //
 // 用法：
-//   node tools/make-icon.mjs              出应用自己的图标（512×512，透明底双色）
-//   node tools/make-icon.mjs --store      另外出一套应用市场图标（216/512/1024，带底）
+//   node tools/make-icon.mjs              出应用自己的图标（512×512）
+//   node tools/make-icon.mjs --store      另外出一套应用市场图标（216/512/1024，米白底）
 //   node tools/make-icon.mjs --store <目录>
 //
 // 产物：
-//   AppScope/.../app_icon.png          透明底双色字形（单层图标 / 兜底）
-//   AppScope/.../icon_foreground.png   分层图标前景（同字形）
-//   AppScope/.../icon_background.png   分层图标背景（全透明，真抠图）
-//   AppScope/.../layered_image.json    分层图标声明
-//   entry/.../icon.png                 透明底双色字形（Ability 兜底）
-//   entry/.../startIcon.png            启动页图标（透明底，浅/深背景都能看）
+//   AppScope/.../app_icon.png          桌面应用图标（米白底 + 深褐字，原版）
+//   entry/.../icon.png                 Ability 图标（同上）
+//   entry/.../startIcon.png            启动页图标（透明底双色，浅/深背景都能看）
 //
-// ## 为什么不再是米白底 + 深褐字
+// ## 桌面图标保持米白底原版，启动页图标透明
 //
-// 米白底在浅色桌面很好看，但深色模式下是一块跳出来的白方块；桌面 Launcher
-// **不会**按 resources/dark 切换图标资源（系统限制，dark 限定符对桌面图标不生效）。
-// 所以改成"字形自己带两层颜色"：奶油色字芯 + 深褐描边。
-//   - 浅色壁纸：深褐描边负责轮廓
-//   - 深色壁纸：奶油色字芯负责亮度
-//   - 启动页：背景色本来就是 #FFFFFF / #17171A 两套，透明图标两边都成立
-//
-// 分层图标的前景是同一条字形，背景是全透明（真抠图）。如果某些 Launcher
-// 给透明背景补了默认底板，双色描边仍能保证字形可读。
+// 桌面图标沿用原版：米白底 + 深褐字，和商店图标同一套观感。
+// 启动页单独用透明底：启动窗口背景本来就是 #FFFFFF / #17171A 两套，
+// 米白底图标在深色模式下会是一块跳出来的白方块，所以启动页图标改成
+// "字形自己带两层颜色"（奶油字芯 + 深褐描边），两边背景都成立。
 //
 // ## 市场图标为什么是"另出一套"而不是放大
 //
@@ -126,30 +118,16 @@ const plateSvg = buildSvg('plate');
 fs.writeFileSync(path.join(ROOT, 'tools/.cache/app_icon_plate.svg'), plateSvg);
 fs.writeFileSync(path.join(ROOT, 'tools/.cache/app_icon_cutout.svg'), cutoutSvg);
 
-// 透明底：空 SVG 渲染出来就是全透明。分层图标的背景层用它，
-// 桌面只显示前景字形；Launcher 若补默认底板，双色描边仍保证可读。
-const transparentSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}"></svg>`;
-
-const targets = [
+// 桌面图标用米白底原版；启动页用透明底双色。
+const plateTargets = [
   'AppScope/resources/base/media/app_icon.png',
-  'AppScope/resources/base/media/icon_foreground.png',
   'entry/src/main/resources/base/media/icon.png',
-  'entry/src/main/resources/base/media/startIcon.png',
 ];
-for (const t of targets) {
-  render(cutoutSvg, path.join(ROOT, t));
+for (const t of plateTargets) {
+  render(plateSvg, path.join(ROOT, t));
 }
-render(transparentSvg, path.join(ROOT, 'AppScope/resources/base/media/icon_background.png'));
-fs.writeFileSync(
-  path.join(ROOT, 'AppScope/resources/base/media/layered_image.json'),
-  `${JSON.stringify({
-    'layered-image': {
-      background: '$media:icon_background',
-      foreground: '$media:icon_foreground',
-    },
-  }, null, 2)}\n`,
-);
-console.log(`图标已生成：${targets.length} 个透明底目标 + 分层图标（${SIZE}×${SIZE}）`);
+render(cutoutSvg, path.join(ROOT, 'entry/src/main/resources/base/media/startIcon.png'));
+console.log(`图标已生成：桌面 ${plateTargets.length} 个米白底 + 启动页 1 个透明底（${SIZE}×${SIZE}）`);
 
 // —— 应用市场那套（保留米白底，商店不需要跟随桌面深色） ——
 const storeIdx = process.argv.indexOf('--store');
@@ -166,4 +144,4 @@ if (storeIdx >= 0) {
   console.log(`市场图标已生成：${outDir}`);
 }
 
-console.log(`预览：${path.join(ROOT, 'tools/.cache/app_icon.svg')} / app_icon_cutout.svg`);
+console.log(`预览：${path.join(ROOT, 'tools/.cache/app_icon_plate.svg')} / app_icon_cutout.svg`);
