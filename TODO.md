@@ -107,7 +107,7 @@
 - [x] `DICTIONARY-NOTICE.txt`：补名句来源与引用说明
 - [x] `tools/build-release.sh` 出包 + 归档 `releases/1.1.0/`（2026-10-30 重出）
       `字苗-1.1.0.hap`（34.2MB）/ `字苗-1.1.0.app`（15.2MB），
-      App Pack sha256 `8614dfd15607…`，无 INTERNET 权限
+      App Pack sha256 `8614dfd15607…`，`gitDirty=false`，无 INTERNET 权限
 - [x] 图标改透明底双色（奶油字芯 + 深褐描边）：解决深色模式米白底跳色；
       分层图标 `icon_foreground/icon_background` + 启动页 `startIcon.png`
 - [x] 原 10-22 的 1.1.0 包移到 `releases/1.1.0/pre-icon-20261030/` 备查
@@ -116,6 +116,8 @@
 - [x] `store/新版本特性-1.1.0.md`：合并 1.0.2 → 1.1.0 的更新说明
       （1.0.3 未上线，必须同时覆盖字库分档/规范级别与简释/组词/名句）
 - [x] `releases/1.1.0/upload/SHA256SUMS`：`source-default-release.app` 校验和
+- [x] 图标改造提交 `60dac24`（透明底双色 + 分层图标 + 启动页）
+- [ ] 推送 origin/main（`60dac24`，等用户确认）
 - [ ] AGC 上传 1.1.0 的 `.app` 提审（用合并版更新说明，见
       `store/新版本特性-1.1.0.md`）
 
