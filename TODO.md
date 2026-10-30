@@ -121,6 +121,9 @@
 - [x] 推送 origin/main —— `9db68d8`（含 `60dac24` 图标提交，2026-10-30）
 - [x] 图标回退（2026-10-30 晚）：桌面图标改回米白底原版，仅启动页
       `startIcon.png` 保持透明底双色；删除分层图标资源，`make-icon.mjs` 同步
+- [x] 重出 1.1.0 发布包（`4cfff83`，`gitDirty=false`），App Pack
+      sha256 `8ca572e0…`，AGC 上传材料与校验和已刷新；透明图标版包在
+      `releases/1.1.0/pre-icon-revert-20261030/` 备查
 - [x] 商店截图补拍（2026-10-30）：手机 `07-详情-字义组词名句.jpeg`（共 7 张）
       + 大屏 `23-平板横屏-字义组词.jpeg`（共 4 张），store-check 通过
 - [x] `releases/1.1.0/upload/AGC-上传说明.md` + 官方模板文本
