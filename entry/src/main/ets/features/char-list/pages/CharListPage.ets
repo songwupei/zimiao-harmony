@@ -362,8 +362,8 @@ export struct CharListPage {
           }
         });
       }
-      // 阝 分不清左耳/右耳，只显示主部首，避免「阜（阝）」「邑（阝）」看起来一样
-      labels.set(main, best.length > 0 && best !== main && best !== '阝' ? `${main}（${best}）` : main);
+      // 阝 也写出来：邑（阝）/ 阜（阝），用户一眼能对上「右耳/左耳」
+      labels.set(main, best.length > 0 && best !== main ? `${main}（${best}）` : main);
     });
     this.mainLabels = labels;
 
