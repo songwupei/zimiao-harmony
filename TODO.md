@@ -147,7 +147,9 @@ GF 0012 部首修正与批量查字，准备出包，直接接在 1.0.2 之后�
 - [x] 批量查字：≥2 个汉字按码点拆字、去重、保序、上限 100
 - [x] `store/listing.md`、`store/新版本特性-1.1.1.md`、`docs/上架提审材料.md`
 - [x] 合并 `gf0012-radicals` 到 `main`
-- [ ] `tools/build-release.sh` 出包 + 归档 `releases/1.1.1/`，记录 App Pack sha256
+- [x] `tools/build-release.sh` 出包 + 归档 `releases/1.1.1/`（2026-11-01）：
+      HAP 34,754,202 字节 sha256 `f816597b…`；APP 15,273,654 字节 sha256 `ab7e2764…`；
+      `BUILD.json` gitCommit `a5ac3fc`、gitDirty=false；无 INTERNET 权限
 - [ ] AGC 上传 1.1.1 的 `.app` 提审（用 `store/新版本特性-1.1.1.md`）
 - [ ] 真机回归（当前无设备连接；批量查字/部首筛选只做了编译验证）
 - [ ] GF 0012 完整覆盖：默认 9,574 字仍有约 4,305 字回退康熙；下一步提取正文归部表
