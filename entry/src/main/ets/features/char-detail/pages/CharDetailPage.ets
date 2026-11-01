@@ -43,6 +43,10 @@ export struct CharDetailPage {
   /** 字头小注（拼音 / 部首） */
   @State pinyin: string = '';
   @State radical: string = '';
+  /** 规范主部首；和 radical 不同时显示成「⺈（刀）」 */
+  @State radicalMain: string = '';
+  /** true = GF 0012 规范归部；false = 康熙/扩展区口径 */
+  @State radicalStandard: boolean = true;
   /** 扩展字：只有元数据，没有分笔笔顺几何 */
   @State noStrokes: boolean = false;
   @State strokeCount: number = 0;
@@ -115,6 +119,8 @@ export struct CharDetailPage {
         if (meta !== undefined) {
           this.pinyin = meta.pinyin;
           this.radical = meta.radical;
+          this.radicalMain = meta.radicalMain;
+          this.radicalStandard = meta.radicalStandard;
         }
         this.strokeCount = loader.getStrokeCount(this.char);
         this.tghzLevel = loader.getTghzLevel(this.char);
@@ -218,6 +224,14 @@ export struct CharDetailPage {
     this.tab = next;
   }
 
+  /** 部首显示：字形附形 + 括号里的规范主部首（相同时只显示一个） */
+  private radicalLabel(): string {
+    if (this.radicalMain.length > 0 && this.radicalMain !== this.radical) {
+      return `${this.radical}（${this.radicalMain}）`;
+    }
+    return this.radical;
+  }
+
   /** 字头小注：拼音 + 部首 + 规范级别（板面、字义页共用） */
   @Builder
   infoHeader() {
@@ -234,8 +248,8 @@ export struct CharDetailPage {
             Text('部首')
               .fontSize(13)
               .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-            Text(this.radical)
-              .fontSize(20)
+            Text(this.radicalLabel())
+              .fontSize(this.radicalLabel().length > 2 ? 17 : 20)
               .fontWeight(FontWeight.Medium)
               .fontColor(AppConstants.COLOR_VERMILION)
               .margin({ left: 4 })

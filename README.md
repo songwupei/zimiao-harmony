@@ -53,17 +53,18 @@ entry/src/main/resources/rawfile/
 ├── strokes/dict-ext-b.json             # 扩展 B 区：42,720 字（仅元数据）
 ├── strokes/dict-manifest.json          # 各档字数清单（设置页显示用）
 ├── strokes/index.json                  # 管线中间产物：9574 字 + 笔画数（extract-dict 输入）
-├── strokes/meta.json                   # 管线中间产物：MMAH 拼音/部首（同上）
+├── strokes/meta.json                   # 管线中间产物：拼音 + GF0012 部首（同上）
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据（9574 字）
 ├── lexicon/level1.json                 # 一级字简释/组词（目标 3,500 条；draft=true 不进发布包）
 └── licenses/                           # Arphic / Unicode / LGPL 许可 + 数据改动说明
 tools/
 ├── data/lexicon/                       # 简释/组词 TSV（说明与样例见该目录 README）
+├── data/radicals/                      # GF 0012 归部表、附形覆盖、复核报告（见该目录 README）
 ├── build-lexicon.mjs                   # 校验 TSV → rawfile/lexicon/level1.json
 ├── data/tghz-level-1.txt               # 通用规范汉字表一级字（3,500，出处见 data/README.md）
 ├── data/tghz-level-2.txt               # 通用规范汉字表二级字（3,000）
 ├── extract-strokes.mjs                 # 笔画数据管线：hanzi-writer-data → rawfile
-├── extract-meta.mjs                    # 元数据管线：拼音/部首（MMAH 字典）→ meta.json
+├── extract-meta.mjs                    # 元数据管线：拼音（MMAH）+ GF0012 部首 → meta.json
 ├── extract-dict.mjs                    # 字表管线：基础区 + 扩展 A/B + 规范级别 → rawfile
 ├── make-icon.mjs                       # 生成甲骨文「字」应用图标
 ├── oracle/                             # 图标用的甲骨文字形（公有领域，附来源）
@@ -122,8 +123,10 @@ source ~/harmony/env.sh
 ## 许可
 
 代码是 MIT（见 `LICENSE`）。**汉字数据不适用 MIT** —— 笔画数据是 Arphic
-Public License，字典数据是 LGPL-3.0-or-later，从 Unihan 补的拼音/部首/笔画数是
-Unicode License，各自的要求独立生效。详见 `LICENSE` 末节和
+Public License，字典数据是 LGPL-3.0-or-later，从 Unihan 补的拼音/笔画数是
+Unicode License；基本区部首归部依据 GF 0012-2009（教育部、国家语委发布的
+推荐性语言文字规范，本应用只使用事实性归部结果，不随包分发规范原文）。
+各自的要求独立生效。详见 `LICENSE` 末节和
 `entry/src/main/resources/rawfile/licenses/`。
 
 ## 数据管线

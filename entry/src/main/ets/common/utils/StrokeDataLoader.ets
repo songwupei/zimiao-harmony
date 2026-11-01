@@ -16,8 +16,12 @@ export interface CharMeta {
   pinyin: string;
   /** 去声调小写拼音，供搜索匹配（多音空格分隔） */
   pinyinSearch: string;
-  /** 字形部首（氵 艹 扌 这类） */
+  /** 字形部首：字里实际出现的写法（⺈ 氵 扌 这类） */
   radical: string;
+  /** 规范主部首（刀 水 手 这类）；老数据没有时等于 radical */
+  radicalMain: string;
+  /** true = GF 0012 规范归部；false = 扩展区/Kangxi 康熙部首 */
+  radicalStandard: boolean;
 }
 
 /**
@@ -31,6 +35,10 @@ interface DictJson {
   pinyin: string[];
   pinyinSearch: string[];
   radicals: string[];
+  /** 规范主部首，与 chars 对齐；老数据没有 */
+  radicalMains?: string[];
+  /** 与 chars 对齐的来源串：0 = GF 0012，1 = 康熙/Unihan；老数据没有 */
+  radicalSources?: string;
   strokeCounts: number[];
   hasStrokes: number[];
   /** 与 chars 对齐的规范级别串：每位 0–3，0 = 未收入《通用规范汉字表》 */
@@ -150,6 +158,14 @@ export class StrokeDataLoader {
         `radicals=${json.radicals.length} strokeCounts=${json.strokeCounts.length} ` +
         `hasStrokes=${json.hasStrokes.length}`);
     }
+    const mains: string[] = json.radicalMains ?? [];
+    const sources: string = json.radicalSources ?? '';
+    if (mains.length !== 0 && mains.length !== json.count) {
+      Logger.warn(`dict.json 主部首数组长度异常：${mains.length} != ${json.count}`);
+    }
+    if (sources.length !== 0 && sources.length !== json.count) {
+      Logger.warn(`dict.json 部首来源串长度异常：${sources.length} != ${json.count}`);
+    }
     this.baseChars = json.chars;
     this.baseStrokeCounts = json.strokeCounts;
     this.baseHasStrokes = json.hasStrokes;
@@ -163,7 +179,9 @@ export class StrokeDataLoader {
       this.metas.set(ch, {
         pinyin: json.pinyin[i],
         pinyinSearch: json.pinyinSearch[i],
-        radical: json.radicals[i]
+        radical: json.radicals[i],
+        radicalMain: mains.length === json.count ? mains[i] : json.radicals[i],
+        radicalStandard: sources.length === json.count ? sources[i] === '0' : false
       });
       this.strokeCountMap.set(ch, json.strokeCounts[i]);
       if (i < tghz.length) {
@@ -235,6 +253,8 @@ export class StrokeDataLoader {
     if (tghz.length !== json.chars.length) {
       Logger.warn(`${file} 规范级别串长度异常：${tghz.length} != ${json.chars.length}`);
     }
+    const mains: string[] = json.radicalMains ?? [];
+    const sources: string = json.radicalSources ?? '';
     const chars: string[] = [];
     const counts: number[] = [];
     let duplicated: number = 0;
@@ -248,7 +268,9 @@ export class StrokeDataLoader {
       this.metas.set(ch, {
         pinyin: json.pinyin[i],
         pinyinSearch: json.pinyinSearch[i],
-        radical: json.radicals[i]
+        radical: json.radicals[i],
+        radicalMain: mains.length === json.count ? mains[i] : json.radicals[i],
+        radicalStandard: sources.length === json.count ? sources[i] === '0' : false
       });
       this.strokeCountMap.set(ch, json.strokeCounts[i]);
       this.origins.set(ch, tier);

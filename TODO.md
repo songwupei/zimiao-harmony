@@ -334,3 +334,31 @@ tablet 镜像沿用 `-install -deviceType tablet` 拉取。截图用
 - 本仓库外的相关目录：
   - `~/harmony/releases/` 出包归档
   - `~/harmony/apps/yiyayiya/source/` 咿呀毅芽（上架流程与提审材料的参照）
+
+---
+
+## 一之七、规范部首（GF 0012）+ 批量查字（2026-11-01，进行中）
+
+**背景**：兔在康熙字典属儿部，但《通用规范汉字字典》归刀部。当前 `radical`
+来自 Make Me a Hanzi / Unihan `kRSUnicode`，都是康熙 214 部；基本区 9,574 字
+（以及扩展基本区 11,371 字）都存在同类口径问题，不是单字 bug。
+
+**决定**：基本区按 GF 0012-2009 归部；详情页显示「字形附形（主部首）」，如
+`⺈（刀）`；筛选取主部首，标签 `水（氵）`；扩展 A/B 保留 Unihan 康熙部并标来源。
+多字查询先做「批量查字」：≥2 个汉字按码点拆、去重、保序，点字进详情。
+
+- [x] 根因排查 + 官方 PDF（GF 0012 附录 A，PDF 127–236 页）逐格 OCR 原型
+- [x] 数据/脚本骨架：`tools/fetch-radical-sources.mjs`、`tools/ocr/gf0012_extract.py`、
+      `tools/build-gf0011-groups.mjs`、`tools/build-gf0012-table.mjs`
+- [x] 中间数据保留：PDF/页图/逐页 JSONL 在 `tools/.cache/gf0012/`；最终表、
+      OCR 表、diff、provenance、人工覆盖在 `tools/data/radicals/`
+- [x] `meta.json` / `dict.json` 增加 `radicalMains`、`radicalSources`；详情页/筛选/
+      loader 已适配（编译通过）
+- [x] 批量查字 MVP（`CharListPage`）：码点拆字、去重、100 字上限、缺字提示、
+      批量模式隐藏筛选；编译通过
+- [x] GF 0012 附录 A 全量逐格 OCR（110 页）；`gf0012-manual.tsv` 已固定 32 个金标/复核字
+- [ ] 默认 9,574 字仍有约 4,305 字没有可靠归部（回退康熙）；完整覆盖需正文归部表/人工复核
+- [x] 管线端到端：`gf0012.tsv` → `extract-meta.mjs` → `extract-dict.mjs`；`verify-data.mjs` 全部断言通过
+- [x] `node tools/verify-data.mjs` + 金标用例（兔/免/军/彬/赣…）通过；`tools/build-and-sign.sh --unsigned` 编译通过
+- [ ] 真机回归（当前无设备连接）；批量查字和部首筛选只做了编译验证
+- [ ] README/NOTES/关于页数据说明与许可文案随发布更新

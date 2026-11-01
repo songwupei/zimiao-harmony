@@ -1,0 +1,2995 @@
+{
+  "source": "GF 0011-2009《汉字部首表》",
+  "upstream": "github.com/leonsilicon/table-of-indexing-chinese-character-components (MIT)",
+  "note": "201 主部首 + 附形；unicodeForms 为补录的 CJK 部首补充区/康熙部首区写法。",
+  "generated": "2026-11-01",
+  "main": [
+    {
+      "radical": "一",
+      "strokeCount": 1
+    },
+    {
+      "radical": "丨",
+      "strokeCount": 1
+    },
+    {
+      "radical": "丿",
+      "strokeCount": 1
+    },
+    {
+      "radical": "丶",
+      "strokeCount": 1
+    },
+    {
+      "radical": "乛",
+      "strokeCount": 1,
+      "notes": "共 15 个附件：横折（𠃍）、横撇（㇇）、横斜钩（⺄）、竖折（𠃊）、竖提（𠄌）、撇折（𠃋）、撇点（𡿨）、【？】、横折折（㇅）、横折钩（𠃌）、横折弯钩（㇈）、竖折撇（ㄣ）、竖弯钩（乚）、横折弯钩（乙）、横折折折钩（𠄎）"
+    },
+    {
+      "radical": "十",
+      "strokeCount": 2
+    },
+    {
+      "radical": "厂",
+      "strokeCount": 2
+    },
+    {
+      "radical": "匚",
+      "strokeCount": 2
+    },
+    {
+      "radical": "卜",
+      "strokeCount": 2
+    },
+    {
+      "radical": "冂",
+      "strokeCount": 2
+    },
+    {
+      "radical": "八",
+      "strokeCount": 2
+    },
+    {
+      "radical": "人",
+      "strokeCount": 2
+    },
+    {
+      "radical": "勹",
+      "strokeCount": 2
+    },
+    {
+      "radical": "儿",
+      "strokeCount": 2
+    },
+    {
+      "radical": "匕",
+      "strokeCount": 2
+    },
+    {
+      "radical": "几",
+      "strokeCount": 2
+    },
+    {
+      "radical": "亠",
+      "strokeCount": 2
+    },
+    {
+      "radical": "冫",
+      "strokeCount": 2
+    },
+    {
+      "radical": "冖",
+      "strokeCount": 2
+    },
+    {
+      "radical": "凵",
+      "strokeCount": 2
+    },
+    {
+      "radical": "卩",
+      "strokeCount": 2
+    },
+    {
+      "radical": "刀",
+      "strokeCount": 2
+    },
+    {
+      "radical": "力",
+      "strokeCount": 2
+    },
+    {
+      "radical": "又",
+      "strokeCount": 2
+    },
+    {
+      "radical": "厶",
+      "strokeCount": 2
+    },
+    {
+      "radical": "廴",
+      "strokeCount": 2
+    },
+    {
+      "radical": "干",
+      "strokeCount": 3
+    },
+    {
+      "radical": "工",
+      "strokeCount": 3
+    },
+    {
+      "radical": "土",
+      "strokeCount": 3
+    },
+    {
+      "radical": "艹",
+      "strokeCount": 3
+    },
+    {
+      "radical": "寸",
+      "strokeCount": 3
+    },
+    {
+      "radical": "廾",
+      "strokeCount": 3
+    },
+    {
+      "radical": "大",
+      "strokeCount": 3
+    },
+    {
+      "radical": "尢",
+      "strokeCount": 3
+    },
+    {
+      "radical": "弋",
+      "strokeCount": 3
+    },
+    {
+      "radical": "小",
+      "strokeCount": 3
+    },
+    {
+      "radical": "口",
+      "strokeCount": 3
+    },
+    {
+      "radical": "囗",
+      "strokeCount": 3
+    },
+    {
+      "radical": "山",
+      "strokeCount": 3
+    },
+    {
+      "radical": "巾",
+      "strokeCount": 3
+    },
+    {
+      "radical": "彳",
+      "strokeCount": 3
+    },
+    {
+      "radical": "彡",
+      "strokeCount": 3
+    },
+    {
+      "radical": "夕",
+      "strokeCount": 3
+    },
+    {
+      "radical": "夂",
+      "strokeCount": 3
+    },
+    {
+      "radical": "丬",
+      "strokeCount": 3
+    },
+    {
+      "radical": "广",
+      "strokeCount": 3
+    },
+    {
+      "radical": "门",
+      "strokeCount": 3
+    },
+    {
+      "radical": "宀",
+      "strokeCount": 3
+    },
+    {
+      "radical": "辶",
+      "strokeCount": 3
+    },
+    {
+      "radical": "彐",
+      "strokeCount": 3
+    },
+    {
+      "radical": "尸",
+      "strokeCount": 3
+    },
+    {
+      "radical": "己",
+      "strokeCount": 3
+    },
+    {
+      "radical": "弓",
+      "strokeCount": 3
+    },
+    {
+      "radical": "子",
+      "strokeCount": 3
+    },
+    {
+      "radical": "屮",
+      "strokeCount": 3,
+      "notes": "屮末笔改成竖撇"
+    },
+    {
+      "radical": "女",
+      "strokeCount": 3
+    },
+    {
+      "radical": "飞",
+      "strokeCount": 3
+    },
+    {
+      "radical": "马",
+      "strokeCount": 3
+    },
+    {
+      "radical": "么",
+      "strokeCount": 3
+    },
+    {
+      "radical": "巛",
+      "strokeCount": 3
+    },
+    {
+      "radical": "王",
+      "strokeCount": 4
+    },
+    {
+      "radical": "无",
+      "strokeCount": 4
+    },
+    {
+      "radical": "韦",
+      "strokeCount": 4
+    },
+    {
+      "radical": "木",
+      "strokeCount": 4
+    },
+    {
+      "radical": "支",
+      "strokeCount": 4
+    },
+    {
+      "radical": "犬",
+      "strokeCount": 4
+    },
+    {
+      "radical": "歹",
+      "strokeCount": 4
+    },
+    {
+      "radical": "车",
+      "strokeCount": 4,
+      "notes": "车字旁，车末笔改成提（暂未找到字）"
+    },
+    {
+      "radical": "牙",
+      "strokeCount": 4
+    },
+    {
+      "radical": "戈",
+      "strokeCount": 4
+    },
+    {
+      "radical": "比",
+      "strokeCount": 4
+    },
+    {
+      "radical": "瓦",
+      "strokeCount": 4
+    },
+    {
+      "radical": "止",
+      "strokeCount": 4
+    },
+    {
+      "radical": "攴",
+      "strokeCount": 4
+    },
+    {
+      "radical": "日",
+      "strokeCount": 4
+    },
+    {
+      "radical": "贝",
+      "strokeCount": 4
+    },
+    {
+      "radical": "水",
+      "strokeCount": 4
+    },
+    {
+      "radical": "见",
+      "strokeCount": 4
+    },
+    {
+      "radical": "牛",
+      "strokeCount": 4
+    },
+    {
+      "radical": "手",
+      "strokeCount": 4
+    },
+    {
+      "radical": "气",
+      "strokeCount": 4
+    },
+    {
+      "radical": "毛",
+      "strokeCount": 4
+    },
+    {
+      "radical": "长",
+      "strokeCount": 4
+    },
+    {
+      "radical": "片",
+      "strokeCount": 4
+    },
+    {
+      "radical": "斤",
+      "strokeCount": 4
+    },
+    {
+      "radical": "爪",
+      "strokeCount": 4
+    },
+    {
+      "radical": "父",
+      "strokeCount": 4
+    },
+    {
+      "radical": "月",
+      "strokeCount": 4
+    },
+    {
+      "radical": "氏",
+      "strokeCount": 4
+    },
+    {
+      "radical": "欠",
+      "strokeCount": 4
+    },
+    {
+      "radical": "风",
+      "strokeCount": 4
+    },
+    {
+      "radical": "殳",
+      "strokeCount": 4
+    },
+    {
+      "radical": "文",
+      "strokeCount": 4
+    },
+    {
+      "radical": "方",
+      "strokeCount": 4
+    },
+    {
+      "radical": "火",
+      "strokeCount": 4
+    },
+    {
+      "radical": "斗",
+      "strokeCount": 4
+    },
+    {
+      "radical": "户",
+      "strokeCount": 4
+    },
+    {
+      "radical": "心",
+      "strokeCount": 4
+    },
+    {
+      "radical": "毋",
+      "strokeCount": 4
+    },
+    {
+      "radical": "示",
+      "strokeCount": 4
+    },
+    {
+      "radical": "甘",
+      "strokeCount": 4
+    },
+    {
+      "radical": "石",
+      "strokeCount": 4
+    },
+    {
+      "radical": "龙",
+      "strokeCount": 4
+    },
+    {
+      "radical": "业",
+      "strokeCount": 4
+    },
+    {
+      "radical": "目",
+      "strokeCount": 4
+    },
+    {
+      "radical": "田",
+      "strokeCount": 4
+    },
+    {
+      "radical": "罒",
+      "strokeCount": 4
+    },
+    {
+      "radical": "皿",
+      "strokeCount": 4
+    },
+    {
+      "radical": "生",
+      "strokeCount": 4
+    },
+    {
+      "radical": "矢",
+      "strokeCount": 4
+    },
+    {
+      "radical": "禾",
+      "strokeCount": 4
+    },
+    {
+      "radical": "白",
+      "strokeCount": 4
+    },
+    {
+      "radical": "瓜",
+      "strokeCount": 4
+    },
+    {
+      "radical": "鸟",
+      "strokeCount": 4
+    },
+    {
+      "radical": "疒",
+      "strokeCount": 4
+    },
+    {
+      "radical": "立",
+      "strokeCount": 4
+    },
+    {
+      "radical": "穴",
+      "strokeCount": 4
+    },
+    {
+      "radical": "疋",
+      "strokeCount": 4
+    },
+    {
+      "radical": "皮",
+      "strokeCount": 4
+    },
+    {
+      "radical": "癶",
+      "strokeCount": 4
+    },
+    {
+      "radical": "矛",
+      "strokeCount": 4
+    },
+    {
+      "radical": "耒",
+      "strokeCount": 6
+    },
+    {
+      "radical": "老",
+      "strokeCount": 6
+    },
+    {
+      "radical": "耳",
+      "strokeCount": 6
+    },
+    {
+      "radical": "臣",
+      "strokeCount": 6
+    },
+    {
+      "radical": "覀",
+      "strokeCount": 6
+    },
+    {
+      "radical": "而",
+      "strokeCount": 6
+    },
+    {
+      "radical": "页",
+      "strokeCount": 6
+    },
+    {
+      "radical": "至",
+      "strokeCount": 6
+    },
+    {
+      "radical": "虍",
+      "strokeCount": 6
+    },
+    {
+      "radical": "虫",
+      "strokeCount": 6
+    },
+    {
+      "radical": "肉",
+      "strokeCount": 6
+    },
+    {
+      "radical": "缶",
+      "strokeCount": 6
+    },
+    {
+      "radical": "舌",
+      "strokeCount": 6
+    },
+    {
+      "radical": "竹",
+      "strokeCount": 6
+    },
+    {
+      "radical": "臼",
+      "strokeCount": 6
+    },
+    {
+      "radical": "自",
+      "strokeCount": 6
+    },
+    {
+      "radical": "血",
+      "strokeCount": 6
+    },
+    {
+      "radical": "舟",
+      "strokeCount": 6
+    },
+    {
+      "radical": "色",
+      "strokeCount": 6
+    },
+    {
+      "radical": "齐",
+      "strokeCount": 6
+    },
+    {
+      "radical": "衣",
+      "strokeCount": 6
+    },
+    {
+      "radical": "羊",
+      "strokeCount": 6
+    },
+    {
+      "radical": "米",
+      "strokeCount": 6
+    },
+    {
+      "radical": "聿",
+      "strokeCount": 6
+    },
+    {
+      "radical": "艮",
+      "strokeCount": 6
+    },
+    {
+      "radical": "羽",
+      "strokeCount": 6
+    },
+    {
+      "radical": "糸",
+      "strokeCount": 6
+    },
+    {
+      "radical": "麦",
+      "strokeCount": 7
+    },
+    {
+      "radical": "走",
+      "strokeCount": 7
+    },
+    {
+      "radical": "赤",
+      "strokeCount": 7
+    },
+    {
+      "radical": "豆",
+      "strokeCount": 7
+    },
+    {
+      "radical": "酉",
+      "strokeCount": 7
+    },
+    {
+      "radical": "辰",
+      "strokeCount": 7
+    },
+    {
+      "radical": "豕",
+      "strokeCount": 7
+    },
+    {
+      "radical": "卤",
+      "strokeCount": 7
+    },
+    {
+      "radical": "里",
+      "strokeCount": 7
+    },
+    {
+      "radical": "足",
+      "strokeCount": 7
+    },
+    {
+      "radical": "邑",
+      "strokeCount": 7
+    },
+    {
+      "radical": "身",
+      "strokeCount": 7
+    },
+    {
+      "radical": "釆",
+      "strokeCount": 7
+    },
+    {
+      "radical": "谷",
+      "strokeCount": 7
+    },
+    {
+      "radical": "豸",
+      "strokeCount": 7
+    },
+    {
+      "radical": "龟",
+      "strokeCount": 7
+    },
+    {
+      "radical": "角",
+      "strokeCount": 7
+    },
+    {
+      "radical": "言",
+      "strokeCount": 7
+    },
+    {
+      "radical": "辛",
+      "strokeCount": 7
+    },
+    {
+      "radical": "青",
+      "strokeCount": 8
+    },
+    {
+      "radical": "龺",
+      "strokeCount": 8
+    },
+    {
+      "radical": "雨",
+      "strokeCount": 8
+    },
+    {
+      "radical": "非",
+      "strokeCount": 8
+    },
+    {
+      "radical": "齿",
+      "strokeCount": 8
+    },
+    {
+      "radical": "黾",
+      "strokeCount": 8
+    },
+    {
+      "radical": "隹",
+      "strokeCount": 8
+    },
+    {
+      "radical": "阜",
+      "strokeCount": 8
+    },
+    {
+      "radical": "金",
+      "strokeCount": 8
+    },
+    {
+      "radical": "鱼",
+      "strokeCount": 8
+    },
+    {
+      "radical": "隶",
+      "strokeCount": 8
+    },
+    {
+      "radical": "革",
+      "strokeCount": 9
+    },
+    {
+      "radical": "面",
+      "strokeCount": 9
+    },
+    {
+      "radical": "韭",
+      "strokeCount": 9
+    },
+    {
+      "radical": "骨",
+      "strokeCount": 9
+    },
+    {
+      "radical": "香",
+      "strokeCount": 9
+    },
+    {
+      "radical": "鬼",
+      "strokeCount": 9
+    },
+    {
+      "radical": "食",
+      "strokeCount": 9
+    },
+    {
+      "radical": "音",
+      "strokeCount": 9
+    },
+    {
+      "radical": "首",
+      "strokeCount": 9
+    },
+    {
+      "radical": "髟",
+      "strokeCount": 10
+    },
+    {
+      "radical": "鬲",
+      "strokeCount": 10
+    },
+    {
+      "radical": "鬥",
+      "strokeCount": 10
+    },
+    {
+      "radical": "高",
+      "strokeCount": 10
+    },
+    {
+      "radical": "黄",
+      "strokeCount": 11
+    },
+    {
+      "radical": "麻",
+      "strokeCount": 11
+    },
+    {
+      "radical": "鹿",
+      "strokeCount": 11
+    },
+    {
+      "radical": "鼎",
+      "strokeCount": 12
+    },
+    {
+      "radical": "黑",
+      "strokeCount": 12
+    },
+    {
+      "radical": "黍",
+      "strokeCount": 12
+    },
+    {
+      "radical": "鼓",
+      "strokeCount": 13
+    },
+    {
+      "radical": "鼠",
+      "strokeCount": 13
+    },
+    {
+      "radical": "鼻",
+      "strokeCount": 14
+    },
+    {
+      "radical": "龠",
+      "strokeCount": 17
+    }
+  ],
+  "variant": [
+    {
+      "radical": "亅",
+      "strokeCount": 1
+    },
+    {
+      "radical": "𠂆",
+      "strokeCount": 2
+    },
+    {
+      "radical": "⺊",
+      "strokeCount": 2
+    },
+    {
+      "radical": "⺆",
+      "strokeCount": 2
+    },
+    {
+      "radical": "丷",
+      "strokeCount": 2
+    },
+    {
+      "radical": "亻",
+      "strokeCount": 2
+    },
+    {
+      "radical": "入",
+      "strokeCount": 2
+    },
+    {
+      "radical": "𠘨",
+      "strokeCount": 2
+    },
+    {
+      "radical": "㔾",
+      "strokeCount": 2
+    },
+    {
+      "radical": "刂",
+      "strokeCount": 2
+    },
+    {
+      "radical": "⺈",
+      "strokeCount": 2
+    },
+    {
+      "radical": "士",
+      "strokeCount": 3
+    },
+    {
+      "radical": "艸",
+      "strokeCount": 3
+    },
+    {
+      "radical": "兀",
+      "strokeCount": 3
+    },
+    {
+      "radical": "尣",
+      "strokeCount": 3
+    },
+    {
+      "radical": "⺌",
+      "strokeCount": 3
+    },
+    {
+      "radical": "爿",
+      "strokeCount": 3
+    },
+    {
+      "radical": "門",
+      "strokeCount": 3
+    },
+    {
+      "radical": "辵",
+      "strokeCount": 3
+    },
+    {
+      "radical": "⺕",
+      "strokeCount": 3
+    },
+    {
+      "radical": "彑",
+      "strokeCount": 3
+    },
+    {
+      "radical": "已",
+      "strokeCount": 3
+    },
+    {
+      "radical": "巳",
+      "strokeCount": 3,
+      "notes": "参见附形参照：己（已巳）"
+    },
+    {
+      "radical": "飛",
+      "strokeCount": 3
+    },
+    {
+      "radical": "馬",
+      "strokeCount": 3
+    },
+    {
+      "radical": "玉",
+      "strokeCount": 4
+    },
+    {
+      "radical": "旡",
+      "strokeCount": 4
+    },
+    {
+      "radical": "韋",
+      "strokeCount": 4
+    },
+    {
+      "radical": "朩",
+      "strokeCount": 4
+    },
+    {
+      "radical": "犭",
+      "strokeCount": 4
+    },
+    {
+      "radical": "歺",
+      "strokeCount": 4,
+      "notes": "参见附形参照：歹（歺）"
+    },
+    {
+      "radical": "車",
+      "strokeCount": 4
+    },
+    {
+      "radical": "攵",
+      "strokeCount": 4
+    },
+    {
+      "radical": "⺜",
+      "strokeCount": 4
+    },
+    {
+      "radical": "曰",
+      "strokeCount": 4
+    },
+    {
+      "radical": "貝",
+      "strokeCount": 4
+    },
+    {
+      "radical": "氵",
+      "strokeCount": 4
+    },
+    {
+      "radical": "氺",
+      "strokeCount": 4
+    },
+    {
+      "radical": "見",
+      "strokeCount": 4
+    },
+    {
+      "radical": "牜",
+      "strokeCount": 4
+    },
+    {
+      "radical": "扌",
+      "strokeCount": 4
+    },
+    {
+      "radical": "龵",
+      "strokeCount": 4
+    },
+    {
+      "radical": "镸",
+      "strokeCount": 4
+    },
+    {
+      "radical": "長",
+      "strokeCount": 4
+    },
+    {
+      "radical": "爫",
+      "strokeCount": 4
+    },
+    {
+      "radical": "⺝",
+      "strokeCount": 4
+    },
+    {
+      "radical": "風",
+      "strokeCount": 4
+    },
+    {
+      "radical": "灬",
+      "strokeCount": 4
+    },
+    {
+      "radical": "忄",
+      "strokeCount": 4
+    },
+    {
+      "radical": "⺗",
+      "strokeCount": 4
+    },
+    {
+      "radical": "母",
+      "strokeCount": 4
+    },
+    {
+      "radical": "礻",
+      "strokeCount": 4
+    },
+    {
+      "radical": "龍",
+      "strokeCount": 4
+    },
+    {
+      "radical": "鳥",
+      "strokeCount": 4
+    },
+    {
+      "radical": "𤴔",
+      "strokeCount": 4
+    },
+    {
+      "radical": "耂",
+      "strokeCount": 6
+    },
+    {
+      "radical": "襾",
+      "strokeCount": 6
+    },
+    {
+      "radical": "西",
+      "strokeCount": 6
+    },
+    {
+      "radical": "頁",
+      "strokeCount": 6
+    },
+    {
+      "radical": "虎",
+      "strokeCount": 6
+    },
+    {
+      "radical": "𥫗",
+      "strokeCount": 6
+    },
+    {
+      "radical": "𦥑",
+      "strokeCount": 6
+    },
+    {
+      "radical": "齊",
+      "strokeCount": 6
+    },
+    {
+      "radical": "衤",
+      "strokeCount": 6
+    },
+    {
+      "radical": "⺶",
+      "strokeCount": 6
+    },
+    {
+      "radical": "𦍌",
+      "strokeCount": 6
+    },
+    {
+      "radical": "肀",
+      "strokeCount": 6
+    },
+    {
+      "radical": "⺻",
+      "strokeCount": 6
+    },
+    {
+      "radical": "纟",
+      "strokeCount": 6
+    },
+    {
+      "radical": "糹",
+      "strokeCount": 6
+    },
+    {
+      "radical": "麥",
+      "strokeCount": 7
+    },
+    {
+      "radical": "鹵",
+      "strokeCount": 7
+    },
+    {
+      "radical": "𧾷",
+      "strokeCount": 7
+    },
+    {
+      "radical": "⻏",
+      "strokeCount": 7
+    },
+    {
+      "radical": "龜",
+      "strokeCount": 7
+    },
+    {
+      "radical": "讠",
+      "strokeCount": 7
+    },
+    {
+      "radical": "齒",
+      "strokeCount": 8
+    },
+    {
+      "radical": "黽",
+      "strokeCount": 8
+    },
+    {
+      "radical": "⻖",
+      "strokeCount": 8
+    },
+    {
+      "radical": "钅",
+      "strokeCount": 8
+    },
+    {
+      "radical": "魚",
+      "strokeCount": 8
+    },
+    {
+      "radical": "饣",
+      "strokeCount": 9
+    },
+    {
+      "radical": "飠",
+      "strokeCount": 9
+    }
+  ],
+  "reference": [
+    {
+      "radical": "丨",
+      "strokeCount": 1,
+      "variants": [
+        "亅"
+      ],
+      "notes": "同行另含：乛"
+    },
+    {
+      "radical": "厂",
+      "strokeCount": 2,
+      "variants": [
+        "𠂆"
+      ]
+    },
+    {
+      "radical": "卜",
+      "strokeCount": 2,
+      "variants": [
+        "⺊"
+      ]
+    },
+    {
+      "radical": "冂",
+      "strokeCount": 2,
+      "variants": [
+        "⺆"
+      ]
+    },
+    {
+      "radical": "八",
+      "strokeCount": 2,
+      "variants": [
+        "丷"
+      ]
+    },
+    {
+      "radical": "人",
+      "strokeCount": 2,
+      "variants": [
+        "亻",
+        "入"
+      ]
+    },
+    {
+      "radical": "几",
+      "strokeCount": 2,
+      "variants": [
+        "𠘨"
+      ]
+    },
+    {
+      "radical": "卩",
+      "strokeCount": 2,
+      "variants": [
+        "㔾"
+      ]
+    },
+    {
+      "radical": "刀",
+      "strokeCount": 2,
+      "variants": [
+        "刂",
+        "⺈"
+      ]
+    },
+    {
+      "radical": "土",
+      "strokeCount": 3,
+      "variants": [
+        "士"
+      ]
+    },
+    {
+      "radical": "艹",
+      "strokeCount": 3,
+      "variants": [
+        "艸"
+      ]
+    },
+    {
+      "radical": "尢",
+      "strokeCount": 3,
+      "variants": [
+        "兀",
+        "尣"
+      ]
+    },
+    {
+      "radical": "小",
+      "strokeCount": 3,
+      "variants": [
+        "⺌"
+      ]
+    },
+    {
+      "radical": "丬",
+      "strokeCount": 3,
+      "variants": [
+        "爿"
+      ]
+    },
+    {
+      "radical": "门",
+      "strokeCount": 3,
+      "variants": [
+        "門"
+      ]
+    },
+    {
+      "radical": "辶",
+      "strokeCount": 3,
+      "variants": [
+        "辵"
+      ]
+    },
+    {
+      "radical": "彐",
+      "strokeCount": 3,
+      "variants": [
+        "⺕",
+        "彑"
+      ]
+    },
+    {
+      "radical": "己",
+      "strokeCount": 3,
+      "variants": [
+        "已",
+        "巳"
+      ]
+    },
+    {
+      "radical": "屮",
+      "strokeCount": 3,
+      "variants": [],
+      "notes": "屮末笔改成竖撇"
+    },
+    {
+      "radical": "飞",
+      "strokeCount": 3,
+      "variants": [
+        "飛"
+      ]
+    },
+    {
+      "radical": "马",
+      "strokeCount": 3,
+      "variants": [
+        "馬"
+      ]
+    },
+    {
+      "radical": "王",
+      "strokeCount": 4,
+      "variants": [
+        "玉"
+      ]
+    },
+    {
+      "radical": "无",
+      "strokeCount": 4,
+      "variants": [
+        "旡"
+      ]
+    },
+    {
+      "radical": "韦",
+      "strokeCount": 4,
+      "variants": [
+        "韋"
+      ]
+    },
+    {
+      "radical": "木",
+      "strokeCount": 4,
+      "variants": [
+        "朩"
+      ]
+    },
+    {
+      "radical": "犬",
+      "strokeCount": 4,
+      "variants": [
+        "犭"
+      ]
+    },
+    {
+      "radical": "歹",
+      "strokeCount": 4,
+      "variants": [
+        "歺"
+      ]
+    },
+    {
+      "radical": "车",
+      "strokeCount": 4,
+      "variants": [
+        "車"
+      ],
+      "notes": "车字旁，车末笔改成提（暂未找到字）"
+    },
+    {
+      "radical": "攴",
+      "strokeCount": 4,
+      "variants": [
+        "攵"
+      ]
+    },
+    {
+      "radical": "日",
+      "strokeCount": 4,
+      "variants": [
+        "⺜",
+        "曰"
+      ]
+    },
+    {
+      "radical": "贝",
+      "strokeCount": 4,
+      "variants": [
+        "貝"
+      ]
+    },
+    {
+      "radical": "水",
+      "strokeCount": 4,
+      "variants": [
+        "氵",
+        "氺"
+      ]
+    },
+    {
+      "radical": "见",
+      "strokeCount": 4,
+      "variants": [
+        "見"
+      ]
+    },
+    {
+      "radical": "牛",
+      "strokeCount": 4,
+      "variants": [
+        "牜"
+      ]
+    },
+    {
+      "radical": "手",
+      "strokeCount": 4,
+      "variants": [
+        "扌",
+        "龵"
+      ]
+    },
+    {
+      "radical": "长",
+      "strokeCount": 4,
+      "variants": [
+        "镸",
+        "長"
+      ]
+    },
+    {
+      "radical": "爪",
+      "strokeCount": 4,
+      "variants": [
+        "爫"
+      ]
+    },
+    {
+      "radical": "月",
+      "strokeCount": 4,
+      "variants": [
+        "⺝"
+      ]
+    },
+    {
+      "radical": "风",
+      "strokeCount": 4,
+      "variants": [
+        "風"
+      ]
+    },
+    {
+      "radical": "火",
+      "strokeCount": 4,
+      "variants": [
+        "灬"
+      ]
+    },
+    {
+      "radical": "心",
+      "strokeCount": 4,
+      "variants": [
+        "忄",
+        "⺗"
+      ]
+    },
+    {
+      "radical": "毋",
+      "strokeCount": 4,
+      "variants": [
+        "母"
+      ]
+    },
+    {
+      "radical": "示",
+      "strokeCount": 4,
+      "variants": [
+        "礻"
+      ]
+    },
+    {
+      "radical": "龙",
+      "strokeCount": 4,
+      "variants": [
+        "龍"
+      ]
+    },
+    {
+      "radical": "鸟",
+      "strokeCount": 4,
+      "variants": [
+        "鳥"
+      ]
+    },
+    {
+      "radical": "疋",
+      "strokeCount": 4,
+      "variants": [
+        "𤴔"
+      ]
+    },
+    {
+      "radical": "老",
+      "strokeCount": 6,
+      "variants": [
+        "耂"
+      ]
+    },
+    {
+      "radical": "覀",
+      "strokeCount": 6,
+      "variants": [
+        "襾",
+        "西"
+      ]
+    },
+    {
+      "radical": "页",
+      "strokeCount": 6,
+      "variants": [
+        "頁"
+      ]
+    },
+    {
+      "radical": "虍",
+      "strokeCount": 6,
+      "variants": [
+        "虎"
+      ]
+    },
+    {
+      "radical": "竹",
+      "strokeCount": 6,
+      "variants": [
+        "𥫗"
+      ]
+    },
+    {
+      "radical": "臼",
+      "strokeCount": 6,
+      "variants": [
+        "𦥑"
+      ]
+    },
+    {
+      "radical": "齐",
+      "strokeCount": 6,
+      "variants": [
+        "齊"
+      ]
+    },
+    {
+      "radical": "衣",
+      "strokeCount": 6,
+      "variants": [
+        "衤"
+      ]
+    },
+    {
+      "radical": "羊",
+      "strokeCount": 6,
+      "variants": [
+        "⺶",
+        "𦍌"
+      ]
+    },
+    {
+      "radical": "聿",
+      "strokeCount": 6,
+      "variants": [
+        "肀",
+        "⺻"
+      ]
+    },
+    {
+      "radical": "糸",
+      "strokeCount": 6,
+      "variants": [
+        "纟",
+        "糹"
+      ]
+    },
+    {
+      "radical": "麦",
+      "strokeCount": 7,
+      "variants": [
+        "麥"
+      ]
+    },
+    {
+      "radical": "卤",
+      "strokeCount": 7,
+      "variants": [
+        "鹵"
+      ]
+    },
+    {
+      "radical": "足",
+      "strokeCount": 7,
+      "variants": [
+        "𧾷"
+      ]
+    },
+    {
+      "radical": "邑",
+      "strokeCount": 7,
+      "variants": [
+        "⻏"
+      ],
+      "notes": "在右"
+    },
+    {
+      "radical": "龟",
+      "strokeCount": 7,
+      "variants": [
+        "龜"
+      ]
+    },
+    {
+      "radical": "言",
+      "strokeCount": 7,
+      "variants": [
+        "讠"
+      ]
+    },
+    {
+      "radical": "齿",
+      "strokeCount": 8,
+      "variants": [
+        "齒"
+      ]
+    },
+    {
+      "radical": "黾",
+      "strokeCount": 8,
+      "variants": [
+        "黽"
+      ]
+    },
+    {
+      "radical": "阜",
+      "strokeCount": 8,
+      "variants": [
+        "⻖"
+      ],
+      "notes": "在左"
+    },
+    {
+      "radical": "金",
+      "strokeCount": 8,
+      "variants": [
+        "钅"
+      ]
+    },
+    {
+      "radical": "鱼",
+      "strokeCount": 8,
+      "variants": [
+        "魚"
+      ]
+    },
+    {
+      "radical": "食",
+      "strokeCount": 9,
+      "variants": [
+        "饣",
+        "飠"
+      ]
+    }
+  ],
+  "unicodeForms": {
+    "⺈": "刀",
+    "⺉": "刀",
+    "⺊": "卜",
+    "⺋": "卩",
+    "⺌": "小",
+    "⺍": "小",
+    "⺎": "尢",
+    "⺏": "尢",
+    "⺐": "尢",
+    "⺑": "尢",
+    "⺒": "己",
+    "⺓": "么",
+    "⺔": "彐",
+    "⺕": "彐",
+    "⺖": "心",
+    "⺗": "心",
+    "⺘": "手",
+    "⺙": "攴",
+    "⺚": "攴",
+    "⺛": "无",
+    "⺜": "日",
+    "⺝": "月",
+    "⺞": "歹",
+    "⺟": "毋",
+    "⺠": "氏",
+    "⺡": "水",
+    "⺢": "水",
+    "⺣": "火",
+    "⺤": "爪",
+    "⺥": "爪",
+    "⺦": "丬",
+    "⺧": "牛",
+    "⺨": "犬",
+    "⺩": "王",
+    "⺪": "疋",
+    "⺫": "目",
+    "⺬": "示",
+    "⺭": "示",
+    "⺮": "竹",
+    "⺯": "糸",
+    "⺰": "糸",
+    "⺱": "罒",
+    "⺲": "罒",
+    "⺳": "冖",
+    "⺴": "缶",
+    "⺵": "罒",
+    "⺶": "羊",
+    "⺷": "羊",
+    "⺸": "羊",
+    "⺹": "老",
+    "⺺": "聿",
+    "⺻": "聿",
+    "⺼": "肉",
+    "⺽": "臼",
+    "⺾": "艹",
+    "⺿": "艹",
+    "⻀": "艹",
+    "⻁": "虍",
+    "⻂": "衣",
+    "⻃": "覀",
+    "⻄": "覀",
+    "⻅": "见",
+    "⻆": "角",
+    "⻇": "角",
+    "⻈": "言",
+    "⻉": "贝",
+    "⻊": "足",
+    "⻋": "车",
+    "⻌": "辶",
+    "⻍": "辶",
+    "⻎": "辶",
+    "⻏": "邑",
+    "⻐": "金",
+    "⻑": "长",
+    "⻒": "长",
+    "⻓": "长",
+    "⻔": "门",
+    "⻕": "阜",
+    "⻖": "阜",
+    "⻗": "雨",
+    "⻘": "青",
+    "⻙": "韦",
+    "⻚": "页",
+    "⻛": "风",
+    "⻜": "飞",
+    "⻝": "食",
+    "⻞": "食",
+    "⻟": "食",
+    "⻠": "食",
+    "⻡": "首",
+    "⻢": "马",
+    "⻣": "骨",
+    "⻤": "鬼",
+    "⻥": "鱼",
+    "⻦": "鸟",
+    "⻧": "卤",
+    "⻨": "麦",
+    "⻩": "黄",
+    "⻪": "黾",
+    "⻫": "齐",
+    "⻬": "齐",
+    "⻭": "齿",
+    "⻮": "齿",
+    "⻯": "龙",
+    "⻰": "龙",
+    "⻳": "龟",
+    "网": "罒",
+    "罓": "罒",
+    "冂": "冂",
+    "囗": "囗",
+    "丷": "八",
+    "亅": "丨",
+    "乙": "乛",
+    "乚": "乛",
+    "刁": "刀",
+    "灬": "火",
+    "爫": "爪",
+    "龵": "手",
+    "牜": "牛",
+    "耂": "老",
+    "衤": "衣",
+    "礻": "示",
+    "罒": "罒",
+    "西": "覀",
+    "襾": "覀",
+    "玉": "王",
+    "⺅": "人",
+    "⺀": "冫",
+    "幺": "么",
+    "匸": "匚",
+    "夊": "夂",
+    "孑": "子",
+    "川": "巛",
+    "炏": "火",
+    "訁": "言",
+    "釒": "金",
+    "靑": "青",
+    "黃": "黄",
+    "龶": "青"
+  },
+  "formToMain": {
+    "⺀": "冫",
+    "⺅": "人",
+    "⺆": "冂",
+    "⺈": "刀",
+    "⺉": "刀",
+    "⺊": "卜",
+    "⺋": "卩",
+    "⺌": "小",
+    "⺍": "小",
+    "⺎": "尢",
+    "⺏": "尢",
+    "⺐": "尢",
+    "⺑": "尢",
+    "⺒": "己",
+    "⺓": "么",
+    "⺔": "彐",
+    "⺕": "彐",
+    "⺖": "心",
+    "⺗": "心",
+    "⺘": "手",
+    "⺙": "攴",
+    "⺚": "攴",
+    "⺛": "无",
+    "⺜": "日",
+    "⺝": "月",
+    "⺞": "歹",
+    "⺟": "毋",
+    "⺠": "氏",
+    "⺡": "水",
+    "⺢": "水",
+    "⺣": "火",
+    "⺤": "爪",
+    "⺥": "爪",
+    "⺦": "丬",
+    "⺧": "牛",
+    "⺨": "犬",
+    "⺩": "王",
+    "⺪": "疋",
+    "⺫": "目",
+    "⺬": "示",
+    "⺭": "示",
+    "⺮": "竹",
+    "⺯": "糸",
+    "⺰": "糸",
+    "⺱": "罒",
+    "⺲": "罒",
+    "⺳": "冖",
+    "⺴": "缶",
+    "⺵": "罒",
+    "⺶": "羊",
+    "⺷": "羊",
+    "⺸": "羊",
+    "⺹": "老",
+    "⺺": "聿",
+    "⺻": "聿",
+    "⺼": "肉",
+    "⺽": "臼",
+    "⺾": "艹",
+    "⺿": "艹",
+    "⻀": "艹",
+    "⻁": "虍",
+    "⻂": "衣",
+    "⻃": "覀",
+    "⻄": "覀",
+    "⻅": "见",
+    "⻆": "角",
+    "⻇": "角",
+    "⻈": "言",
+    "⻉": "贝",
+    "⻊": "足",
+    "⻋": "车",
+    "⻌": "辶",
+    "⻍": "辶",
+    "⻎": "辶",
+    "⻏": "邑",
+    "⻐": "金",
+    "⻑": "长",
+    "⻒": "长",
+    "⻓": "长",
+    "⻔": "门",
+    "⻕": "阜",
+    "⻖": "阜",
+    "⻗": "雨",
+    "⻘": "青",
+    "⻙": "韦",
+    "⻚": "页",
+    "⻛": "风",
+    "⻜": "飞",
+    "⻝": "食",
+    "⻞": "食",
+    "⻟": "食",
+    "⻠": "食",
+    "⻡": "首",
+    "⻢": "马",
+    "⻣": "骨",
+    "⻤": "鬼",
+    "⻥": "鱼",
+    "⻦": "鸟",
+    "⻧": "卤",
+    "⻨": "麦",
+    "⻩": "黄",
+    "⻪": "黾",
+    "⻫": "齐",
+    "⻬": "齐",
+    "⻭": "齿",
+    "⻮": "齿",
+    "⻯": "龙",
+    "⻰": "龙",
+    "⻳": "龟",
+    "㔾": "卩",
+    "一": "一",
+    "业": "业",
+    "丨": "丨",
+    "丬": "丬",
+    "丶": "丶",
+    "丷": "八",
+    "丿": "丿",
+    "么": "么",
+    "乙": "乛",
+    "乚": "乛",
+    "乛": "乛",
+    "亅": "丨",
+    "亠": "亠",
+    "人": "人",
+    "亻": "人",
+    "儿": "儿",
+    "兀": "尢",
+    "入": "人",
+    "八": "八",
+    "冂": "冂",
+    "冖": "冖",
+    "冫": "冫",
+    "几": "几",
+    "凵": "凵",
+    "刀": "刀",
+    "刁": "刀",
+    "刂": "刀",
+    "力": "力",
+    "勹": "勹",
+    "匕": "匕",
+    "匚": "匚",
+    "匸": "匚",
+    "十": "十",
+    "卜": "卜",
+    "卤": "卤",
+    "卩": "卩",
+    "厂": "厂",
+    "厶": "厶",
+    "又": "又",
+    "口": "口",
+    "囗": "囗",
+    "土": "土",
+    "士": "土",
+    "夂": "夂",
+    "夊": "夂",
+    "夕": "夕",
+    "大": "大",
+    "女": "女",
+    "子": "子",
+    "孑": "子",
+    "宀": "宀",
+    "寸": "寸",
+    "小": "小",
+    "尢": "尢",
+    "尣": "尢",
+    "尸": "尸",
+    "屮": "屮",
+    "山": "山",
+    "巛": "巛",
+    "川": "巛",
+    "工": "工",
+    "己": "己",
+    "已": "己",
+    "巳": "己",
+    "巾": "巾",
+    "干": "干",
+    "幺": "么",
+    "广": "广",
+    "廴": "廴",
+    "廾": "廾",
+    "弋": "弋",
+    "弓": "弓",
+    "彐": "彐",
+    "彑": "彐",
+    "彡": "彡",
+    "彳": "彳",
+    "心": "心",
+    "忄": "心",
+    "戈": "戈",
+    "户": "户",
+    "手": "手",
+    "扌": "手",
+    "支": "支",
+    "攴": "攴",
+    "攵": "攴",
+    "文": "文",
+    "斗": "斗",
+    "斤": "斤",
+    "方": "方",
+    "无": "无",
+    "旡": "无",
+    "日": "日",
+    "曰": "日",
+    "月": "月",
+    "木": "木",
+    "朩": "木",
+    "欠": "欠",
+    "止": "止",
+    "歹": "歹",
+    "歺": "歹",
+    "殳": "殳",
+    "毋": "毋",
+    "母": "毋",
+    "比": "比",
+    "毛": "毛",
+    "氏": "氏",
+    "气": "气",
+    "水": "水",
+    "氵": "水",
+    "氺": "水",
+    "火": "火",
+    "灬": "火",
+    "炏": "火",
+    "爪": "爪",
+    "爫": "爪",
+    "父": "父",
+    "爿": "丬",
+    "片": "片",
+    "牙": "牙",
+    "牛": "牛",
+    "牜": "牛",
+    "犬": "犬",
+    "犭": "犬",
+    "玉": "王",
+    "王": "王",
+    "瓜": "瓜",
+    "瓦": "瓦",
+    "甘": "甘",
+    "生": "生",
+    "田": "田",
+    "疋": "疋",
+    "疒": "疒",
+    "癶": "癶",
+    "白": "白",
+    "皮": "皮",
+    "皿": "皿",
+    "目": "目",
+    "矛": "矛",
+    "矢": "矢",
+    "石": "石",
+    "示": "示",
+    "礻": "示",
+    "禾": "禾",
+    "穴": "穴",
+    "立": "立",
+    "竹": "竹",
+    "米": "米",
+    "糸": "糸",
+    "糹": "糸",
+    "纟": "糸",
+    "缶": "缶",
+    "网": "罒",
+    "罒": "罒",
+    "罓": "罒",
+    "羊": "羊",
+    "羽": "羽",
+    "老": "老",
+    "耂": "老",
+    "而": "而",
+    "耒": "耒",
+    "耳": "耳",
+    "聿": "聿",
+    "肀": "聿",
+    "肉": "肉",
+    "臣": "臣",
+    "自": "自",
+    "至": "至",
+    "臼": "臼",
+    "舌": "舌",
+    "舟": "舟",
+    "艮": "艮",
+    "色": "色",
+    "艸": "艹",
+    "艹": "艹",
+    "虍": "虍",
+    "虎": "虍",
+    "虫": "虫",
+    "血": "血",
+    "衣": "衣",
+    "衤": "衣",
+    "襾": "覀",
+    "西": "覀",
+    "覀": "覀",
+    "見": "见",
+    "见": "见",
+    "角": "角",
+    "言": "言",
+    "訁": "言",
+    "讠": "言",
+    "谷": "谷",
+    "豆": "豆",
+    "豕": "豕",
+    "豸": "豸",
+    "貝": "贝",
+    "贝": "贝",
+    "赤": "赤",
+    "走": "走",
+    "足": "足",
+    "身": "身",
+    "車": "车",
+    "车": "车",
+    "辛": "辛",
+    "辰": "辰",
+    "辵": "辶",
+    "辶": "辶",
+    "邑": "邑",
+    "酉": "酉",
+    "釆": "釆",
+    "里": "里",
+    "金": "金",
+    "釒": "金",
+    "钅": "金",
+    "長": "长",
+    "镸": "长",
+    "长": "长",
+    "門": "门",
+    "门": "门",
+    "阜": "阜",
+    "隶": "隶",
+    "隹": "隹",
+    "雨": "雨",
+    "靑": "青",
+    "青": "青",
+    "非": "非",
+    "面": "面",
+    "革": "革",
+    "韋": "韦",
+    "韦": "韦",
+    "韭": "韭",
+    "音": "音",
+    "頁": "页",
+    "页": "页",
+    "風": "风",
+    "风": "风",
+    "飛": "飞",
+    "飞": "飞",
+    "食": "食",
+    "飠": "食",
+    "饣": "食",
+    "首": "首",
+    "香": "香",
+    "馬": "马",
+    "马": "马",
+    "骨": "骨",
+    "高": "高",
+    "髟": "髟",
+    "鬥": "鬥",
+    "鬲": "鬲",
+    "鬼": "鬼",
+    "魚": "鱼",
+    "鱼": "鱼",
+    "鳥": "鸟",
+    "鸟": "鸟",
+    "鹵": "卤",
+    "鹿": "鹿",
+    "麥": "麦",
+    "麦": "麦",
+    "麻": "麻",
+    "黃": "黄",
+    "黄": "黄",
+    "黍": "黍",
+    "黑": "黑",
+    "黽": "黾",
+    "黾": "黾",
+    "鼎": "鼎",
+    "鼓": "鼓",
+    "鼠": "鼠",
+    "鼻": "鼻",
+    "齊": "齐",
+    "齐": "齐",
+    "齒": "齿",
+    "齿": "齿",
+    "龍": "龙",
+    "龙": "龙",
+    "龜": "龟",
+    "龟": "龟",
+    "龠": "龠",
+    "龵": "手",
+    "龶": "青",
+    "龺": "龺",
+    "𠂆": "厂",
+    "𠘨": "几",
+    "𤴔": "疋",
+    "𥫗": "竹",
+    "𦍌": "羊",
+    "𦥑": "臼",
+    "𧾷": "足"
+  },
+  "mainToForms": {
+    "一": [
+      "一"
+    ],
+    "丨": [
+      "丨",
+      "亅"
+    ],
+    "丿": [
+      "丿"
+    ],
+    "丶": [
+      "丶"
+    ],
+    "乛": [
+      "乙",
+      "乚",
+      "乛"
+    ],
+    "十": [
+      "十"
+    ],
+    "厂": [
+      "厂",
+      "𠂆"
+    ],
+    "匚": [
+      "匚",
+      "匸"
+    ],
+    "卜": [
+      "⺊",
+      "卜"
+    ],
+    "冂": [
+      "⺆",
+      "冂"
+    ],
+    "八": [
+      "丷",
+      "八"
+    ],
+    "人": [
+      "⺅",
+      "人",
+      "亻",
+      "入"
+    ],
+    "勹": [
+      "勹"
+    ],
+    "儿": [
+      "儿"
+    ],
+    "匕": [
+      "匕"
+    ],
+    "几": [
+      "几",
+      "𠘨"
+    ],
+    "亠": [
+      "亠"
+    ],
+    "冫": [
+      "⺀",
+      "冫"
+    ],
+    "冖": [
+      "⺳",
+      "冖"
+    ],
+    "凵": [
+      "凵"
+    ],
+    "卩": [
+      "⺋",
+      "㔾",
+      "卩"
+    ],
+    "刀": [
+      "⺈",
+      "⺉",
+      "刀",
+      "刁",
+      "刂"
+    ],
+    "力": [
+      "力"
+    ],
+    "又": [
+      "又"
+    ],
+    "厶": [
+      "厶"
+    ],
+    "廴": [
+      "廴"
+    ],
+    "干": [
+      "干"
+    ],
+    "工": [
+      "工"
+    ],
+    "土": [
+      "土",
+      "士"
+    ],
+    "艹": [
+      "⺾",
+      "⺿",
+      "⻀",
+      "艸",
+      "艹"
+    ],
+    "寸": [
+      "寸"
+    ],
+    "廾": [
+      "廾"
+    ],
+    "大": [
+      "大"
+    ],
+    "尢": [
+      "⺎",
+      "⺏",
+      "⺐",
+      "⺑",
+      "兀",
+      "尢",
+      "尣"
+    ],
+    "弋": [
+      "弋"
+    ],
+    "小": [
+      "⺌",
+      "⺍",
+      "小"
+    ],
+    "口": [
+      "口"
+    ],
+    "囗": [
+      "囗"
+    ],
+    "山": [
+      "山"
+    ],
+    "巾": [
+      "巾"
+    ],
+    "彳": [
+      "彳"
+    ],
+    "彡": [
+      "彡"
+    ],
+    "夕": [
+      "夕"
+    ],
+    "夂": [
+      "夂",
+      "夊"
+    ],
+    "丬": [
+      "⺦",
+      "丬",
+      "爿"
+    ],
+    "广": [
+      "广"
+    ],
+    "门": [
+      "⻔",
+      "門",
+      "门"
+    ],
+    "宀": [
+      "宀"
+    ],
+    "辶": [
+      "⻌",
+      "⻍",
+      "⻎",
+      "辵",
+      "辶"
+    ],
+    "彐": [
+      "⺔",
+      "⺕",
+      "彐",
+      "彑"
+    ],
+    "尸": [
+      "尸"
+    ],
+    "己": [
+      "⺒",
+      "己",
+      "已",
+      "巳"
+    ],
+    "弓": [
+      "弓"
+    ],
+    "子": [
+      "子",
+      "孑"
+    ],
+    "屮": [
+      "屮"
+    ],
+    "女": [
+      "女"
+    ],
+    "飞": [
+      "⻜",
+      "飛",
+      "飞"
+    ],
+    "马": [
+      "⻢",
+      "馬",
+      "马"
+    ],
+    "么": [
+      "⺓",
+      "么",
+      "幺"
+    ],
+    "巛": [
+      "巛",
+      "川"
+    ],
+    "王": [
+      "⺩",
+      "玉",
+      "王"
+    ],
+    "无": [
+      "⺛",
+      "无",
+      "旡"
+    ],
+    "韦": [
+      "⻙",
+      "韋",
+      "韦"
+    ],
+    "木": [
+      "木",
+      "朩"
+    ],
+    "支": [
+      "支"
+    ],
+    "犬": [
+      "⺨",
+      "犬",
+      "犭"
+    ],
+    "歹": [
+      "⺞",
+      "歹",
+      "歺"
+    ],
+    "车": [
+      "⻋",
+      "車",
+      "车"
+    ],
+    "牙": [
+      "牙"
+    ],
+    "戈": [
+      "戈"
+    ],
+    "比": [
+      "比"
+    ],
+    "瓦": [
+      "瓦"
+    ],
+    "止": [
+      "止"
+    ],
+    "攴": [
+      "⺙",
+      "⺚",
+      "攴",
+      "攵"
+    ],
+    "日": [
+      "⺜",
+      "日",
+      "曰"
+    ],
+    "贝": [
+      "⻉",
+      "貝",
+      "贝"
+    ],
+    "水": [
+      "⺡",
+      "⺢",
+      "水",
+      "氵",
+      "氺"
+    ],
+    "见": [
+      "⻅",
+      "見",
+      "见"
+    ],
+    "牛": [
+      "⺧",
+      "牛",
+      "牜"
+    ],
+    "手": [
+      "⺘",
+      "手",
+      "扌",
+      "龵"
+    ],
+    "气": [
+      "气"
+    ],
+    "毛": [
+      "毛"
+    ],
+    "长": [
+      "⻑",
+      "⻒",
+      "⻓",
+      "長",
+      "镸",
+      "长"
+    ],
+    "片": [
+      "片"
+    ],
+    "斤": [
+      "斤"
+    ],
+    "爪": [
+      "⺤",
+      "⺥",
+      "爪",
+      "爫"
+    ],
+    "父": [
+      "父"
+    ],
+    "月": [
+      "⺝",
+      "月"
+    ],
+    "氏": [
+      "⺠",
+      "氏"
+    ],
+    "欠": [
+      "欠"
+    ],
+    "风": [
+      "⻛",
+      "風",
+      "风"
+    ],
+    "殳": [
+      "殳"
+    ],
+    "文": [
+      "文"
+    ],
+    "方": [
+      "方"
+    ],
+    "火": [
+      "⺣",
+      "火",
+      "灬",
+      "炏"
+    ],
+    "斗": [
+      "斗"
+    ],
+    "户": [
+      "户"
+    ],
+    "心": [
+      "⺖",
+      "⺗",
+      "心",
+      "忄"
+    ],
+    "毋": [
+      "⺟",
+      "毋",
+      "母"
+    ],
+    "示": [
+      "⺬",
+      "⺭",
+      "示",
+      "礻"
+    ],
+    "甘": [
+      "甘"
+    ],
+    "石": [
+      "石"
+    ],
+    "龙": [
+      "⻯",
+      "⻰",
+      "龍",
+      "龙"
+    ],
+    "业": [
+      "业"
+    ],
+    "目": [
+      "⺫",
+      "目"
+    ],
+    "田": [
+      "田"
+    ],
+    "罒": [
+      "⺱",
+      "⺲",
+      "⺵",
+      "网",
+      "罒",
+      "罓"
+    ],
+    "皿": [
+      "皿"
+    ],
+    "生": [
+      "生"
+    ],
+    "矢": [
+      "矢"
+    ],
+    "禾": [
+      "禾"
+    ],
+    "白": [
+      "白"
+    ],
+    "瓜": [
+      "瓜"
+    ],
+    "鸟": [
+      "⻦",
+      "鳥",
+      "鸟"
+    ],
+    "疒": [
+      "疒"
+    ],
+    "立": [
+      "立"
+    ],
+    "穴": [
+      "穴"
+    ],
+    "疋": [
+      "⺪",
+      "疋",
+      "𤴔"
+    ],
+    "皮": [
+      "皮"
+    ],
+    "癶": [
+      "癶"
+    ],
+    "矛": [
+      "矛"
+    ],
+    "耒": [
+      "耒"
+    ],
+    "老": [
+      "⺹",
+      "老",
+      "耂"
+    ],
+    "耳": [
+      "耳"
+    ],
+    "臣": [
+      "臣"
+    ],
+    "覀": [
+      "⻃",
+      "⻄",
+      "襾",
+      "西",
+      "覀"
+    ],
+    "而": [
+      "而"
+    ],
+    "页": [
+      "⻚",
+      "頁",
+      "页"
+    ],
+    "至": [
+      "至"
+    ],
+    "虍": [
+      "⻁",
+      "虍",
+      "虎"
+    ],
+    "虫": [
+      "虫"
+    ],
+    "肉": [
+      "⺼",
+      "肉"
+    ],
+    "缶": [
+      "⺴",
+      "缶"
+    ],
+    "舌": [
+      "舌"
+    ],
+    "竹": [
+      "⺮",
+      "竹",
+      "𥫗"
+    ],
+    "臼": [
+      "⺽",
+      "臼",
+      "𦥑"
+    ],
+    "自": [
+      "自"
+    ],
+    "血": [
+      "血"
+    ],
+    "舟": [
+      "舟"
+    ],
+    "色": [
+      "色"
+    ],
+    "齐": [
+      "⻫",
+      "⻬",
+      "齊",
+      "齐"
+    ],
+    "衣": [
+      "⻂",
+      "衣",
+      "衤"
+    ],
+    "羊": [
+      "⺶",
+      "⺷",
+      "⺸",
+      "羊",
+      "𦍌"
+    ],
+    "米": [
+      "米"
+    ],
+    "聿": [
+      "⺺",
+      "⺻",
+      "聿",
+      "肀"
+    ],
+    "艮": [
+      "艮"
+    ],
+    "羽": [
+      "羽"
+    ],
+    "糸": [
+      "⺯",
+      "⺰",
+      "糸",
+      "糹",
+      "纟"
+    ],
+    "麦": [
+      "⻨",
+      "麥",
+      "麦"
+    ],
+    "走": [
+      "走"
+    ],
+    "赤": [
+      "赤"
+    ],
+    "豆": [
+      "豆"
+    ],
+    "酉": [
+      "酉"
+    ],
+    "辰": [
+      "辰"
+    ],
+    "豕": [
+      "豕"
+    ],
+    "卤": [
+      "⻧",
+      "卤",
+      "鹵"
+    ],
+    "里": [
+      "里"
+    ],
+    "足": [
+      "⻊",
+      "足",
+      "𧾷"
+    ],
+    "邑": [
+      "⻏",
+      "邑"
+    ],
+    "身": [
+      "身"
+    ],
+    "釆": [
+      "釆"
+    ],
+    "谷": [
+      "谷"
+    ],
+    "豸": [
+      "豸"
+    ],
+    "龟": [
+      "⻳",
+      "龜",
+      "龟"
+    ],
+    "角": [
+      "⻆",
+      "⻇",
+      "角"
+    ],
+    "言": [
+      "⻈",
+      "言",
+      "訁",
+      "讠"
+    ],
+    "辛": [
+      "辛"
+    ],
+    "青": [
+      "⻘",
+      "靑",
+      "青",
+      "龶"
+    ],
+    "龺": [
+      "龺"
+    ],
+    "雨": [
+      "⻗",
+      "雨"
+    ],
+    "非": [
+      "非"
+    ],
+    "齿": [
+      "⻭",
+      "⻮",
+      "齒",
+      "齿"
+    ],
+    "黾": [
+      "⻪",
+      "黽",
+      "黾"
+    ],
+    "隹": [
+      "隹"
+    ],
+    "阜": [
+      "⻕",
+      "⻖",
+      "阜"
+    ],
+    "金": [
+      "⻐",
+      "金",
+      "釒",
+      "钅"
+    ],
+    "鱼": [
+      "⻥",
+      "魚",
+      "鱼"
+    ],
+    "隶": [
+      "隶"
+    ],
+    "革": [
+      "革"
+    ],
+    "面": [
+      "面"
+    ],
+    "韭": [
+      "韭"
+    ],
+    "骨": [
+      "⻣",
+      "骨"
+    ],
+    "香": [
+      "香"
+    ],
+    "鬼": [
+      "⻤",
+      "鬼"
+    ],
+    "食": [
+      "⻝",
+      "⻞",
+      "⻟",
+      "⻠",
+      "食",
+      "飠",
+      "饣"
+    ],
+    "音": [
+      "音"
+    ],
+    "首": [
+      "⻡",
+      "首"
+    ],
+    "髟": [
+      "髟"
+    ],
+    "鬲": [
+      "鬲"
+    ],
+    "鬥": [
+      "鬥"
+    ],
+    "高": [
+      "高"
+    ],
+    "黄": [
+      "⻩",
+      "黃",
+      "黄"
+    ],
+    "麻": [
+      "麻"
+    ],
+    "鹿": [
+      "鹿"
+    ],
+    "鼎": [
+      "鼎"
+    ],
+    "黑": [
+      "黑"
+    ],
+    "黍": [
+      "黍"
+    ],
+    "鼓": [
+      "鼓"
+    ],
+    "鼠": [
+      "鼠"
+    ],
+    "鼻": [
+      "鼻"
+    ],
+    "龠": [
+      "龠"
+    ]
+  }
+}

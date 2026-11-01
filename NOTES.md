@@ -32,15 +32,24 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 - 数据：`tools/extract-dict.mjs` 产出基础字表 `strokes/dict.json`（20,945 字，约 639KB）、
   扩展包 `dict-ext-a.json`（6,561 字，约 196KB）、`dict-ext-b.json`（42,720 字，约 1,145KB）
   和 `dict-manifest.json`（各档字数）。数组与 `chars` 按下标一一对齐：
-  `pinyin` / `pinyinSearch`（去声调小写）/ `radical`（字形部首，如 氵艹扌）/
+  `pinyin` / `pinyinSearch`（去声调小写）/ `radical`（字形附形，如 ⺈氵扌）/
+  `radicalMains`（规范主部首，如 刀水手）/ `radicalSources`（0 = GF 0012，1 = 康熙）/
   `strokeCounts` / `hasStrokes` / `tghz`（规范级别 1/2/3/0）
-  - 现有 9,574 字沿用 `meta.json` 的 MMAH 字典值（多音字、课本部首更完整）；
-  - 其余 11,371 字从 Unihan 16.0.0 补：`kMandarin`（拼音）、`kRSUnicode`
-    （部首编号，经 `CJKRadicals.txt` 转成 龍 这样的部首字）、`kTotalStrokes`；
+  - 拼音：现有 9,574 字沿用 `meta.json` 的 MMAH 字典值（多音字更完整）；
+  - 部首：CJK 基本区全部按 **GF 0012-2009《GB13000.1字符集汉字部首归部规范》**
+    （201 主部首 + 99 附形）归部，数据在 `tools/data/radicals/gf0012.tsv`，
+    生成/复核流程见该目录 README；扩展 A/B 区不在该规范范围，继续用
+    Unihan `kRSUnicode` 的康熙部首，`radicalSources` 标 1；
+  - 其余 11,371 字从 Unihan 16.0.0 补拼音/笔画：`kMandarin`（拼音）、
+    `kTotalStrokes`（笔画数），部首仍走 GF 0012；
   - 范围 U+4E00–U+9FA5 共 20,902 字，后面保留原字库 43 个部首补充/扩展 A 部件字；
   - 扩展 A 区 U+3400–U+4DBF（去掉与基础区重复的 31 字）、扩展 B 区
     U+20000–U+2A6DF 只补元数据，`hasStrokes` 全为 0；
   - 19 字上游本来就没有拼音（兙兡嗧…），不编造；搜索按汉字仍可命中
+  - 部首显示：详情页 `字形附形（主部首）`，如 `⺈（刀）`、`氵（水）`；
+    筛选按主部首分组，标签取该组里出现最多的附形，如 `水（氵）`、`手（扌）`
+  - 金标用例（改数据后先跑 verify-data）：兔→刀、免→刀、争→刀、化→人、
+    军→冖、冬→夂、去→土、意→音、居→尸、电→田、彬→木、赣→音、闻→门、颖→页
 - **字库范围三档**：设置页两个开关（累加），加载器里对应 tier 0/1/2：
   - tier 0（默认，全关）9,574 字，只放出 `hasStrokes=1` 的字；
   - tier 1（扩展字库）27,506 字 = 基础区 20,945 + 扩展 A 6,561；

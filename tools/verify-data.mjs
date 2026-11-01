@@ -56,6 +56,21 @@ if (!fs.existsSync(dictPath)) {
   const dictSet = new Set(dict.chars);
   if (dictSet.size !== dict.count) fail(`dict.chars 有重复：${dict.count - dictSet.size} 个`);
 
+  // 主部首/来源：0 = GF 0012，1 = 康熙/Unihan；扩展区应全为 1
+  const mains = dict.radicalMains ?? [];
+  const sources = typeof dict.radicalSources === 'string' ? dict.radicalSources : '';
+  if (mains.length !== dict.count) fail(`dict.radicalMains 长度 ${mains.length} ≠ count ${dict.count}`);
+  if (sources.length !== dict.count) fail(`dict.radicalSources 长度 ${sources.length} ≠ count ${dict.count}`);
+  let gfRadicals = 0;
+  for (let i = 0; i < dict.count; i++) {
+    if (!mains[i]) fail(`「${dict.chars[i]}」缺主部首`);
+    if (sources[i] === '0') {
+      gfRadicals++;
+    } else if (sources[i] !== '1') {
+      fail(`「${dict.chars[i]}」部首来源异常：${sources[i]}`);
+    }
+  }
+
   // 基本区必须一字不缺（这是「2 万多字」的口径）
   let missingBase = 0;
   for (let cp = 0x4e00; cp <= 0x9fa5; cp++) {
@@ -103,6 +118,28 @@ if (!fs.existsSync(dictPath)) {
     fail(`dict 中有分笔数据的字 ${dictStrokeSet.size} ≠ 分片字数 ${index.chars.length}`);
   }
 
+  // GF 0012 金标：归部 + 显示附形都必须对上（防止 data 管线回退时悄悄改坏）
+  const GOLD = {
+    兔: ['刀', '⺈'], 免: ['刀', '⺈'], 争: ['刀', '⺈'], 化: ['人', '亻'],
+    元: ['一', '一'], 充: ['亠', '亠'], 克: ['十', '十'], 六: ['亠', '亠'],
+    冬: ['夂', '夂'], 军: ['冖', '冖'], 去: ['土', '土'], 意: ['音', '音'],
+    居: ['尸', '尸'], 电: ['田', '田'], 彬: ['木', '木'], 赣: ['音', '音'],
+    闻: ['门', '门'], 颖: ['页', '页'],
+  };
+  for (const [ch, [main, form]] of Object.entries(GOLD)) {
+    const i = dict.chars.indexOf(ch);
+    if (i < 0) {
+      fail(`金标「${ch}」不在 dict.json`);
+      continue;
+    }
+    if (dict.radicalMains[i] !== main) {
+      fail(`金标「${ch}」主部首 ${dict.radicalMains[i]} ≠ ${main}`);
+    }
+    if (dict.radicals[i] !== form) {
+      fail(`金标「${ch}」显示附形 ${dict.radicals[i]} ≠ ${form}`);
+    }
+  }
+
   const radicalKinds = new Set(dict.radicals).size;
   console.log(`dict.json：${dict.count} 字，分笔 ${dictStrokeSet.size}，仅元数据 ${dict.count - dictStrokeSet.size}，` +
     `部首 ${radicalKinds} 种，无拼音 ${pinyinMissing} 字，缺部首 ${radicalMissing} 字`);
@@ -141,6 +178,10 @@ if (!fs.existsSync(dictPath)) {
     }
     const t = typeof d.tghz === 'string' ? d.tghz : '';
     if (t.length !== d.count) fail(`${name}.tghz 长度 ${t.length} ≠ count ${d.count}`);
+    const mains = d.radicalMains ?? [];
+    const sources = typeof d.radicalSources === 'string' ? d.radicalSources : '';
+    if (mains.length !== d.count) fail(`${name}.radicalMains 长度 ${mains.length} ≠ count ${d.count}`);
+    if (sources.length !== d.count) fail(`${name}.radicalSources 长度 ${sources.length} ≠ count ${d.count}`);
     const seen = new Set();
     let noRadical = 0;
     let noStrokes = 0;
@@ -159,6 +200,8 @@ if (!fs.existsSync(dictPath)) {
         noRadical++;
         if (noRadical <= 5) fail(`${name} 的「${ch}」缺部首`);
       }
+      if (!mains[i]) fail(`${name} 的「${ch}」缺主部首`);
+      if (sources[i] !== '1') fail(`${name} 的「${ch}」部首来源应为康熙（1），实际 ${sources[i]}`);
       if (d.hasStrokes[i] !== 0) withGeometry++;
       if (!/^[a-z ]*$/.test(d.pinyinSearch[i])) fail(`${name} 的「${ch}」拼音搜索串异常`);
       if (d.pinyinSearch[i].length > 0 && d.pinyin[i].length === 0) {

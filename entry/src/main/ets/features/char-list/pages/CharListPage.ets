@@ -60,6 +60,46 @@ function isAsciiLetters(s: string): boolean {
   return s.trim().length > 0;
 }
 
+/** 批量查字最多取多少个不重复汉字（防止整段粘贴把网格撑爆） */
+const BATCH_MAX: number = 100;
+
+/** 汉字码点范围：与字库三档一致，扩展 B 是代理对 */
+function isHanCodePoint(cp: number): boolean {
+  return (cp >= 0x3400 && cp <= 0x4dbf) ||
+    (cp >= 0x4e00 && cp <= 0x9fff) ||
+    (cp >= 0xf900 && cp <= 0xfaff) ||
+    (cp >= 0x20000 && cp <= 0x2a6df);
+}
+
+/**
+ * 按码点拆出输入里的汉字，标点/字母/空白直接忽略。
+ * **不能用 split('')**：扩展 B 的字是一个代理对，拆开就毁了。
+ */
+function splitHanChars(s: string): string[] {
+  const out: string[] = [];
+  let i: number = 0;
+  while (i < s.length) {
+    const cp: number = s.codePointAt(i) as number;
+    if (isHanCodePoint(cp)) {
+      // 代理对取两位；BMP 取一位。不用 String.fromCodePoint，ArkTS 兼容面更稳。
+      out.push(cp > 0xffff ? s.substring(i, i + 2) : s[i]);
+      i += cp > 0xffff ? 2 : 1;
+    } else {
+      i += 1;
+    }
+  }
+  return out;
+}
+
+/** 主部首；老数据没有 radicalMain 时退回字形写法，保证旧包还能用 */
+function radicalMainOf(meta: CharMeta | undefined): string {
+  if (meta === undefined) {
+    return '';
+  }
+  const main: string = meta.radicalMain;
+  return main !== undefined && main.length > 0 ? main : meta.radical;
+}
+
 /**
  * 汉字列表页：搜索（汉字 / 拼音全拼）+ 筛选（部首 / 笔画数）+ 六列网格。
  */
@@ -83,15 +123,24 @@ export struct CharListPage {
 
   private allChars: string[] = [];
   private counts: number[] = [];
-  /** 部首（按字数降序）与其字数 */
+  /** 主部首（按字数降序）与其字数 */
   private radicalList: string[] = [];
   private radicalCounts: Map<string, number> = new Map();
+  /** 主部首 → 展示标签，如 水（氵）、手（扌） */
+  private mainLabels: Map<string, string> = new Map();
   /** 每个笔画数各有多少字（筛选面板里显示） */
   private strokeCountMap: Map<number, number> = new Map();
   /** 规范级别各有多少字（'0'–'3'） */
   private tghzCounts: Map<string, number> = new Map();
   /** 必须是 @State：加载完成晚于首帧，普通成员不会触发这一行的重算 */
   @State strokeChoices: number[] = [];
+  /** 批量查字：去重后的输入顺序；set 给 matchesKeyword 做 O(1) 判断 */
+  private batchOrder: string[] = [];
+  private batchSet: Set<string> = new Set<string>();
+  private batchUniqueCount: number = 0;
+  @State batchTruncated: boolean = false;
+  @State batchInfo: string = '';
+  @State batchMissing: string[] = [];
   private source: CharListSource = new CharListSource();
   /** 深浅模式切换时重建（颜色 getter 重新求值） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
@@ -172,6 +221,10 @@ export struct CharListPage {
     if (kwRaw.length === 0) {
       return true;
     }
+    // 批量查字：只认输入里出现过的字，按字面命中
+    if (this.batchSet.size > 0) {
+      return this.batchSet.has(ch);
+    }
     if (byPinyin) {
       const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(ch);
       const search: string = meta === undefined ? '' : meta.pinyinSearch;
@@ -183,6 +236,51 @@ export struct CharListPage {
       return false;
     }
     return ch.indexOf(kwRaw) >= 0;
+  }
+
+  private isBatchMode(): boolean {
+    return this.batchSet.size > 0;
+  }
+
+  /** 输入 ≥2 个汉字时进入批量模式：去重、保序、封顶 */
+  private enterBatch(han: string[]): void {
+    const seen: Set<string> = new Set<string>();
+    const order: string[] = [];
+    for (const ch of han) {
+      if (!seen.has(ch)) {
+        seen.add(ch);
+        order.push(ch);
+      }
+    }
+    this.batchUniqueCount = order.length;
+    this.batchTruncated = order.length > BATCH_MAX;
+    this.batchOrder = order.slice(0, BATCH_MAX);
+    this.batchSet = new Set<string>(this.batchOrder);
+    this.batchMissing = [];
+    this.batchInfo = '';
+  }
+
+  private leaveBatch(): void {
+    this.batchOrder = [];
+    this.batchSet = new Set<string>();
+    this.batchUniqueCount = 0;
+    this.batchTruncated = false;
+    this.batchMissing = [];
+    this.batchInfo = '';
+  }
+
+  private updateBatchInfo(inputCount: number, found: number, missing: string[]): void {
+    const parts: string[] = [`输入 ${inputCount} 字`, `找到 ${found} 字`];
+    if (this.batchUniqueCount < inputCount) {
+      parts.push(`重复 ${inputCount - this.batchUniqueCount} 字已合并`);
+    }
+    if (missing.length > 0) {
+      parts.push(`未收录 ${missing.length} 字`);
+    }
+    if (this.batchTruncated) {
+      parts.push(`只取前 ${BATCH_MAX} 个`);
+    }
+    this.batchInfo = parts.join(' · ');
   }
 
   /**
@@ -197,6 +295,7 @@ export struct CharListPage {
     const loader: StrokeDataLoader = StrokeDataLoader.get();
 
     const radicalCounter: Map<string, number> = new Map();
+    const formCounter: Map<string, Map<string, number>> = new Map();
     const strokeCounter: Map<number, number> = new Map();
     const tghzCounter: Map<string, number> = new Map();
     let maxStrokes: number = 0;
@@ -207,18 +306,24 @@ export struct CharListPage {
         continue;
       }
       const meta: CharMeta | undefined = loader.getMeta(ch);
-      const radical: string = meta === undefined ? '' : meta.radical;
+      const main: string = radicalMainOf(meta);
+      const form: string = meta === undefined ? '' : meta.radical;
       const strokes: number = this.counts[i];
       const level: string = `${loader.getTghzLevel(ch)}`;
 
       // 三组条件各自算 facet：每个面板只受另外两个面板约束
       const passStroke: boolean = this.filterStrokes === 0 || strokes === this.filterStrokes;
-      const passRadical: boolean = this.filterRadical.length === 0 || radical === this.filterRadical;
+      const passRadical: boolean = this.filterRadical.length === 0 || main === this.filterRadical;
       const passTghz: boolean = this.filterTghz.length === 0 || level === this.filterTghz;
 
       if (passStroke && passTghz) {
-        if (radical.length > 0) {
-          radicalCounter.set(radical, (radicalCounter.get(radical) ?? 0) + 1);
+        if (main.length > 0) {
+          radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
+          const forms: Map<string, number> = formCounter.get(main) ?? new Map<string, number>();
+          if (form.length > 0) {
+            forms.set(form, (forms.get(form) ?? 0) + 1);
+          }
+          formCounter.set(main, forms);
         }
       }
       if (passRadical && passTghz) {
@@ -233,8 +338,8 @@ export struct CharListPage {
     }
 
     const radicals: string[] = [];
-    radicalCounter.forEach((count: number, radical: string) => {
-      radicals.push(radical);
+    radicalCounter.forEach((count: number, main: string) => {
+      radicals.push(main);
     });
     radicals.sort((a: string, b: string) => {
       const d: number = (radicalCounter.get(b) ?? 0) - (radicalCounter.get(a) ?? 0);
@@ -242,6 +347,25 @@ export struct CharListPage {
     });
     this.radicalList = radicals;
     this.radicalCounts = radicalCounter;
+
+    // 每个主部首挑一个出现最多的字形做标签：水（氵）、手（扌）
+    const labels: Map<string, string> = new Map();
+    radicals.forEach((main: string) => {
+      const forms: Map<string, number> | undefined = formCounter.get(main);
+      let best: string = '';
+      let bestCount: number = 0;
+      if (forms !== undefined) {
+        forms.forEach((count: number, form: string) => {
+          if (count > bestCount) {
+            best = form;
+            bestCount = count;
+          }
+        });
+      }
+      // 阝 分不清左耳/右耳，只显示主部首，避免「阜（阝）」「邑（阝）」看起来一样
+      labels.set(main, best.length > 0 && best !== main && best !== '阝' ? `${main}（${best}）` : main);
+    });
+    this.mainLabels = labels;
 
     const choices: number[] = [];
     for (let n = 1; n <= maxStrokes; n++) {
@@ -261,9 +385,38 @@ export struct CharListPage {
 
   private applyFilter(): void {
     const kwRaw: string = this.keyword.trim();
+    const han: string[] = splitHanChars(kwRaw);
+    const batch: boolean = han.length >= 2;
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+
+    if (batch) {
+      this.enterBatch(han);
+      // 批量查字是精确查字：不叠加上一次的部首/笔画/规范筛选，
+      // 否则用户粘贴一串字后会被旧条件悄悄吃掉一部分。
+      this.filterRadical = '';
+      this.filterStrokes = 0;
+      this.filterTghz = '';
+      const list: string[] = [];
+      const missing: string[] = [];
+      for (const ch of this.batchOrder) {
+        const meta: CharMeta | undefined = loader.getMeta(ch);
+        if (meta === undefined && !loader.hasStrokeData(ch)) {
+          // 基本区字即使当前 tier 0 不在可见表里，也允许查；扩展 A/B 未加载时这里查不到
+          missing.push(ch);
+          continue;
+        }
+        list.push(ch);
+      }
+      this.batchMissing = missing;
+      this.shownCount = list.length;
+      this.updateBatchInfo(han.length, list.length, missing);
+      this.source.reload(list);
+      return;
+    }
+
+    this.leaveBatch();
     const py: string = normalizeSearch(kwRaw);
     const byPinyin: boolean = isAsciiLetters(kwRaw);
-    const loader: StrokeDataLoader = StrokeDataLoader.get();
 
     // 先联动重算两个选择器，再筛列表
     this.refreshFacets();
@@ -273,7 +426,7 @@ export struct CharListPage {
       const ch: string = this.allChars[i];
       if (this.filterRadical.length > 0) {
         const meta: CharMeta | undefined = loader.getMeta(ch);
-        if (meta === undefined || meta.radical !== this.filterRadical) {
+        if (radicalMainOf(meta) !== this.filterRadical) {
           continue;
         }
       }
@@ -318,6 +471,21 @@ export struct CharListPage {
     return '未收入';
   }
 
+  /** 主部首的完整标签：水（氵）；没有附形时就是主部首本身 */
+  private radicalLabel(main: string): string {
+    return this.mainLabels.get(main) ?? main;
+  }
+
+  /** 标签里的字形部分（氵），给筛选面板的小字用 */
+  private radicalForm(main: string): string {
+    const label: string = this.radicalLabel(main);
+    const open: number = label.indexOf('（');
+    if (open < 0 || !label.endsWith('）')) {
+      return '';
+    }
+    return label.substring(open + 1, label.length - 1);
+  }
+
   private tghzShortName(key: string): string {
     if (key === '1') {
       return '一级';
@@ -334,7 +502,7 @@ export struct CharListPage {
   build() {
     Column() {
       // 搜索：一条写下划线的“书写行”，不是胶囊搜索框
-      TextInput({ placeholder: '查字 / 拼音（如 miao）', text: this.keyword })
+      TextInput({ placeholder: '查字 / 拼音 / 多个汉字（如 兔子）', text: this.keyword })
         .width('100%')
         .constraintSize({ maxWidth: this.listW() })
         .height(46)
@@ -349,10 +517,11 @@ export struct CharListPage {
         .cancelButton({ style: CancelButtonStyle.INPUT })
         .border({ width: { bottom: 1.5 }, color: AppConstants.COLOR_HAIRLINE })
 
+      if (!this.isBatchMode()) {
       // 筛选条：部首 + 笔画数（横向滚动）
       Scroll() {
         Row() {
-          Text(this.filterRadical.length > 0 ? `部首 ${this.filterRadical}` : '部首 ▾')
+          Text(this.filterRadical.length > 0 ? `部首 ${this.radicalLabel(this.filterRadical)}` : '部首 ▾')
             .fontSize(13)
             .fontColor(this.filterRadical.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
             .backgroundColor(this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
@@ -410,6 +579,16 @@ export struct CharListPage {
       .width('100%')
       .constraintSize({ maxWidth: this.listW() })
       .margin({ bottom: 8 })
+      }
+
+      if (this.isBatchMode()) {
+        Text(this.batchInfo)
+          .fontSize(12)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .width('100%')
+          .constraintSize({ maxWidth: this.listW() })
+          .padding({ left: 2, bottom: 6 })
+      }
 
       if (this.loading) {
         Column() {
@@ -425,10 +604,11 @@ export struct CharListPage {
       } else if (this.shownCount === 0) {
         // 空结果：给一句指路的，不摆空网格
         Column() {
-          Text('没找到这个字')
+          Text(this.isBatchMode() ? '这些字都没有收录' : '没找到这个字')
             .fontSize(16)
             .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-          Text('换个拼音拼法，或把部首、笔画的条件去掉再试')
+          Text(this.isBatchMode() ? '检查一下有没有打错，或到设置里打开扩展字库' :
+            '换个拼音拼法，或把部首、笔画的条件去掉再试')
             .fontSize(13)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
             .margin({ top: 8 })
@@ -551,7 +731,9 @@ export struct CharListPage {
                 Text(r)
                   .fontSize(24)
                   .fontColor(this.filterRadical === r ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
-                Text(`${this.radicalCounts.get(r) ?? 0}`)
+                Text(this.radicalForm(r).length > 0 ?
+                  `${this.radicalForm(r)} · ${this.radicalCounts.get(r) ?? 0}` :
+                  `${this.radicalCounts.get(r) ?? 0}`)
                   .fontSize(10)
                   .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
               }
@@ -645,7 +827,8 @@ export struct CharListPage {
     if (kw.length === 0) {
       return this.radicalList;
     }
-    return this.radicalList.filter((r: string) => r.indexOf(kw) >= 0);
+    return this.radicalList.filter((r: string) =>
+      r.indexOf(kw) >= 0 || this.radicalLabel(r).indexOf(kw) >= 0);
   }
 
   /**

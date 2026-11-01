@@ -26,6 +26,8 @@ const CACHE = path.join(ROOT, 'tools/.cache/mmah-dictionary.txt');
 const INDEX = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes/index.json');
 const OUT = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes/meta.json');
 const LIC_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/licenses');
+const GF0012 = path.join(ROOT, 'tools/data/radicals/gf0012.tsv');
+const GF0011_GROUPS = path.join(ROOT, 'tools/data/radicals/gf0011-groups.json');
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const log = (m) => console.log(`[meta] ${m}`);
@@ -59,11 +61,53 @@ for (const line of loadDictionary().trim().split('\n')) {
   dict.set(rec.character, rec);
 }
 
+/**
+ * GF 0012 归部表（char\tmain\tform\t……）。
+ * 没有这张表时退回 MMAH 的康熙部首，并在 radicalSources 里标 1；
+ * 有表时 9,574 字用规范值，radicalSources 标 0。
+ */
+function loadGf0012() {
+  const map = new Map();
+  if (!fs.existsSync(GF0012)) {
+    log(`没有 ${path.relative(ROOT, GF0012)}，部首退回 MMAH/康熙口径`);
+    return map;
+  }
+  for (const line of fs.readFileSync(GF0012, 'utf8').trim().split('\n')) {
+    if (!line || line.startsWith('#')) {
+      continue;
+    }
+    const cols = line.split('\t');
+    if (cols[0] === 'char' || cols.length < 3 || !cols[0] || !cols[1] || !cols[2]) {
+      continue;
+    }
+    // conflict/missing 的先不用；medium 且归部有变化的也先不用：
+    // 宁可退回康熙，也不要把 OCR 没把握的改动写进发布包。
+    const confidence = cols[4] ?? '';
+    const changed = cols[7] === '1';
+    if (confidence === 'conflict' || confidence === 'missing' ||
+        confidence === 'strokemismatch' || confidence === 'proxymismatch' || (confidence === 'medium' && changed)) {
+      continue;
+    }
+    map.set(cols[0], { main: cols[1], form: cols[2], confidence });
+  }
+  return map;
+}
+
+const gf0012 = loadGf0012();
+// 康熙/MMAH 的旧写法也要尽量归到 GF 0011 主部首，筛选分组才一致（氵→水、亻→人）
+const formToMain = new Map();
+if (fs.existsSync(GF0011_GROUPS)) {
+  const groups = JSON.parse(fs.readFileSync(GF0011_GROUPS, 'utf8'));
+  for (const [form, main] of Object.entries(groups.formToMain)) formToMain.set(form, main);
+}
 const pinyin = [];
 const pinyinSearch = [];
 const radicals = [];
+const radicalMains = [];
+const radicalSources = [];
 let missing = 0;
 let noPinyin = 0;
+let gfCovered = 0;
 
 // MMAH 的首读音不总是日常最常用读音（如 肋 lē、杠 gāng）。
 // 这几个字按常用读音重排，第二个读音仍保留，搜索也能匹配。
@@ -112,6 +156,8 @@ for (const ch of chars) {
     pinyin.push('');
     pinyinSearch.push('');
     radicals.push('');
+    radicalMains.push('');
+    radicalSources.push('1');
     continue;
   }
   const replace = PINYIN_REPLACES.get(ch);
@@ -121,21 +167,45 @@ for (const ch of chars) {
   if (py.length === 0) noPinyin++;
   pinyin.push(py);
   pinyinSearch.push(readings.map(stripTone).join(' '));
-  radicals.push(rec.radical || '');
+  const gf = gf0012.get(ch);
+  if (gf !== undefined) {
+    radicals.push(gf.form);
+    radicalMains.push(gf.main);
+    radicalSources.push('0');
+    gfCovered++;
+  } else {
+    const oldForm = rec.radical || '';
+    radicals.push(oldForm);
+    radicalMains.push(formToMain.get(oldForm) ?? oldForm);
+    radicalSources.push('1');
+  }
 }
 
 if (missing > 0) {
   throw new Error(`有 ${missing} 个字在字典里找不到，字表与字典不匹配，检查数据源`);
 }
+for (const [name, arr] of [['pinyin', pinyin], ['pinyinSearch', pinyinSearch],
+  ['radicals', radicals], ['radicalMains', radicalMains], ['radicalSources', radicalSources]]) {
+  if (arr.length !== chars.length) {
+    throw new Error(`meta 数组长度不一致：${name}=${arr.length}，chars=${chars.length}`);
+  }
+}
+if (gfCovered !== chars.length) {
+  log(`GF 0012 覆盖 ${gfCovered}/${chars.length} 字，其余 ${chars.length - gfCovered} 字沿用 MMAH 康熙部首`);
+}
 
 fs.writeFileSync(OUT, JSON.stringify({
-  meta: `Pinyin/radical from Make Me a Hanzi dictionary.txt (Unihan/CJKlib derived, LGPL-3.0-or-later), extracted ${TODAY} by tools/extract-meta.mjs. See licenses/DICTIONARY-NOTICE.txt and licenses/LGPL.txt.`,
+  meta: `Pinyin from Make Me a Hanzi dictionary.txt (Unihan/CJKlib derived, LGPL-3.0-or-later); ` +
+    `radicals from GF 0012-2009 for ${gfCovered} chars (form + main), MMAH/Kangxi fallback for the rest. ` +
+    `Extracted ${TODAY} by tools/extract-meta.mjs. See licenses/DICTIONARY-NOTICE.txt and licenses/LGPL.txt.`,
   generated: TODAY,
   count: chars.length,
   chars,
   pinyin,
   pinyinSearch,
   radicals,
+  radicalMains,
+  radicalSources: radicalSources.join(''),
 }));
 
 // DICTIONARY-NOTICE.txt 由 tools/extract-dict.mjs 统一生成（含扩展字库与规范级别说明），

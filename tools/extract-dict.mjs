@@ -53,6 +53,8 @@ const MANIFEST_OUT = path.join(STROKES_DIR, 'dict-manifest.json');
 const TGHZ_LEVEL1 = path.join(ROOT, 'tools/data/tghz-level-1.txt');
 const TGHZ_LEVEL2 = path.join(ROOT, 'tools/data/tghz-level-2.txt');
 const LIC_DIR = path.join(ROOT, 'entry/src/main/resources/rawfile/licenses');
+const GF0012 = path.join(ROOT, 'tools/data/radicals/gf0012.tsv');
+const GF0011_GROUPS = path.join(ROOT, 'tools/data/radicals/gf0011-groups.json');
 const TODAY = new Date().toISOString().slice(0, 10);
 
 /** 《通用规范汉字表》三级字数（2013 年公布） */
@@ -240,6 +242,7 @@ function collectRange(start, end, skip, tables) {
   const pinyin = [];
   const pinyinSearch = [];
   const radicals = [];
+  const radicalMains = [];
   const strokeCounts = [];
   const levels = [];
   const noPinyin = [];
@@ -271,16 +274,18 @@ function collectRange(start, end, skip, tables) {
     pinyin.push(py);
     pinyinSearch.push(stripTone(py));
     radicals.push(radical);
+    radicalMains.push(tables.formToMain.get(radical) ?? radical); // 扩展 A/B：康熙部，能并组就并到 GF 0011 主部首
     strokeCounts.push(strokes);
     levels.push(String(tables.tghz.get(ch) ?? 0));
   }
-  return { chars, pinyin, pinyinSearch, radicals, strokeCounts, levels, noPinyin, skipped };
+  return { chars, pinyin, pinyinSearch, radicals, radicalMains, strokeCounts, levels, noPinyin, skipped };
 }
 
 /** 扩展包自检：数组对齐、无重复、拼音搜索串合法 */
 function checkPack(label, table) {
   const n = table.chars.length;
-  for (const arr of [table.pinyin, table.pinyinSearch, table.radicals, table.strokeCounts, table.levels]) {
+  for (const arr of [table.pinyin, table.pinyinSearch, table.radicals,
+    table.radicalMains, table.strokeCounts, table.levels]) {
     if (arr.length !== n) {
       throw new Error(`${label}数组长度不一致：${arr.length} != ${n}`);
     }
@@ -314,10 +319,48 @@ function writePack(file, tier, start, end, table, note) {
     pinyin: table.pinyin,
     pinyinSearch: table.pinyinSearch,
     radicals: table.radicals,
+    radicalMains: table.radicalMains,
+    // 扩展区不在 GF 0012 范围：1 = Unihan 康熙部首
+    radicalSources: new Array(table.chars.length).fill('1').join(''),
     strokeCounts: table.strokeCounts,
     hasStrokes: new Array(table.chars.length).fill(0),
     tghz: table.levels.join('')
   }));
+}
+
+/** GF 0012 归部表：char → { main, form }。没有表时全部退回 Unihan 康熙部首。 */
+function loadGf0012() {
+  const map = new Map();
+  if (!fs.existsSync(GF0012)) {
+    log(`没有 ${path.relative(ROOT, GF0012)}，基本区部首沿用 Unihan 康熙口径`);
+    return map;
+  }
+  for (const line of fs.readFileSync(GF0012, 'utf8').trim().split('\n')) {
+    if (!line || line.startsWith('#')) {
+      continue;
+    }
+    const cols = line.split('\t');
+    if (cols[0] === 'char' || cols.length < 3 || !cols[0] || !cols[1] || !cols[2]) {
+      continue;
+    }
+    const confidence = cols[4] ?? '';
+    const changed = cols[7] === '1';
+    if (confidence === 'conflict' || confidence === 'missing' ||
+        confidence === 'strokemismatch' || confidence === 'proxymismatch' || (confidence === 'medium' && changed)) {
+      continue;
+    }
+    map.set(cols[0], { main: cols[1], form: cols[2], confidence });
+  }
+  return map;
+}
+
+/** GF 0011 写法→主部首；旧康熙/附形都尽量并到同一组（氵→水、亻→人） */
+function loadFormToMain() {
+  const map = new Map();
+  if (!fs.existsSync(GF0011_GROUPS)) return map;
+  const groups = JSON.parse(fs.readFileSync(GF0011_GROUPS, 'utf8'));
+  for (const [form, main] of Object.entries(groups.formToMain)) map.set(form, main);
+  return map;
 }
 
 function main() {
@@ -335,10 +378,15 @@ function main() {
       pinyin: meta.pinyin[i],
       pinyinSearch: meta.pinyinSearch[i],
       radical: meta.radicals[i],
+      // 新 meta.json 有这两列；老数据没有时退回「主部首 = 写法 / 康熙口径」
+      radicalMain: meta.radicalMains?.[i] ?? meta.radicals[i],
+      radicalSource: meta.radicalSources?.[i] ?? '1',
       strokeCount: index.strokeCounts[i]
     });
   }
   const hasStrokesSet = new Set(index.chars);
+  const gf0012 = loadGf0012();
+  const formToMain = loadFormToMain();
 
   const files = ensureUnihan();
   fetchTo(LICENSE_URL, files.license);
@@ -353,6 +401,8 @@ function main() {
   const pinyin = [];
   const pinyinSearch = [];
   const radicals = [];
+  const radicalMains = [];
+  const radicalSources = [];
   const strokeCounts = [];
   const hasStrokes = [];
   const tghzLevels = [];
@@ -371,6 +421,8 @@ function main() {
       pinyin.push(old.pinyin);
       pinyinSearch.push(old.pinyinSearch);
       radicals.push(old.radical);
+      radicalMains.push(old.radicalMain);
+      radicalSources.push(old.radicalSource);
       strokeCounts.push(old.strokeCount);
       hasStrokes.push(hasStrokesSet.has(ch) ? 1 : 0);
       continue;
@@ -387,7 +439,16 @@ function main() {
     const strokes = parseInt(rec.kTotalStrokes ?? '0', 10) || 0;
     pinyin.push(py);
     pinyinSearch.push(stripTone(py));
-    radicals.push(radical);
+    const gf = gf0012.get(ch);
+    if (gf !== undefined) {
+      radicals.push(gf.form);
+      radicalMains.push(gf.main);
+      radicalSources.push('0');
+    } else {
+      radicals.push(radical);
+      radicalMains.push(formToMain.get(radical) ?? radical); // Unihan 康熙部，能并组就并到 GF 0011 主部首
+      radicalSources.push('1');
+    }
     strokeCounts.push(strokes);
     hasStrokes.push(hasStrokesSet.has(ch) ? 1 : 0);
   }
@@ -410,6 +471,8 @@ function main() {
     pinyin.push(old.pinyin);
     pinyinSearch.push(old.pinyinSearch);
     radicals.push(old.radical);
+    radicalMains.push(old.radicalMain);
+    radicalSources.push(old.radicalSource);
     strokeCounts.push(old.strokeCount);
     hasStrokes.push(1);
     tghzLevels.push(String(tghz.get(ch) ?? 0));
@@ -432,12 +495,20 @@ function main() {
       throw new Error(`拼音搜索串异常：「${chars[i]}」${pinyinSearch[i]}`);
     }
   }
+  for (const [name, arr] of [['pinyin', pinyin], ['pinyinSearch', pinyinSearch],
+    ['radicals', radicals], ['radicalMains', radicalMains], ['radicalSources', radicalSources],
+    ['strokeCounts', strokeCounts], ['hasStrokes', hasStrokes], ['tghz', tghzLevels]]) {
+    if (arr.length !== total) {
+      throw new Error(`dict 数组长度不一致：${name}=${arr.length}，total=${total}`);
+    }
+  }
 
   fs.writeFileSync(OUT, JSON.stringify({
     meta: `Dictionary index for U+4E00-U+9FA5 plus ${extras.length} pre-existing CJK radical/Ext-A ` +
-      `characters (${total} chars). Pinyin/radical for the ${inherited} hanzi-writer-data characters ` +
+      `characters (${total} chars). Pinyin for the ${inherited} hanzi-writer-data characters ` +
       `from Make Me a Hanzi dictionary.txt (LGPL-3.0-or-later); the remaining ${fromUnihan} from ` +
       `Unihan ${UCD_VERSION} kMandarin/kRSUnicode/kTotalStrokes (Unicode License). ` +
+      `Radicals: GF 0012-2009 for the basic block (main + form), Unihan Kangxi for Ext A/B and extras. ` +
       `Generated ${TODAY} by tools/extract-dict.mjs.`,
     generated: TODAY,
     ucdVersion: UCD_VERSION,
@@ -446,13 +517,15 @@ function main() {
     pinyin,
     pinyinSearch,
     radicals,
+    radicalMains,
+    radicalSources: radicalSources.join(''),
     strokeCounts,
     hasStrokes,
     tghz: tghzLevels.join('')
   }));
 
   // 扩展包：与 dict.json 同构、不带分笔几何，供「设置 → 扩展字库」按需加载
-  const tables = { readings, irg, radicalMap, tghz };
+  const tables = { readings, irg, radicalMap, tghz, formToMain };
   const baseSet = new Set(chars);
   const extA = collectRange(EXT_A_START, EXT_A_END, baseSet, tables);
   const extB = collectRange(EXT_B_START, EXT_B_END, baseSet, tables);
@@ -489,36 +562,44 @@ function main() {
   fs.writeFileSync(path.join(LIC_DIR, 'DICTIONARY-NOTICE.txt'),
     `部首、拼音、笔画数与组词数据来源\n` +
     `================================\n\n` +
-    `一、现有 ${inherited} 字（有分笔笔顺数据的字）\n` +
-    `来源：Make Me a Hanzi 项目的 dictionary.txt\n` +
+    `一、拼音、笔画与字义（有分笔笔顺数据的 ${inherited} 字）\n` +
+    `拼音来源：Make Me a Hanzi 项目的 dictionary.txt\n` +
     `（github.com/skishore/makemeahanzi，其字典数据衍生自 Unihan 与 CJKlib）。\n` +
     `许可：LGPL-3.0-or-later。\n\n` +
-    `二、新增的 ${fromUnihan + extA.chars.length + extB.chars.length} 字（暂无分笔笔顺数据）\n` +
-    `来源：Unicode 字符数据库 Unihan ${UCD_VERSION}\n` +
+    `二、部首归部（CJK 基本区 U+4E00–U+9FA5）\n` +
+    `来源：GF 0012-2009《GB13000.1字符集汉字部首归部规范》\n` +
+    `（教育部、国家语委 2009 年发布，语文出版社）与 GF 0011-2009《汉字部首表》。\n` +
+    `本应用只使用规范的事实性归部结果，不复制规范正文、不随包分发规范原文。\n` +
+    `基本区优先采用 GF 0012：每个字存 radical（字里实际出现的附形，如 ⺈、氵、亻）和\n` +
+    `radicalMain（规范主部首，如 刀、水、人）；筛选取主部首，详情页显示「附形（主部首）」。\n` +
+    `OCR/人工复核未能可靠归部的字沿用康熙部，radicalSources 标 1；已核定的标 0。\n` +
+    `扩展 A/B 区与基本区外 ${extras.length} 个部首补充/扩展 A 部件字不在 GF 0012 范围，\n` +
+    `继续使用 Unihan kRSUnicode 的康熙部首，radicalSources 标 1。\n\n` +
+    `三、其余 ${fromUnihan + extA.chars.length + extB.chars.length} 字（暂无分笔笔顺数据）\n` +
+    `拼音与笔画数来源：Unicode 字符数据库 Unihan ${UCD_VERSION}\n` +
     `（www.unicode.org/Public/${UCD_VERSION}/ucd/），字段 kMandarin（拼音）、\n` +
-    `kRSUnicode（部首）、kTotalStrokes（笔画数）。\n` +
-    `  · CJK 基本区中原来没有的 ${fromUnihan} 字（U+4E00–U+9FA5）\n` +
+    `kRSUnicode（扩展区部首）、kTotalStrokes（笔画数）。\n` +
+    `  · CJK 基本区中原来没有的 ${fromUnihan} 字（U+4E00–U+9FA5，部首仍走 GF 0012）\n` +
     `  · 扩展 A 区 ${extA.chars.length} 字（U+3400–U+4DBF，已去掉与基本区重复的 ${extA.skipped} 字）\n` +
     `  · 扩展 B 区 ${extB.chars.length} 字（U+20000–U+2A6DF）\n` +
     `许可：Unicode License（可商用，须保留版权与许可声明）。\n` +
     `完整许可文本见同目录 UNICODE-LICENSE.txt。\n\n` +
-    `三、本应用中的改动\n` +
-    `${TODAY}，由 tools/extract-dict.mjs 抽取上述字段，把部首编号转换为部首字，\n` +
-    `合并为与字表对齐的 JSON 数组：\n` +
+    `四、本应用中的改动\n` +
+    `${TODAY}，由 tools/extract-dict.mjs 抽取上述字段，合并为与字表对齐的 JSON 数组：\n` +
     `  · strokes/dict.json：CJK 基本区 U+4E00–U+9FA5 共 ${total - extras.length} 字，\n` +
     `    后面保留原字库已有的 ${extras.length} 个部首补充/扩展 A 部件字；\n` +
     `  · strokes/dict-ext-a.json：扩展 A 区在基本区之外的 ${extA.chars.length} 字；\n` +
     `  · strokes/dict-ext-b.json：扩展 B 区 ${extB.chars.length} 字。\n` +
-    `扩展包只在用户主动打开「扩展字库」后才会加载；字段内容未改动。\n` +
-    `Unihan 与 Make Me a Hanzi 部分的改动同样按上述两份许可提供。\n\n` +
-    `四、通用规范汉字表级别\n` +
+    `扩展包只在用户主动打开「扩展字库」后才会加载。\n` +
+    `Unihan、Make Me a Hanzi 与 GF 0012 部分的改动同样按上述许可提供。\n\n` +
+    `五、通用规范汉字表级别\n` +
     `来源：教育部、国家语言文字工作委员会 2013 年公布的《通用规范汉字表》\n` +
     `（共 ${TGHZ_TOTAL} 字：一级 ${TGHZ_COUNTS[0]}、二级 ${TGHZ_COUNTS[1]}、三级 ${TGHZ_COUNTS[2]}）。\n` +
     `一级、二级字表见 tools/data/tghz-level-1.txt、tghz-level-2.txt；\n` +
     `三级字表由 Unihan kTGHZ2013 全集减去一级、二级得出，并与公开转录交叉核对。\n` +
     `字典包的 tghz 字段逐字记录 0–3，0 表示未收入该表。\n` +
     `该表是公开发布的国家语言文字规范，本应用只做事实性标注。\n\n` +
-    `五、简释与组词（一级字 3500 字）\n` +
+    `六、简释与组词（一级字 3500 字）\n` +
     `简释：本应用原创撰写，先由语言模型起草，再逐条人工审校；\n` +
     `不复制任何字典、词典的释义原文。\n` +
     `组词：用 jieba 中文分词词典（MIT 许可）的词语和词频辅助筛选常用词，\n` +
