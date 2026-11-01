@@ -1,7 +1,7 @@
 char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recovered	tghz	proxyMain
 一	一	一	一	一	conflict	127	7	0	一	0.6842	0	1	一
 万	一	一	艹	艹	proxymismatch	183	18	5	#	0.8895	0	1	一
-上	一	一	卜	卜	verified	127	8	3	卜	0.9139	0	1	一
+上	卜	卜	卜	卜	verified	127	8	3	卜	0.9139	0	1	一
 不	一	一	一	一	conflict	129	11	2	一	0.9186	0	1	一
 与	一	一	一	一	conflict	127	4	3	一	0.9857	0	1	一
 世	一	一	一	一	conflict	129	17	1	一	0.9755	0	1	一
@@ -16,7 +16,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 丸	丶	丶	丨	丨	proxymismatch	127	10	4	J	0.8828	0	1	丿
 为	丶	丶	日	日	proxymismatch	148	13	3	日	0.8567	0	1	丶
 主	丶	丶	一	一	proxymismatch	130	15	1	一	0.9628	0	1	丶
-丽	丶	丶	一	一	verified	215	28	0	#	0.8984	0	1	一
+丽	一	一	一	一	verified	215	28	0	#	0.8984	0	1	一
 举	丶	丶	山	山	proxymismatch	149	19	0	山	0.8632	0	1	丶
 乃	丿	丿	又	又	proxymismatch	128	28	5	又	0.79	0	1	丿
 久	丿	丿	丨	丨	proxymismatch	127	4	4	J	0.8479	0	1	丿
@@ -142,7 +142,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 光	儿	儿	土	土	proxymismatch	129	4	1	土	0.7816	0	1	儿
 克	十	十	十	十	verified	134	30	4	十	0.9988	0	1	十
 免	⺈	刀	刀	⺈	verified	136	17	5	刀	0.9889	0	1	刀
-兑	儿	儿	八	丷	verified	137	18	2	八	0.9956	0	1	八
+兑	丷	八	八	丷	verified	137	18	2	八	0.9956	0	1	八
 兔	⺈	刀	刀	⺈	verified	143	11	1	刀	0.98	0	1	刀
 党	儿	儿	儿	儿	conflict	156	8	2	儿	0.9957	0	1	儿
 兢	儿	儿	十	十	proxymismatch	193	25	0	十	0.9588	0	1	儿
@@ -166,7 +166,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 冉	冂	冂	丨	丨	proxymismatch	129	14	4	I	0.8013	0	1	冂
 再	冂	冂	一	一	proxymismatch	131	10	2	一	0.982	0	1	冂
 冏	冂	冂	口	口	conflict	142	5	0	口	0.9114	0	3	
-冒	日	日	日	日	conflict	148	25	2	日	0.9906	0	1	
+冒	冂	冂	日	日	conflict	148	25	2	日	0.9906	0	1	
 冕	冂	冂	日	日	proxymismatch	166	25	0	日	0.9953	0	2	冂
 写	冖	冖	一	一	proxymismatch	130	25	2	一	0.9357	0	1	冖
 军	冖	冖	冖	冖	verified	133	24	1	一	0.8521	0	1	冖
@@ -228,7 +228,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 剽	刂	刀	刀	刂	conflict	184	31	4	刀	0.9898	0	2	刀
 劈	刀	刀	石	石	proxymismatch	223	9	3	石	0.9673	1	1	刀
 劍	刂	刀	人	人	conflict	188	32	0	人	0.855	0	0	
-劑	齐	齐	齐	齐	conflict	213	7	0	齐	0.9817	0	0	
+劑	刂	刀	齐	齐	conflict	213	7	0	齐	0.9817	0	0	
 劝	力	力	又	又	proxymismatch	129	1	0	又	0.9883	0	1	力
 办	力	力	刀	刀	proxymismatch	128	26	5	刀	0.9861	0	1	力
 功	力	力	工	工	proxymismatch	129	10	1	工	0.9866	0	1	力
@@ -244,7 +244,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 勒	力	力	力	力	conflict	191	24	3	力	0.9886	0	1	力
 動	力	力	力	力	conflict	167	26	2	力	0.9702	0	0	
 勘	力	力	力	力	conflict	163	27	4	力	0.991	0	1	力
-務	力	力	矛	矛	high	162	10	2	矛	0.9924	0	0	
 勝	力	力	月	月	conflict	179	7	0	月	0.9967	0	0	
 募	力	力	艹	艹	proxymismatch	173	25	4	#	0.9862	0	1	力
 勤	力	力	力	力	conflict	183	32	3	力	0.9882	0	1	力
@@ -260,7 +259,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 匣	匚	匚	一	一	proxymismatch	135	12	0	二	0.7016	0	1	匚
 匪	匚	匚	一	一	proxymismatch	154	11	0	二	0.8464	0	1	匚
 匮	匚	匚	一	一	proxymismatch	165	7	0	二	0.9194	0	2	匚
-匯	匚	匚	一	一	high	185	6	1	二	0.8562	0	0	
 区	匸	匚	匚	匸	conflict	128	2	1	E	0.8273	0	1	匚
 医	匸	匚	一	一	proxymismatch	135	25	0	二	0.9618	0	1	匚
 匾	匸	匚	人	人	proxymismatch	187	5	2	人	0.88	0	1	匚
@@ -288,7 +286,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 卧	臣	臣	臣	臣	proxymismatch	140	4	3	臣	0.9886	0	1	卜
 卫	乛	乛	一	一	proxymismatch	127	6	5	一	0.9755	0	1	卩
 卯	卩	卩	夕	夕	proxymismatch	130	7	1	夕	0.8988	0	1	卩
-危	㔾	卩	厂	厂	verified	130	5	0	厂	0.8398	0	1	
+危	厂	厂	厂	厂	verified	130	5	0	厂	0.8398	0	1	
 即	卩	卩	口	口	proxymismatch	129	6	4	口	0.883	0	1	卩
 却	卩	卩	刀	刀	proxymismatch	134	3	3	刀	0.9234	0	1	卩
 卵	卩	卩	土	土	proxymismatch	232	29	5	土	0.9689	1	1	卩
@@ -310,7 +308,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 县	厶	厶	长	长	proxymismatch	134	5	0	长	0.9652	0	1	厶
 叁	厶	厶	么	么	proxymismatch	145	20	2	么	0.9732	0	1	厶
 参	厶	厶	么	么	proxymismatch	145	21	2	么	0.9286	0	1	厶
-叉	又	又	一	一	verified	127	14	5	一	0.7972	0	1	
+叉	一	一	一	一	verified	127	14	5	一	0.7972	0	1	
 双	又	又	又	又	conflict	129	2	0	又	0.974	0	1	又
 反	又	又	厂	厂	proxymismatch	128	9	3	厂	0.9969	0	1	又
 发	又	又	又	又	conflict	130	9	4	又	0.9895	0	1	又
@@ -469,7 +467,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 圍	囗	囗	口	口	medium	210	28	3	口	0.7818	0	0	
 園	囗	囗	口	口	conflict	186	27	0	口	0.8001	0	0	
 圖	囗	囗	口	口	conflict	195	5	2	口	0.8251	0	0	
-團	囗	囗	口	口	high	195	5	0	口	0.8445	0	0	
 圜	囗	囗	口	口	proxymismatch	210	29	3	口	0.8628	0	2	囗
 土	土	土	王	王	proxymismatch	127	18	2	王	0.7823	0	1	土
 圣	土	土	又	又	proxymismatch	130	10	4	又	0.9823	0	1	土
@@ -528,7 +525,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 境	土	土	土	土	conflict	192	18	2	土	0.9848	0	1	土
 墅	土	土	土	土	conflict	194	20	2	土	0.9439	0	1	土
 墉	土	土	土	土	conflict	192	14	2	土	0.9107	0	2	土
-墊	土	土	牛	牛	high	230	13	5	牛	0.8115	0	0	
 墓	土	土	艹	艹	proxymismatch	215	2	0	#	0.935	0	1	土
 墙	土	土	土	土	conflict	207	25	5	土	0.9797	0	1	土
 增	土	土	土	土	conflict	192	28	2	土	0.9646	0	1	土
@@ -549,7 +545,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 夔	夊	夂	夕	夕	proxymismatch	231	18	3	夕	0.892	0	2	夂
 夙	夕	夕	几	几	proxymismatch	132	29	3	几	0.9922	0	2	夕
 多	夕	夕	夕	夕	conflict	132	22	4	夕	0.9383	0	1	夕
-夢	艹	艹	艹	艹	conflict	183	29	4	#	0.8688	0	0	
+夢	夕	夕	艹	艹	conflict	183	29	4	#	0.8688	0	0	
 大	大	大	大	大	conflict	127	28	2	大	0.8314	0	1	大
 天	大	大	一	一	proxymismatch	128	3	0	一	0.9607	0	1	大
 夫	大	大	一	一	proxymismatch	128	4	0	一	0.9737	0	1	大
@@ -642,7 +638,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 宇	宀	宀	一	一	proxymismatch	133	14	1	一	0.8382	0	1	宀
 守	宀	宀	一	一	proxymismatch	133	15	1	一	0.8899	0	1	宀
 安	宀	宀	人	人	proxymismatch	142	30	3	人	0.9517	0	1	宀
-宋	宀	宀	木	木	verified	152	11	3	一	0.7795	0	1	宀
+宋	木	木	木	木	verified	152	11	3	一	0.7795	0	1	宀
 完	宀	宀	一	一	proxymismatch	161	20	1	一	0.8848	0	1	宀
 宏	宀	宀	广	广	proxymismatch	130	23	1	广	0.9457	0	1	宀
 宓	宀	宀	一	一	proxymismatch	144	28	3	一	0.7941	0	2	宀
@@ -693,17 +689,16 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 导	寸	寸	己	己	proxymismatch	133	22	2	己	0.9019	0	1	寸
 寿	寸	寸	寸	寸	conflict	133	5	5	寸	0.9976	0	1	寸
 封	寸	寸	土	土	proxymismatch	172	3	4	土	0.9452	1	1	寸
-尃	寸	寸	立	立	high	212	29	5	立	0.8832	0	0	
 射	寸	寸	身	身	proxymismatch	158	25	3	身	0.9978	0	1	寸
 將	寸	寸	斗	斗	medium	171	22	2	斗	0.8206	1	0	
 尉	寸	寸	寸	寸	conflict	171	27	1	寸	0.9989	0	1	寸
 尊	寸	寸	艹	艹	proxymismatch	192	9	4	#	0.8876	0	1	寸
-對	山	山	山	山	conflict	176	27	4	山	0.9676	1	0	
+對	寸	寸	山	山	conflict	176	27	4	山	0.9676	1	0	
 尔	小	小	小	小	conflict	129	8	5	小	0.9811	0	1	小
 尘	小	小	小	小	conflict	131	4	4	小	0.9561	0	1	小
 尚	⺌	小	小	⺌	conflict	141	7	0	小	0.995	0	1	小
 尤	尢	尢	尢	尢	conflict	128	7	1	尤	0.818	0	1	尢
-尧	儿	儿	尢	尢	verified	131	22	3	尤	0.8613	0	1	尢
+尧	尢	尢	尢	尢	verified	131	22	3	尤	0.8613	0	1	尢
 就	尢	尢	言	言	proxymismatch	205	1	4	言	0.9962	1	1	尢
 尴	尢	尢	尢	尢	conflict	202	24	0	尤	0.7612	0	1	尢
 尸	尸	尸	尸	尸	medium	127	26	4	尸	0.6476	0	1	尸
@@ -718,7 +713,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 届	尸	尸	尸	尸	conflict	144	30	5	尸	0.9683	0	1	尸
 屋	尸	尸	厂	厂	proxymismatch	140	18	3	厂	0.9924	0	1	尸
 屌	尸	尸	尸	尸	conflict	152	13	5	尸	0.968	0	0	尸
-屏	户	户	尸	尸	verified	171	32	1	尸	0.8905	0	1	尸
+屏	尸	尸	尸	尸	verified	171	32	1	尸	0.8905	0	1	尸
 展	尸	尸	尸	尸	conflict	161	29	4	尸	0.9604	0	1	尸
 属	尸	尸	尸	尸	conflict	181	24	3	尸	0.9977	0	1	尸
 屡	尸	尸	尸	尸	conflict	181	26	3	尸	0.9698	0	1	尸
@@ -781,7 +776,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 帚	巾	巾	一	一	proxymismatch	144	24	5	三	0.8246	0	1	巾
 帛	巾	巾	白	白	proxymismatch	150	20	0	白	0.9789	0	2	巾
 帜	巾	巾	巾	巾	conflict	141	21	4	巾	0.9837	0	1	巾
-師	巾	巾	食	食	high	188	22	1	食	0.9079	0	0	
 席	巾	巾	广	广	proxymismatch	159	20	4	广	0.9986	0	1	巾
 帮	巾	巾	巾	巾	conflict	172	4	4	巾	0.9822	0	1	巾
 帶	巾	巾	巾	巾	conflict	165	9	1	巾	0.8099	0	0	
@@ -912,7 +906,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 悬	心	心	心	心	conflict	165	16	5	心	0.9693	0	1	心
 悲	心	心	非	非	proxymismatch	175	13	3	非	0.9972	0	1	心
 悴	忄	心	心	忄	conflict	170	19	4	心	0.9883	0	1	心
-悵	人	人	人	人	conflict	158	30	0	人	0.8539	0	0	
+悵	忄	心	人	人	conflict	158	30	0	人	0.8539	0	0	
 悸	忄	心	心	忄	medium	170	6	4	心	0.7745	0	2	心
 惆	忄	心	心	忄	conflict	170	12	4	心	0.979	0	2	心
 惊	忄	心	心	忄	conflict	170	16	4	心	0.9874	0	1	心
@@ -1171,7 +1165,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 暇	日	日	日	日	conflict	185	22	5	日	0.9763	0	1	日
 暖	日	日	口	口	proxymismatch	176	4	4	口	0.9942	0	1	日
 暗	日	日	口	口	proxymismatch	176	12	4	口	0.9985	0	1	日
-暢	车	车	田	田	conflict	194	17	4	田	0.9943	1	0	
+暢	日	日	田	田	conflict	194	17	4	田	0.9943	1	0	
 暨	日	日	无	无	proxymismatch	199	13	0	无	0.9923	0	2	日
 暮	日	日	艹	艹	proxymismatch	192	30	4	#	0.9561	0	1	日
 暴	日	日	日	日	conflict	216	23	1	日	0.9985	0	1	日
@@ -1301,7 +1295,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 楚	木	木	木	木	conflict	164	4	3	木	0.9614	0	1	木
 楞	木	木	木	木	conflict	184	16	2	木	0.995	0	3	木
 楠	木	木	木	木	conflict	184	20	1	木	0.9614	0	2	木
-業	业	业	业	业	conflict	185	15	2	业	0.9438	0	0	
+業	木	木	业	业	conflict	185	15	2	业	0.9438	0	0	
 楷	木	木	木	木	conflict	184	2	2	木	0.9921	0	1	木
 楸	木	木	心	心	proxymismatch	181	14	0	心	0.6854	0	2	木
 楼	木	木	木	木	conflict	184	17	3	木	0.9953	0	1	木
@@ -1314,7 +1308,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 榮	木	木	木	木	conflict	198	2	0	木	0.8792	0	0	
 榴	木	木	木	木	conflict	174	4	5	木	0.9876	0	1	木
 榻	木	木	木	木	conflict	193	31	1	木	0.9905	0	2	木
-構	木	木	手	手	high	182	3	5	手	0.8262	0	0	
 槌	木	木	木	木	conflict	184	29	2	木	0.8819	0	2	木
 槍	木	木	木	木	strokemismatch	164	21	4	木	0.8652	0	0	
 槎	木	木	木	木	conflict	209	14	0	木	0.9843	0	2	木
@@ -1323,7 +1316,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 槿	木	木	木	木	conflict	201	23	1	木	0.9912	0	2	木
 樂	木	木	木	木	conflict	204	32	1	木	0.934	0	0	
 樊	木	木	大	大	proxymismatch	201	28	2	大	0.9895	0	2	木
-樓	衣	衣	木	木	high	208	3	5	木	0.8558	0	0	
 標	木	木	木	木	conflict	201	2	2	木	0.9794	0	0	
 樟	木	木	木	木	conflict	184	31	3	木	0.9933	0	1	木
 模	木	木	木	木	conflict	193	12	1	木	0.9957	0	1	木
@@ -1374,7 +1366,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 段	殳	殳	水	水	proxymismatch	149	18	4	没	0.9257	0	1	殳
 殷	殳	殳	水	水	proxymismatch	158	22	4	没	0.8542	0	1	殳
 殺	殳	殳	水	水	conflict	178	15	4	没	0.8003	0	0	
-殼	水	水	水	水	conflict	173	16	2	没	0.9004	0	0	
+殼	殳	殳	水	水	conflict	173	16	2	没	0.9004	0	0	
 殿	殳	殳	水	水	proxymismatch	191	2	0	没	0.9016	0	1	殳
 毁	殳	殳	水	水	proxymismatch	187	11	2	没	0.9118	0	1	殳
 毂	殳	殳	水	水	proxymismatch	192	32	2	没	0.9418	0	2	殳
@@ -1639,7 +1631,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 瓶	瓦	瓦	瓦	瓦	conflict	160	7	1	瓦	0.9932	0	1	瓦
 甄	瓦	瓦	瓦	瓦	conflict	177	10	3	瓦	0.9609	0	2	瓦
 甚	甘	甘	一	一	proxymismatch	146	9	3	一	0.9907	0	1	甘
-甜	甘	甘	舌	舌	verified	167	5	2	舌	0.9961	0	1	
+甜	舌	舌	舌	舌	verified	167	5	2	舌	0.9961	0	1	
 生	生	生	生	生	conflict	129	2	5	生	0.9977	0	1	生
 產	生	生	文	文	proxymismatch	169	15	2	文	0.9169	0	0	生
 産	生	生	生	生	conflict	169	4	3	生	0.8909	0	0	
@@ -1649,7 +1641,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 甫	用	用	一	一	proxymismatch	135	11	0	一	0.9806	0	1	用
 甬	用	用	一	一	proxymismatch	138	11	4	一	0.913	0	2	用
 由	田	田	丨	丨	proxymismatch	129	26	3	I	0.7936	0	1	田
-甲	田	田	丨	丨	verified	129	19	3	I	0.714	0	1	
+甲	丨	丨	丨	丨	verified	129	19	3	I	0.714	0	1	
 申	田	田	丨	丨	proxymismatch	129	21	3	I	0.8187	0	1	田
 电	田	田	田	田	verified	129	23	3	1	0.9383	0	1	田
 男	田	田	山	山	proxymismatch	129	23	4	山	0.9179	0	1	田
@@ -1665,7 +1657,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 畜	田	田	田	田	conflict	160	25	0	田	0.9966	0	1	田
 略	田	田	山	山	proxymismatch	149	13	1	山	0.9503	0	1	田
 番	田	田	米	米	proxymismatch	169	19	4	米	0.9034	0	1	田
-畫	田	田	聿	聿	high	181	18	3	聿	0.9488	0	0	
 畲	田	田	大	大	proxymismatch	175	29	1	大	0.8787	0	2	田
 畴	田	田	田	田	conflict	176	4	1	田	0.9938	0	1	田
 當	田	田	口	口	conflict	170	2	5	口	0.9891	0	0	
@@ -1857,7 +1848,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 禅	礻	示	示	礻	conflict	181	3	3	示	0.9984	0	1	示
 福	礻	示	衣	衣	proxymismatch	198	5	5	衣	0.9708	0	1	示
 禧	礻	示	示	礻	conflict	213	25	5	示	0.9907	0	2	示
-禪	礻	示	衣	衣	high	207	5	0	衣	0.8814	0	0	
 禮	礻	示	衣	衣	conflict	223	31	2	衣	0.968	0	0	
 禹	禸	禸	水	水	medium	180	29	3	水	0.7944	0	1	
 离	禸	禸	鸟	鸟	conflict	230	31	5	鸟	0.9752	1	1	
@@ -1939,7 +1929,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 簧	⺮	竹	竹	⺮	conflict	216	31	5	竹	0.9993	0	1	竹
 簿	⺮	竹	竹	⺮	conflict	225	1	4	竹	0.9072	0	1	竹
 籍	⺮	竹	竹	⺮	conflict	228	16	3	竹	0.9995	0	1	竹
-类	大	大	米	米	verified	151	31	2	米	0.9917	0	1	米
+类	米	米	米	米	verified	151	31	2	米	0.9917	0	1	米
 籽	米	米	米	米	conflict	151	7	3	米	0.9899	0	1	米
 粉	米	米	米	米	conflict	160	20	1	米	0.9993	0	1	米
 粒	米	米	米	米	conflict	169	23	4	米	0.9877	0	1	米
@@ -1965,7 +1955,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 紊	糸	糸	文	文	proxymismatch	159	30	5	文	0.8091	0	1	糸
 紋	糹	糸	糸	糹	conflict	162	15	3	系	0.9797	0	0	
 純	糹	糸	糸	糹	conflict	162	4	3	系	0.9133	0	0	
-級	糹	糸	鱼	鱼	high	197	6	0	鱼	0.9181	0	0	
 紫	糸	糸	糸	糸	conflict	175	21	3	系	0.9961	0	1	糸
 累	糸	糸	田	田	proxymismatch	166	28	2	田	0.9888	0	1	糸
 細	糹	糸	廴	廴	conflict	149	30	0	廷	0.5931	0	0	
@@ -1977,7 +1966,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 緯	糹	糸	糸	糹	conflict	207	6	4	系	0.9774	0	0	
 縣	糸	糸	小	小	conflict	209	4	5	小	0.9217	0	0	
 縫	糹	糸	糸	糹	conflict	214	14	2	系	0.9905	0	0	
-縮	糹	糸	金	金	high	226	17	0	金	0.9166	0	0	
 總	糹	糸	糸	糹	conflict	219	4	4	系	0.9939	0	0	
 繁	糸	糸	糸	糸	conflict	217	27	0	系	0.9939	0	1	糸
 織	糹	糸	木	木	conflict	209	11	0	木	0.8684	0	0	
@@ -2087,7 +2075,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 聖	耳	耳	王	王	conflict	183	14	3	王	0.9884	0	0	
 聘	耳	耳	耳	耳	conflict	183	15	3	耳	0.9891	0	1	耳
 聚	耳	耳	水	水	proxymismatch	217	1	1	水	0.8966	0	1	耳
-聞	耳	耳	门	门	high	210	8	0	门	0.9442	0	0	
 聪	耳	耳	耳	耳	conflict	200	26	4	耳	0.9896	0	1	耳
 聯	耳	耳	耳	耳	conflict	215	1	0	耳	0.9692	0	0	
 聲	耳	耳	支	支	conflict	199	29	5	支	0.9825	1	0	
@@ -2106,7 +2093,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 肺	⺼	肉	月	⺼	high	143	9	0	月	0.9985	0	1	月
 肿	⺼	肉	月	⺼	high	143	18	0	月	0.9995	0	1	月
 胃	⺼	肉	田	田	proxymismatch	148	6	4	田	0.9829	0	1	月
-胄	月	月	月	月	conflict	148	7	4	月	0.984	0	2	月
+胄	⺼	肉	月	⺼	high	148	7	4	月	0.984	0	2	月
 胆	⺼	肉	月	⺼	high	150	2	3	月	0.9999	0	1	月
 背	⺼	肉	月	⺼	high	148	26	0	月	0.9985	0	1	月
 胖	⺼	肉	月	⺼	high	150	20	3	月	1	0	1	月
@@ -2132,11 +2119,11 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 腐	肉	肉	广	广	proxymismatch	197	25	2	广	0.9993	0	1	肉
 腔	⺼	肉	月	⺼	high	179	12	0	月	0.9992	0	1	月
 腕	⺼	肉	木	木	proxymismatch	174	23	4	木	0.9358	0	1	月
-腥	月	月	月	月	conflict	188	12	2	月	0.9933	0	1	月
+腥	⺼	肉	月	⺼	high	188	12	2	月	0.9933	0	1	月
 腩	⺼	肉	日	日	proxymismatch	185	5	3	日	0.929	0	2	月
 腰	⺼	肉	月	⺼	high	188	5	2	月	0.9996	0	1	月
 腸	⺼	肉	日	日	conflict	185	24	4	日	0.8569	0	0	
-腹	月	月	月	月	conflict	188	18	2	月	0.9997	0	1	月
+腹	⺼	肉	月	⺼	high	188	18	2	月	0.9997	0	1	月
 腺	⺼	肉	月	⺼	high	188	21	2	月	0.9979	0	1	月
 腾	⺼	肉	月	⺼	high	188	1	3	月	0.9999	0	1	月
 膀	⺼	肉	月	⺼	high	196	11	5	月	0.9992	0	1	月
@@ -2148,20 +2135,18 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 膨	⺼	肉	月	⺼	high	212	5	0	月	0.9998	0	1	月
 膺	⺼	肉	鹿	鹿	proxymismatch	212	23	5	鹿	0.8154	0	2	月
 臀	⺼	肉	目	目	proxymismatch	209	14	2	目	0.8873	0	1	月
-臂	月	月	月	月	conflict	219	16	2	月	0.999	0	1	月
-臆	月	月	月	月	conflict	218	2	0	月	0.9983	0	2	月
+臂	⺼	肉	月	⺼	high	219	16	2	月	0.999	0	1	月
+臆	⺼	肉	月	⺼	high	218	2	0	月	0.9983	0	2	月
 臊	⺼	肉	月	⺼	high	217	27	5	月	0.9475	0	1	月
 臧	臣	臣	臣	臣	conflict	194	11	0	臣	0.9926	0	2	臣
 自	自	自	自	自	conflict	132	17	2	自	0.9992	0	1	自
 至	至	至	至	至	conflict	131	26	3	至	0.9979	0	1	至
 致	至	至	金	金	proxymismatch	178	26	3	金	0.9312	0	1	至
-臺	至	至	土	土	high	192	25	1	土	0.9377	0	0	
 臻	至	至	王	王	proxymismatch	191	32	3	王	0.9471	0	2	至
 臾	臼	臼	丨	丨	proxymismatch	142	10	2	J	0.8852	0	2	臼
 舅	臼	臼	日	日	proxymismatch	166	29	0	日	0.8639	0	1	臼
 舆	车	车	八	八	proxymismatch	196	4	0	八	0.9761	0	1	臼
-與	臼	臼	八	八	high	187	28	1	八	0.9124	0	0	
-興	八	八	八	八	conflict	211	29	0	八	0.9558	0	0	
+興	臼	臼	八	八	conflict	211	29	0	八	0.9558	0	0	
 舍	舌	舌	人	人	proxymismatch	142	32	4	人	0.9979	0	1	舌
 舒	舌	舌	金	金	conflict	168	24	2	金	0.9715	0	1	
 舖	舌	舌	人	人	conflict	204	28	4	人	0.987	0	0	
@@ -2426,7 +2411,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 警	言	言	言	言	conflict	224	8	2	言	0.9983	0	1	言
 譬	言	言	口	口	proxymismatch	194	16	1	口	0.8343	0	1	言
 讀	言	言	言	言	conflict	232	32	5	言	0.9946	0	0	
-變	言	言	支	支	high	234	28	0	支	0.9471	0	0	
 订	讠	言	言	讠	conflict	128	31	4	言	0.9902	0	1	言
 认	讠	言	言	讠	conflict	128	3	5	言	0.9944	0	1	言
 议	讠	言	言	讠	conflict	130	2	3	言	0.9956	0	1	言
@@ -2551,9 +2535,9 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 躯	身	身	身	身	conflict	168	10	0	身	0.9911	0	1	身
 躲	身	身	身	身	conflict	187	9	3	身	0.9992	0	1	身
 躺	身	身	身	身	conflict	204	20	1	身	0.9993	0	1	身
-軍	一	一	一	一	conflict	152	18	3	一	0.975	0	0	
+軍	車	车	一	一	conflict	152	18	3	一	0.975	0	0	
 軒	車	车	车	車	conflict	174	20	5	车	0.994	0	0	
-輝	小	小	火	火	conflict	189	3	5	火	0.9286	0	0	
+輝	車	车	火	火	conflict	189	3	5	火	0.9286	0	0	
 輪	車	车	车	車	conflict	201	9	4	车	0.9958	0	0	
 輸	車	车	虫	虫	medium	203	20	0	虫	0.978	1	0	
 轉	車	车	车	車	conflict	220	30	3	车	0.9932	0	0	
@@ -2563,7 +2547,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 软	车	车	欠	欠	proxymismatch	135	27	1	欠	0.928	0	1	车
 轶	车	车	车	车	conflict	148	11	0	车	0.9993	0	2	车
 轻	车	车	车	车	conflict	148	17	0	车	0.9972	0	1	车
-载	戈	戈	车	车	verified	154	1	1	车	0.9985	0	1	车
+载	车	车	车	车	verified	154	1	1	车	0.9985	0	1	车
 辈	非	非	非	非	proxymismatch	175	10	3	非	0.9899	0	1	车
 辉	⺌	小	衣	衣	proxymismatch	171	26	0	衣	0.8429	0	1	车
 辐	车	车	车	车	conflict	185	22	1	车	0.993	0	1	车
@@ -2637,49 +2621,49 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 邗	阝	阝	干	干	proxymismatch	129	22	0	干	0.9771	0	2	阝
 邛	阝	阝	工	工	proxymismatch	129	8	1	工	0.9349	0	2	阝
 邝	阝	阝	广	广	proxymismatch	130	22	1	广	0.8901	0	2	阝
-邢	阝	阝	邑	阝	proxymismatch	130	10	5	邑	0.994	0	2	阝
-那	阝	阝	邑	阝	proxymismatch	133	13	2	邑	0.9895	0	1	阝
-邦	阝	阝	邑	阝	proxymismatch	130	30	4	邑	0.9983	0	1	阝
-邨	阝	阝	邑	阝	proxymismatch	131	20	3	邑	0.9552	0	3	阝
+邢	阝	阝	邑	阝	high	130	10	5	邑	0.994	0	2	阝
+那	阝	阝	邑	阝	high	133	13	2	邑	0.9895	0	1	阝
+邦	阝	阝	邑	阝	high	130	30	4	邑	0.9983	0	1	阝
+邨	阝	阝	邑	阝	high	131	20	3	邑	0.9552	0	3	阝
 邪	阝	阝	牙	牙	proxymismatch	131	19	3	牙	0.9686	0	1	阝
-邬	阝	阝	邑	阝	proxymismatch	132	26	4	邑	0.9431	0	2	阝
+邬	阝	阝	邑	阝	high	132	26	4	邑	0.9431	0	2	阝
 邮	阝	阝	山	山	proxymismatch	129	22	4	山	0.9324	0	1	阝
 邯	阝	阝	甘	甘	proxymismatch	134	13	3	甘	0.9837	0	2	阝
-邱	阝	阝	邑	阝	proxymismatch	136	30	1	邑	0.9968	0	2	阝
-邳	阝	阝	邑	阝	proxymismatch	135	32	0	邑	0.9406	0	2	阝
-邵	阝	阝	邑	阝	proxymismatch	138	5	4	邑	0.9984	0	2	阝
-邸	阝	阝	邑	阝	proxymismatch	136	13	5	邑	0.9814	0	2	阝
-邹	阝	阝	邑	阝	proxymismatch	137	14	0	邑	0.9747	0	2	阝
+邱	阝	阝	邑	阝	high	136	30	1	邑	0.9968	0	2	阝
+邳	阝	阝	邑	阝	high	135	32	0	邑	0.9406	0	2	阝
+邵	阝	阝	邑	阝	high	138	5	4	邑	0.9984	0	2	阝
+邸	阝	阝	邑	阝	high	136	13	5	邑	0.9814	0	2	阝
+邹	阝	阝	邑	阝	high	137	14	0	邑	0.9747	0	2	阝
 邺	阝	阝	业	业	proxymismatch	135	12	2	业	0.9317	0	2	阝
-邻	阝	阝	邑	阝	proxymismatch	136	23	4	邑	0.9726	0	1	阝
-郁	阝	阝	邑	阝	proxymismatch	140	22	3	邑	0.9824	0	1	阝
+邻	阝	阝	邑	阝	high	136	23	4	邑	0.9726	0	1	阝
+郁	阝	阝	邑	阝	high	140	22	3	邑	0.9824	0	1	阝
 郅	阝	阝	至	至	proxymismatch	140	12	5	至	0.8435	0	2	阝
-郊	阝	阝	邑	阝	proxymismatch	143	19	3	邑	0.9916	0	1	阝
-郎	阝	阝	邑	阝	proxymismatch	144	2	4	邑	0.9968	0	1	阝
-郏	阝	阝	邑	阝	proxymismatch	140	27	4	邑	0.9914	0	2	阝
-郑	阝	阝	邑	阝	proxymismatch	143	16	4	邑	0.9669	0	1	阝
-郓	阝	阝	邑	阝	proxymismatch	144	13	4	邑	0.8873	0	2	阝
-郗	阝	阝	邑	阝	proxymismatch	150	6	2	邑	0.9805	0	2	阝
+郊	阝	阝	邑	阝	high	143	19	3	邑	0.9916	0	1	阝
+郎	阝	阝	邑	阝	high	144	2	4	邑	0.9968	0	1	阝
+郏	阝	阝	邑	阝	high	140	27	4	邑	0.9914	0	2	阝
+郑	阝	阝	邑	阝	high	143	16	4	邑	0.9669	0	1	阝
+郓	阝	阝	邑	阝	high	144	13	4	邑	0.8873	0	2	阝
+郗	阝	阝	邑	阝	high	150	6	2	邑	0.9805	0	2	阝
 郝	阝	阝	赤	赤	proxymismatch	146	16	1	赤	0.9991	0	2	阝
-郡	阝	阝	邑	阝	proxymismatch	152	6	5	邑	0.9938	0	2	阝
-郢	阝	阝	邑	阝	proxymismatch	148	25	1	邑	0.9857	0	2	阝
-郦	阝	阝	邑	阝	proxymismatch	147	31	3	邑	0.911	0	2	阝
-郧	阝	阝	邑	阝	proxymismatch	148	8	5	邑	0.9435	0	2	阝
-部	阝	阝	邑	阝	proxymismatch	160	11	0	邑	0.9987	0	1	阝
-郭	阝	阝	邑	阝	proxymismatch	159	17	4	邑	0.9919	0	1	阝
+郡	阝	阝	邑	阝	high	152	6	5	邑	0.9938	0	2	阝
+郢	阝	阝	邑	阝	high	148	25	1	邑	0.9857	0	2	阝
+郦	阝	阝	邑	阝	high	147	31	3	邑	0.911	0	2	阝
+郧	阝	阝	邑	阝	high	148	8	5	邑	0.9435	0	2	阝
+部	阝	阝	邑	阝	high	160	11	0	邑	0.9987	0	1	阝
+郭	阝	阝	邑	阝	high	159	17	4	邑	0.9919	0	1	阝
 郴	阝	阝	木	木	proxymismatch	155	23	1	木	0.9574	0	2	阝
 郵	阝	阝	邑	阝	high	157	4	5	邑	0.9817	0	0	
-郸	阝	阝	邑	阝	proxymismatch	160	2	2	邑	0.9944	0	2	阝
-都	阝	阝	邑	阝	proxymismatch	154	11	2	邑	0.9957	0	1	阝
-鄂	阝	阝	邑	阝	proxymismatch	166	30	2	邑	0.9916	0	1	阝
-鄄	阝	阝	邑	阝	proxymismatch	165	21	0	邑	0.9583	0	2	阝
-鄉	邑	邑	邑	邑	conflict	172	27	0	邑	0.9922	0	0	
-鄙	阝	阝	邑	阝	proxymismatch	185	18	4	邑	0.9812	0	1	阝
+郸	阝	阝	邑	阝	high	160	2	2	邑	0.9944	0	2	阝
+都	阝	阝	邑	阝	high	154	11	2	邑	0.9957	0	1	阝
+鄂	阝	阝	邑	阝	high	166	30	2	邑	0.9916	0	1	阝
+鄄	阝	阝	邑	阝	high	165	21	0	邑	0.9583	0	2	阝
+鄉	阝	阝	邑	阝	high	172	27	0	邑	0.9922	0	0	
+鄙	阝	阝	邑	阝	high	185	18	4	邑	0.9812	0	1	阝
 鄞	阝	阝	韦	韦	proxymismatch	171	12	2	韦	0.8051	0	2	阝
-鄢	阝	阝	邑	阝	proxymismatch	183	12	0	邑	0.9502	0	2	阝
-鄭	邑	邑	邑	邑	conflict	181	7	3	邑	0.9921	0	0	
-鄯	阝	阝	邑	阝	proxymismatch	197	13	4	邑	0.9709	0	2	阝
-鄱	阝	阝	邑	阝	proxymismatch	196	9	4	邑	0.9933	0	2	阝
+鄢	阝	阝	邑	阝	high	183	12	0	邑	0.9502	0	2	阝
+鄭	阝	阝	邑	阝	high	181	7	3	邑	0.9921	0	0	
+鄯	阝	阝	邑	阝	high	197	13	4	邑	0.9709	0	2	阝
+鄱	阝	阝	邑	阝	high	196	9	4	邑	0.9933	0	2	阝
 酋	酉	酉	八	八	proxymismatch	151	12	3	八	0.9619	0	2	酉
 酌	酉	酉	酉	酉	conflict	155	27	4	酉	0.9594	0	1	酉
 配	酉	酉	酉	酉	conflict	155	29	4	酉	0.9482	0	1	酉
@@ -2707,10 +2691,8 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 醚	酉	酉	目	目	proxymismatch	194	14	2	目	0.9625	0	2	酉
 醜	酉	酉	酉	酉	conflict	209	5	2	酉	0.8269	0	0	
 醫	酉	酉	鸟	鸟	conflict	234	23	4	鸟	0.9968	1	0	
-醬	酉	酉	邑	邑	high	223	32	0	邑	0.8554	0	0	
 醴	酉	酉	覀	覀	proxymismatch	220	13	4	西	0.9008	0	2	酉
 醺	酉	酉	覀	覀	proxymismatch	230	26	2	西	0.7969	0	2	酉
-釀	酉	酉	覀	覀	high	234	7	3	西	0.8735	0	0	
 采	釆	釆	釆	釆	proxymismatch	136	13	4	采	0.9564	0	1	采
 釉	釆	釆	米	米	proxymismatch	169	18	4	米	0.979	0	2	采
 释	釆	釆	釆	釆	proxymismatch	178	18	4	采	0.9854	0	1	采
@@ -2729,7 +2711,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 錄	釒	金	金	釒	conflict	211	4	5	金	0.9931	0	0	
 錦	釒	金	金	釒	conflict	211	4	4	金	0.9798	0	0	
 錯	釒	金	金	釒	conflict	211	3	3	金	0.8628	0	0	
-鍊	釒	金	糸	糸	high	207	30	2	系	0.8602	0	0	
 鍋	釒	金	金	釒	medium	211	32	3	金	0.9284	1	0	
 鎏	金	金	金	金	conflict	223	6	2	金	0.9806	0	2	金
 鎖	釒	金	金	釒	conflict	222	6	1	金	0.9753	0	0	
@@ -2793,63 +2774,62 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 阁	门	门	门	门	conflict	151	14	2	门	0.9944	0	1	门
 阖	门	门	口	口	proxymismatch	186	32	1	口	0.7906	0	2	门
 阜	阜	阜	白	白	proxymismatch	136	10	3	白	0.9867	0	2	阜
-阝	阝	阝	阜	阝	medium	127	26	1	阜	0.6759	0	0	
-队	阝	阝	阜	阝	proxymismatch	128	22	5	阜	0.9965	0	1	阝
-阡	阝	阝	阜	阝	proxymismatch	130	21	3	阜	0.9977	0	2	阝
-阪	阝	阝	阜	阝	proxymismatch	133	8	3	阜	0.9891	0	2	阝
-阮	阝	阝	阜	阝	proxymismatch	133	28	2	阜	0.9959	0	2	阝
-阱	阝	阝	阜	阝	proxymismatch	133	27	2	阜	0.9949	0	2	阝
-防	阝	阝	阜	阝	proxymismatch	133	13	3	阜	0.9951	0	1	阝
-阳	阝	阝	阜	阝	proxymismatch	133	4	3	阜	0.9837	0	1	阝
-阴	阝	阝	阜	阝	proxymismatch	133	10	3	阜	0.9912	0	1	阝
-阵	阝	阝	阜	阝	proxymismatch	133	32	2	阜	0.9945	0	1	阝
-阶	阝	阝	阜	阝	proxymismatch	133	9	3	阜	0.9948	0	1	阝
-阻	阝	阝	阜	阝	proxymismatch	138	18	2	阜	0.9962	0	1	阝
-阿	阝	阝	阜	阝	proxymismatch	138	7	2	阜	0.9985	0	1	阝
-陀	阝	阝	阜	阝	proxymismatch	138	25	2	阜	0.9939	0	2	阝
-陂	阝	阝	阜	阝	proxymismatch	138	27	2	阜	0.9993	0	2	阝
-附	阝	阝	阜	阝	proxymismatch	138	21	2	阜	0.9986	0	1	阝
-际	阝	阝	阜	阝	proxymismatch	138	3	2	阜	0.9975	0	1	阝
-陆	阝	阝	阜	阝	proxymismatch	138	4	2	阜	0.9985	0	1	阝
-陇	阝	阝	阜	阝	proxymismatch	138	12	2	阜	0.998	0	2	阝
-陈	阝	阝	阜	阝	proxymismatch	138	14	2	阜	0.9987	0	1	阝
-陉	阝	阝	阜	阝	proxymismatch	138	28	2	阜	0.9601	0	2	阝
-陋	阝	阝	阜	阝	proxymismatch	138	8	2	阜	0.9967	0	1	阝
-陌	阝	阝	阜	阝	proxymismatch	145	19	0	阜	0.9867	0	1	阝
+阝	阝	阝	阜	阝	high	127	26	1	阜	0.6759	0	0	
+队	阝	阝	阜	阝	high	128	22	5	阜	0.9965	0	1	阝
+阡	阝	阝	阜	阝	high	130	21	3	阜	0.9977	0	2	阝
+阪	阝	阝	阜	阝	high	133	8	3	阜	0.9891	0	2	阝
+阮	阝	阝	阜	阝	high	133	28	2	阜	0.9959	0	2	阝
+阱	阝	阝	阜	阝	high	133	27	2	阜	0.9949	0	2	阝
+防	阝	阝	阜	阝	high	133	13	3	阜	0.9951	0	1	阝
+阳	阝	阝	阜	阝	high	133	4	3	阜	0.9837	0	1	阝
+阴	阝	阝	阜	阝	high	133	10	3	阜	0.9912	0	1	阝
+阵	阝	阝	阜	阝	high	133	32	2	阜	0.9945	0	1	阝
+阶	阝	阝	阜	阝	high	133	9	3	阜	0.9948	0	1	阝
+阻	阝	阝	阜	阝	high	138	18	2	阜	0.9962	0	1	阝
+阿	阝	阝	阜	阝	high	138	7	2	阜	0.9985	0	1	阝
+陀	阝	阝	阜	阝	high	138	25	2	阜	0.9939	0	2	阝
+陂	阝	阝	阜	阝	high	138	27	2	阜	0.9993	0	2	阝
+附	阝	阝	阜	阝	high	138	21	2	阜	0.9986	0	1	阝
+际	阝	阝	阜	阝	high	138	3	2	阜	0.9975	0	1	阝
+陆	阝	阝	阜	阝	high	138	4	2	阜	0.9985	0	1	阝
+陇	阝	阝	阜	阝	high	138	12	2	阜	0.998	0	2	阝
+陈	阝	阝	阜	阝	high	138	14	2	阜	0.9987	0	1	阝
+陉	阝	阝	阜	阝	high	138	28	2	阜	0.9601	0	2	阝
+陋	阝	阝	阜	阝	high	138	8	2	阜	0.9967	0	1	阝
+陌	阝	阝	阜	阝	high	145	19	0	阜	0.9867	0	1	阝
 降	阝	阝	人	人	proxymismatch	142	13	3	人	0.8093	0	1	阝
-限	阝	阝	阜	阝	proxymismatch	145	4	1	阜	0.9965	0	1	阝
-陕	阝	阝	阜	阝	proxymismatch	145	26	0	阜	0.9885	0	1	阝
-陛	阝	阝	阜	阝	proxymismatch	153	8	0	阜	0.9609	0	2	阝
-陟	阝	阝	阜	阝	proxymismatch	153	10	0	阜	0.9839	0	2	阝
-陡	阝	阝	阜	阝	proxymismatch	152	26	5	阜	0.9875	0	1	阝
-院	阝	阝	阜	阝	proxymismatch	153	22	0	阜	0.9981	0	1	阝
-除	阝	阝	阜	阝	proxymismatch	153	18	0	阜	0.9964	0	1	阝
-陨	阝	阝	阜	阝	proxymismatch	153	13	0	阜	0.9969	0	1	阝
-险	阝	阝	阜	阝	proxymismatch	153	19	0	阜	0.999	0	1	阝
-陪	阝	阝	阜	阝	proxymismatch	162	9	0	阜	0.9982	0	1	阝
-陲	阝	阝	阜	阝	proxymismatch	161	31	5	阜	0.8291	0	2	阝
-陳	阝	阝	阜	阝	conflict	161	18	5	阜	0.9701	0	0	
-陵	阝	阝	阜	阝	proxymismatch	161	15	5	阜	0.9966	0	1	阝
-陶	阝	阝	阜	阝	proxymismatch	162	6	0	阜	0.9949	0	1	阝
-陷	阝	阝	阜	阝	proxymismatch	162	7	0	阜	0.9978	0	1	阝
+限	阝	阝	阜	阝	high	145	4	1	阜	0.9965	0	1	阝
+陕	阝	阝	阜	阝	high	145	26	0	阜	0.9885	0	1	阝
+陛	阝	阝	阜	阝	high	153	8	0	阜	0.9609	0	2	阝
+陟	阝	阝	阜	阝	high	153	10	0	阜	0.9839	0	2	阝
+陡	阝	阝	阜	阝	high	152	26	5	阜	0.9875	0	1	阝
+院	阝	阝	阜	阝	high	153	22	0	阜	0.9981	0	1	阝
+除	阝	阝	阜	阝	high	153	18	0	阜	0.9964	0	1	阝
+陨	阝	阝	阜	阝	high	153	13	0	阜	0.9969	0	1	阝
+险	阝	阝	阜	阝	high	153	19	0	阜	0.999	0	1	阝
+陪	阝	阝	阜	阝	high	162	9	0	阜	0.9982	0	1	阝
+陲	阝	阝	阜	阝	high	161	31	5	阜	0.8291	0	2	阝
+陳	阝	阝	阜	阝	high	161	18	5	阜	0.9701	0	0	
+陵	阝	阝	阜	阝	high	161	15	5	阜	0.9966	0	1	阝
+陶	阝	阝	阜	阝	high	162	6	0	阜	0.9949	0	1	阝
+陷	阝	阝	阜	阝	high	162	7	0	阜	0.9978	0	1	阝
 陽	阝	阝	阜	阝	high	171	27	2	阜	0.9762	0	0	
-隅	阝	阝	阜	阝	proxymismatch	171	28	2	阜	0.9964	0	1	阝
-隆	阝	阝	阜	阝	proxymismatch	171	6	3	阜	0.9983	0	1	阝
-隋	阝	阝	阜	阝	proxymismatch	171	15	2	阜	0.9986	0	1	阝
-隍	阝	阝	阜	阝	proxymismatch	171	2	3	阜	0.9988	0	2	阝
-随	阝	阝	阜	阝	proxymismatch	171	20	2	阜	0.9947	0	1	阝
-隐	阝	阝	阜	阝	proxymismatch	171	7	3	阜	0.9989	0	1	阝
-隔	阝	阝	阜	阝	proxymismatch	181	10	4	阜	0.997	0	1	阝
-隗	阝	阝	阜	阝	proxymismatch	171	3	3	阜	0.8642	0	2	阝
-隘	阝	阝	阜	阝	proxymismatch	181	19	4	阜	0.994	0	1	阝
-隙	阝	阝	阜	阝	proxymismatch	181	14	4	阜	0.9894	0	1	阝
+隅	阝	阝	阜	阝	high	171	28	2	阜	0.9964	0	1	阝
+隆	阝	阝	阜	阝	high	171	6	3	阜	0.9983	0	1	阝
+隋	阝	阝	阜	阝	high	171	15	2	阜	0.9986	0	1	阝
+隍	阝	阝	阜	阝	high	171	2	3	阜	0.9988	0	2	阝
+随	阝	阝	阜	阝	high	171	20	2	阜	0.9947	0	1	阝
+隐	阝	阝	阜	阝	high	171	7	3	阜	0.9989	0	1	阝
+隔	阝	阝	阜	阝	high	181	10	4	阜	0.997	0	1	阝
+隗	阝	阝	阜	阝	high	171	3	3	阜	0.8642	0	2	阝
+隘	阝	阝	阜	阝	high	181	19	4	阜	0.994	0	1	阝
+隙	阝	阝	阜	阝	high	181	14	4	阜	0.9894	0	1	阝
 際	阝	阝	阜	阝	high	191	18	0	阜	0.9735	0	0	
-障	阝	阝	阜	阝	proxymismatch	191	19	0	阜	0.9984	0	1	阝
+障	阝	阝	阜	阝	high	191	19	0	阜	0.9984	0	1	阝
 隧	阝	阝	土	土	proxymismatch	199	8	1	土	0.805	0	1	阝
 隨	阝	阝	山	山	conflict	199	30	0	山	0.7612	0	0	
 隶	隶	隶	隶	隶	conflict	144	23	5	隶	0.9938	0	1	隶
 难	又	又	又	又	proxymismatch	162	6	2	又	0.9847	0	1	隹
-雀	隹	隹	小	小	high	165	11	4	小	0.9641	0	1	
 雁	隹	隹	厂	厂	proxymismatch	175	25	1	厂	0.9894	0	1	隹
 雅	隹	隹	犬	犬	proxymismatch	168	27	5	犬	0.9834	0	1	隹
 集	隹	隹	隹	隹	conflict	178	23	0	隹	0.9427	0	1	隹
@@ -2931,9 +2911,7 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 飘	风	风	风	风	conflict	201	31	4	风	0.973	0	1	风
 食	食	食	食	食	conflict	150	18	2	食	0.9984	0	1	食
 飯	飠	食	金	金	conflict	178	17	3	金	0.9925	1	0	
-飲	飠	食	欠	欠	high	188	30	0	欠	0.9347	0	0	
 餅	飠	食	食	飠	conflict	196	30	4	食	0.8842	0	0	
-養	食	食	非	非	high	215	18	5	非	0.8389	0	0	
 餐	食	食	食	食	conflict	209	22	4	食	0.9958	0	1	食
 餘	飠	食	食	飠	conflict	204	19	5	食	0.99	0	0	
 館	飠	食	舟	舟	conflict	211	16	2	舟	0.9884	1	0	
@@ -2954,7 +2932,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 香	香	香	香	香	conflict	149	27	3	香	0.9862	0	1	香
 馥	香	香	香	香	conflict	221	20	4	香	0.9923	0	2	香
 馨	香	香	韦	韦	proxymismatch	227	12	1	韦	0.995	1	1	香
-馮	馬	马	水	水	high	189	17	5	水	0.9622	0	0	
 駕	馬	马	马	馬	conflict	207	5	2	马	0.9967	0	0	
 騰	馬	马	月	月	conflict	231	11	1	月	0.9541	0	0	
 驗	馬	马	金	金	conflict	231	23	0	金	0.9842	1	0	
@@ -3063,7 +3040,6 @@ char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	raw	score	recove
 默	黑	黑	黑	黑	conflict	210	3	4	黑	0.9929	0	1	黑
 黛	黑	黑	黑	黑	conflict	217	10	1	黑	0.9873	0	2	黑
 點	黑	黑	黑	黑	conflict	216	13	4	黑	0.9567	0	0	
-黯	音	音	黑	黑	high	230	5	5	黑	0.964	0	1	黑
 鼎	鼎	鼎	一	一	proxymismatch	194	7	1	下	0.9564	0	1	鼎
 鼓	鼓	鼓	金	金	proxymismatch	178	28	2	金	0.9817	0	1	鼓
 鼠	鼠	鼠	鼠	鼠	conflict	187	13	2	鼠	0.9953	0	1	鼠

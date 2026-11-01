@@ -6,7 +6,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 丆	一	一		一		OCR 缺字
 万	一	一	艹	艹	183	
 丈	一	一		一		OCR 缺字
-上	一	一	卜	卜	127	人工
 丌	一	一		一		OCR 缺字
 丏	一	一		一		OCR 缺字
 丐	一	一		一		OCR 缺字
@@ -41,7 +40,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 为	丶	丶	日	日	148	
 主	丶	丶	一	一	130	
 丼	丶	丶		丶		OCR 缺字
-丽	丶	丶	一	一	215	人工
 举	丶	丶	山	山	149	
 丿	丿	丿		丿		OCR 缺字
 乀	丿	丿		丿		OCR 缺字
@@ -613,7 +611,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 兎	儿	儿		儿		OCR 缺字
 兏	儿	儿		儿		OCR 缺字
 児	儿	儿		儿		OCR 缺字
-兑	儿	儿	八	丷	137	人工
 兓	儿	儿		儿		OCR 缺字
 兕	儿	儿		儿		OCR 缺字
 兖	儿	儿		儿		OCR 缺字
@@ -661,6 +658,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 冏	冂	冂	口	口	142	
 冐	冂	冂		冂		OCR 缺字
 冑	⺼	肉		⺼		OCR 缺字
+冒	冂	冂	日	日	148	
 冓	冂	冂		冂		OCR 缺字
 冔	冂	冂		冂		OCR 缺字
 冕	冂	冂	日	日	166	
@@ -865,6 +863,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 劎	刀	刀		刀		OCR 缺字
 劏	刀	刀		刀		OCR 缺字
 劐	刂	刀		刂		OCR 缺字
+劑	刂	刀	齐	齐	213	
 劒	刀	刀		刀		OCR 缺字
 劓	刂	刀		刂		OCR 缺字
 劔	刀	刀		刀		OCR 缺字
@@ -916,7 +915,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 勔	力	力		力		OCR 缺字
 勖	力	力		力		OCR 缺字
 勗	日	日		日		OCR 缺字
-務	力	力	矛	矛	162	
 勚	力	力		力		OCR 缺字
 勛	力	力		力		OCR 缺字
 勜	力	力		力		OCR 缺字
@@ -987,7 +985,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 匬	匚	匚		匚		OCR 缺字
 匭	匚	匚		匚		OCR 缺字
 匮	匚	匚	一	一	165	
-匯	匚	匚	一	一	185	
 匰	匚	匚		匚		OCR 缺字
 匱	匚	匚		匚		OCR 缺字
 匲	匚	匚		匚		OCR 缺字
@@ -1040,7 +1037,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 卭	卩	卩		卩		OCR 缺字
 卮	㔾	卩		㔾		OCR 缺字
 卯	卩	卩	夕	夕	130	
-危	㔾	卩	厂	厂	130	人工
 卲	卩	卩		卩		OCR 缺字
 即	卩	卩	口	口	129	
 却	卩	卩	刀	刀	134	
@@ -1111,7 +1107,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 叆	厶	厶		厶		OCR 缺字
 叇	厶	厶		厶		OCR 缺字
 又	又	又		又		OCR 缺字
-叉	又	又	一	一	127	人工
 及	又	又		又	127	
 反	又	又	厂	厂	128	
 収	又	又		又		OCR 缺字
@@ -1735,7 +1730,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 圕	囗	囗		囗		OCR 缺字
 圖	囗	囗	口	口	195	
 圗	囗	囗		囗		OCR 缺字
-團	囗	囗	口	口	195	
 圙	囗	囗		囗		OCR 缺字
 圚	囗	囗		囗		OCR 缺字
 圛	囗	囗		囗		OCR 缺字
@@ -2025,7 +2019,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 墆	土	土		土		OCR 缺字
 墇	土	土		土		OCR 缺字
 墈	土	土		土		OCR 缺字
-墊	土	土	牛	牛	230	
 墋	土	土		土		OCR 缺字
 墌	土	土		土		OCR 缺字
 墍	土	土		土		OCR 缺字
@@ -2158,6 +2151,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 夞	夕	夕		夕		OCR 缺字
 夠	夕	夕		夕		OCR 缺字
 夡	夕	夕		夕		OCR 缺字
+夢	夕	夕	艹	艹	183	
 夣	夕	夕		夕		OCR 缺字
 夤	夕	夕		夕		OCR 缺字
 夥	夕	夕		夕		OCR 缺字
@@ -2648,7 +2642,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 守	宀	宀	一	一	133	
 安	宀	宀	人	人	142	
 宊	宀	宀		宀		OCR 缺字
-宋	宀	宀	木	木	152	人工
 完	宀	宀	一	一	161	
 宍	宀	宀		宀		OCR 缺字
 宎	宀	宀		宀		OCR 缺字
@@ -2765,7 +2758,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 対	寸	寸		寸		OCR 缺字
 尀	寸	寸		寸		OCR 缺字
 封	寸	寸	土	土	172	
-尃	寸	寸	立	立	212	
 射	寸	寸	身	身	158	
 尅	寸	寸		寸		OCR 缺字
 将	丬	丬		丬	151	
@@ -2773,6 +2765,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 尊	寸	寸	艹	艹	192	
 尋	寸	寸		寸		OCR 缺字
 尌	寸	寸		寸		OCR 缺字
+對	寸	寸	山	山	176	
 尐	小	小		小		OCR 缺字
 尒	小	小		小		OCR 缺字
 尓	小	小		小		OCR 缺字
@@ -2788,7 +2781,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 尣	尣	尢		尣		OCR 缺字
 尥	尢	尢		尢		OCR 缺字
 尦	尢	尢		尢		OCR 缺字
-尧	儿	儿	尢	尢	131	人工
 尨	犬	犬		犬		OCR 缺字
 尩	尢	尢		尢		OCR 缺字
 尪	尢	尢		尢		OCR 缺字
@@ -2813,7 +2805,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 屈	尸	尸	几	几	132	
 屋	尸	尸	厂	厂	140	
 屍	尸	尸		尸		OCR 缺字
-屏	户	户	尸	尸	171	人工
 屐	尸	尸		尸		OCR 缺字
 屒	尸	尸		尸		OCR 缺字
 屓	尸	尸		尸		OCR 缺字
@@ -3214,7 +3205,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 帨	巾	巾		巾		OCR 缺字
 帩	巾	巾		巾		OCR 缺字
 帪	巾	巾		巾		OCR 缺字
-師	巾	巾	食	食	188	
 帬	巾	巾		巾		OCR 缺字
 席	巾	巾	广	广	159	
 帯	巾	巾		巾		OCR 缺字
@@ -3720,6 +3710,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 悱	忄	心		忄		OCR 缺字
 悲	心	心	非	非	175	
 悳	心	心		心		OCR 缺字
+悵	忄	心	人	人	158	
 悶	心	心		心		OCR 缺字
 悷	心	心		心		OCR 缺字
 悹	心	心		心		OCR 缺字
@@ -4881,7 +4872,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 暟	日	日		日		OCR 缺字
 暠	日	日		日		OCR 缺字
 暡	日	日		日		OCR 缺字
-暢	车	车	田	田	194	
+暢	日	日	田	田	194	
 暣	日	日		日		OCR 缺字
 暤	日	日		日		OCR 缺字
 暥	日	日		日		OCR 缺字
@@ -5446,6 +5437,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 楪	木	木		木		OCR 缺字
 楫	木	木		木		OCR 缺字
 楬	木	木		木		OCR 缺字
+業	木	木	业	业	185	
 楮	木	木		木		OCR 缺字
 楯	木	木		木		OCR 缺字
 楰	木	木		木		OCR 缺字
@@ -5519,7 +5511,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 槈	木	木		木		OCR 缺字
 槉	木	木		木		OCR 缺字
 槊	木	木		木		OCR 缺字
-構	木	木	手	手	182	
 槏	木	木		木		OCR 缺字
 槑	木	木		木		OCR 缺字
 槒	木	木		木		OCR 缺字
@@ -5582,7 +5573,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 樐	木	木		木		OCR 缺字
 樑	木	木		木		OCR 缺字
 樒	木	木		木		OCR 缺字
-樓	衣	衣	木	木	208	
 樔	木	木		木		OCR 缺字
 樕	木	木		木		OCR 缺字
 樖	木	木		木		OCR 缺字
@@ -5957,6 +5947,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 殹	殳	殳		殳		OCR 缺字
 殺	殳	殳	水	水	178	
 殻	殳	殳		殳		OCR 缺字
+殼	殳	殳	水	水	173	
 殽	殳	殳		殳		OCR 缺字
 殾	殳	殳		殳		OCR 缺字
 殿	殳	殳	水	水	191	
@@ -7783,7 +7774,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 甙	弋	弋		弋		OCR 缺字
 甚	甘	甘	一	一	146	
 甛	甘	甘		甘		OCR 缺字
-甜	甘	甘	舌	舌	167	人工
 甝	甘	甘		甘		OCR 缺字
 甞	甘	甘		甘		OCR 缺字
 甠	生	生		生		OCR 缺字
@@ -7802,7 +7792,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 甮	用	用		用		OCR 缺字
 甯	用	用		用		OCR 缺字
 由	田	田	丨	丨	129	
-甲	田	田	丨	丨	129	人工
 申	田	田	丨	丨	129	
 甴	田	田		田		OCR 缺字
 甶	田	田		田		OCR 缺字
@@ -7854,7 +7843,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 畨	米	米		米		OCR 缺字
 畩	田	田		田		OCR 缺字
 番	田	田	米	米	169	
-畫	田	田	聿	聿	181	
 畬	田	田		田		OCR 缺字
 畭	田	田		田		OCR 缺字
 畮	田	田		田		OCR 缺字
@@ -8794,7 +8782,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 禦	示	示		示		OCR 缺字
 禨	示	示		示		OCR 缺字
 禩	示	示		示		OCR 缺字
-禪	礻	示	衣	衣	207	
 禫	示	示		示		OCR 缺字
 禬	示	示		示		OCR 缺字
 禭	示	示		示		OCR 缺字
@@ -9387,7 +9374,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 籸	米	米		米		OCR 缺字
 籹	米	米		米		OCR 缺字
 籺	米	米		米		OCR 缺字
-类	大	大	米	米	151	人工
 籼	米	米		米		OCR 缺字
 籾	米	米		米		OCR 缺字
 籿	米	米		米		OCR 缺字
@@ -9521,7 +9507,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 紖	糸	糸		糸		OCR 缺字
 紘	糸	糸		糸		OCR 缺字
 紙	糹	糸		糹		OCR 缺字
-級	糹	糸	鱼	鱼	197	
 紛	糹	糸		糹		OCR 缺字
 紜	糹	糸		糹		OCR 缺字
 紝	糸	糸		糸		OCR 缺字
@@ -9777,7 +9762,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 縪	糸	糸		糸		OCR 缺字
 縬	糸	糸		糸		OCR 缺字
 縭	糹	糸		糹		OCR 缺字
-縮	糹	糸	金	金	226	
 縯	糸	糸		糸		OCR 缺字
 縰	糸	糸		糸		OCR 缺字
 縱	糹	糸		糹		OCR 缺字
@@ -10191,7 +10175,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 聛	耳	耳		耳		OCR 缺字
 聜	耳	耳		耳		OCR 缺字
 聝	耳	耳		耳		OCR 缺字
-聞	耳	耳	门	门	210	
 聟	耳	耳		耳		OCR 缺字
 聠	耳	耳		耳		OCR 缺字
 聡	耳	耳		耳		OCR 缺字
@@ -10270,6 +10253,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 肿	⺼	肉	月	⺼	143	
 胂	⺼	肉		⺼		OCR 缺字
 胃	⺼	肉	田	田	148	
+胄	⺼	肉	月	⺼	148	
 胅	肉	肉		肉		OCR 缺字
 胆	⺼	肉	月	⺼	150	
 胇	肉	肉		肉		OCR 缺字
@@ -10406,6 +10390,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 腢	肉	肉		肉		OCR 缺字
 腣	肉	肉		肉		OCR 缺字
 腤	肉	肉		肉		OCR 缺字
+腥	⺼	肉	月	⺼	188	
 腧	⺼	肉		⺼		OCR 缺字
 腨	肉	肉		肉		OCR 缺字
 腩	⺼	肉	日	日	185	
@@ -10422,6 +10407,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 腶	肉	肉		肉		OCR 缺字
 腷	肉	肉		肉		OCR 缺字
 腸	⺼	肉	日	日	185	
+腹	⺼	肉	月	⺼	188	
 腺	⺼	肉	月	⺼	188	
 腼	⺼	肉		⺼		OCR 缺字
 腽	⺼	肉		⺼		OCR 缺字
@@ -10449,7 +10435,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 膕	⺼	肉		⺼		OCR 缺字
 膖	肉	肉		肉		OCR 缺字
 膗	肉	肉		肉		OCR 缺字
-膘	月	月		月		OCR 缺字
+膘	⺼	肉		⺼		OCR 缺字
 膙	肉	肉		肉		OCR 缺字
 膚	⺼	肉		⺼		OCR 缺字
 膛	⺼	肉	月	⺼	205	
@@ -10489,8 +10475,10 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 膿	⺼	肉		⺼		OCR 缺字
 臀	⺼	肉	目	目	209	
 臁	⺼	肉		⺼		OCR 缺字
+臂	⺼	肉	月	⺼	219	
 臄	肉	肉		肉		OCR 缺字
 臅	肉	肉		肉		OCR 缺字
+臆	⺼	肉	月	⺼	218	
 臇	肉	肉		肉		OCR 缺字
 臈	肉	肉		肉		OCR 缺字
 臉	⺼	肉		⺼		OCR 缺字
@@ -10536,7 +10524,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 臷	至	至		至		OCR 缺字
 臸	至	至		至		OCR 缺字
 臹	至	至		至		OCR 缺字
-臺	至	至	土	土	192	
 臻	至	至	王	王	191	
 臼	臼	臼		臼		OCR 缺字
 臽	臼	臼		臼		OCR 缺字
@@ -10549,7 +10536,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 舄	臼	臼		臼		OCR 缺字
 舅	臼	臼	日	日	166	
 舆	车	车	八	八	196	
-與	臼	臼	八	八	187	
+興	臼	臼	八	八	211	
 舉	扌	手		扌		OCR 缺字
 舊	臼	臼		臼		OCR 缺字
 舋	臼	臼		臼		OCR 缺字
@@ -10640,7 +10627,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 艱	艮	艮		艮		OCR 缺字
 艴	色	色		色		OCR 缺字
 艵	色	色		色		OCR 缺字
-艶	色	色	支	支	218	
 艸	艸	艹		艸		OCR 缺字
 艹	艹	艹		艹		OCR 缺字
 艻	艹	艹		艹		OCR 缺字
@@ -11981,7 +11967,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 裼	衤	衣		衤		OCR 缺字
 裾	衤	衣		衤		OCR 缺字
 裿	衣	衣		衣		OCR 缺字
-褀	衣	衣	言	言	205	
 褁	衣	衣		衣		OCR 缺字
 褃	衣	衣		衣		OCR 缺字
 褄	衣	衣		衣		OCR 缺字
@@ -12577,7 +12562,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 讇	言	言		言		OCR 缺字
 讈	言	言		言		OCR 缺字
 讉	言	言		言		OCR 缺字
-變	言	言	支	支	234	
 讋	言	言		言		OCR 缺字
 讌	言	言		言		OCR 缺字
 讍	言	言		言		OCR 缺字
@@ -13202,6 +13186,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 軈	身	身		身		OCR 缺字
 軉	身	身		身		OCR 缺字
 軋	車	车		車		OCR 缺字
+軍	車	车	一	一	152	
 軏	車	车		車		OCR 缺字
 軐	車	车		車		OCR 缺字
 軑	車	车		車		OCR 缺字
@@ -13277,7 +13262,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 輚	車	车		車		OCR 缺字
 輛	車	车		車		OCR 缺字
 輜	車	车		車		OCR 缺字
-輝	小	小	火	火	189	
+輝	車	车	火	火	189	
 輞	車	车		車		OCR 缺字
 輟	車	车		車		OCR 缺字
 輠	車	车		車		OCR 缺字
@@ -13357,7 +13342,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 轸	车	车		车		OCR 缺字
 轹	车	车		车		OCR 缺字
 轺	车	车		车		OCR 缺字
-载	戈	戈	车	车	154	人工
 轾	车	车		车		OCR 缺字
 辀	車	车		車		OCR 缺字
 辁	车	车		车		OCR 缺字
@@ -13645,6 +13629,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 鄆	阝	阝		阝		OCR 缺字
 鄇	邑	邑		邑		OCR 缺字
 鄈	邑	邑		邑		OCR 缺字
+鄉	阝	阝	邑	阝	172	
 鄊	邑	邑		邑		OCR 缺字
 鄋	阝	阝		阝		OCR 缺字
 鄌	邑	邑		邑		OCR 缺字
@@ -13680,6 +13665,7 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 鄪	邑	邑		邑		OCR 缺字
 鄫	邑	邑		邑		OCR 缺字
 鄬	邑	邑		邑		OCR 缺字
+鄭	阝	阝	邑	阝	181	
 鄮	邑	邑		邑		OCR 缺字
 鄯	阝	阝	邑	阝	197	
 鄰	阝	阝		阝		OCR 缺字
@@ -13787,7 +13773,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 醩	酉	酉		酉		OCR 缺字
 醪	酉	酉		酉		OCR 缺字
 醫	酉	酉	鸟	鸟	234	
-醬	酉	酉	邑	邑	223	
 醭	酉	酉		酉		OCR 缺字
 醮	酉	酉		酉		OCR 缺字
 醯	酉	酉		酉		OCR 缺字
@@ -13807,7 +13792,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 醽	酉	酉		酉		OCR 缺字
 醾	酉	酉		酉		OCR 缺字
 醿	酉	酉		酉		OCR 缺字
-釀	酉	酉	覀	覀	234	
 釁	酉	酉		酉		OCR 缺字
 釂	酉	酉		酉		OCR 缺字
 釃	酉	酉		酉		OCR 缺字
@@ -14182,7 +14166,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 鍇	金	金		金		OCR 缺字
 鍈	金	金		金		OCR 缺字
 鍉	金	金		金		OCR 缺字
-鍊	釒	金	糸	糸	207	
 鍌	金	金		金		OCR 缺字
 鍍	金	金		金		OCR 缺字
 鍎	金	金		金		OCR 缺字
@@ -14894,7 +14877,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 隻	隹	隹		隹		OCR 缺字
 隼	隹	隹		隹		OCR 缺字
 隿	隹	隹		隹		OCR 缺字
-雀	隹	隹	小	小	165	
 雁	隹	隹	厂	厂	175	
 雂	隹	隹		隹		OCR 缺字
 雃	隹	隹		隹		OCR 缺字
@@ -15355,7 +15337,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 飯	飠	食	金	金	178	
 飰	食	食		食		OCR 缺字
 飱	食	食		食		OCR 缺字
-飲	飠	食	欠	欠	188	
 飳	食	食		食		OCR 缺字
 飴	飠	食		飠		OCR 缺字
 飵	食	食		食		OCR 缺字
@@ -15376,7 +15357,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 餇	食	食		食		OCR 缺字
 餈	食	食		食		OCR 缺字
 餉	飠	食		飠		OCR 缺字
-養	食	食	非	非	215	
 餋	食	食		食		OCR 缺字
 餌	飠	食		飠		OCR 缺字
 餍	食	食		食		OCR 缺字
@@ -15505,7 +15485,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 馪	香	香		香		OCR 缺字
 馫	香	香		香		OCR 缺字
 馭	馬	马		馬		OCR 缺字
-馮	馬	马	水	水	189	
 馯	馬	马		馬		OCR 缺字
 馰	馬	马		馬		OCR 缺字
 馱	馬	马		馬		OCR 缺字
@@ -16730,7 +16709,6 @@ char	oldForm	oldMain	newMain	suggestedForm	page	note
 黬	黑	黑		黑		OCR 缺字
 黭	黑	黑		黑		OCR 缺字
 黮	黑	黑		黑		OCR 缺字
-黯	音	音	黑	黑	230	
 黰	黑	黑		黑		OCR 缺字
 黱	黑	黑		黑		OCR 缺字
 黲	黑	黑		黑		OCR 缺字

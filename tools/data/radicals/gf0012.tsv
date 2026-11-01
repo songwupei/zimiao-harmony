@@ -9,7 +9,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 万	艹	艹	183	proxymismatch	一	一	1	一
 丈		一		missing	一	一	1	
 三	一	一	127	high	一	一	0	一
-上	卜	卜	127	verified	一	一	1	一
+上	卜	卜	127	verified	卜	卜	0	一
 下	一	一	127	high	一	一	0	一
 丌		一		missing	一	一	1	
 不	一	一	129	conflict	一	一	0	一
@@ -60,7 +60,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 为	日	日	148	proxymismatch	丶	丶	1	丶
 主	一	一	130	proxymismatch	丶	丶	1	丶
 丼		丶		missing	丶	丶	1	
-丽	一	一	215	verified	丶	丶	1	一
+丽	一	一	215	verified	一	一	0	一
 举	山	山	149	proxymismatch	丶	丶	1	丶
 丿		丿		missing	丿	丿	1	
 乀		丿		missing	丿	丿	1	
@@ -848,7 +848,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 兎		儿		missing	儿	儿	1	
 兏		儿		missing	儿	儿	1	
 児		儿		missing	儿	儿	1	
-兑	八	丷	137	verified	儿	儿	1	八
+兑	八	丷	137	verified	丷	八	0	八
 兒	白	白	136	high	白	白	0	
 兓		儿		missing	儿	儿	1	
 兔	刀	⺈	143	verified	⺈	刀	0	刀
@@ -913,7 +913,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 冏	口	口	142	conflict	冂	冂	1	
 冐		冂		missing	冂	冂	1	
 冑		⺼		missing	⺼	肉	1	
-冒	日	日	148	conflict	日	日	0	
+冒	日	日	148	conflict	冂	冂	1	
 冓		冂		missing	冂	冂	1	
 冔		冂		missing	冂	冂	1	
 冕	日	日	166	proxymismatch	冂	冂	1	冂
@@ -1168,7 +1168,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 劎		刀		missing	刀	刀	1	
 劏		刀		missing	刀	刀	1	
 劐		刂		missing	刂	刀	1	
-劑	齐	齐	213	conflict	齐	齐	0	
+劑	齐	齐	213	conflict	刂	刀	1	
 劒		刀		missing	刀	刀	1	
 劓		刂		missing	刂	刀	1	
 劔		刀		missing	刀	刀	1	
@@ -1240,7 +1240,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 勖		力		missing	力	力	1	
 勗		日		missing	日	日	1	
 勘	力	力	163	conflict	力	力	0	力
-務	矛	矛	162	high	力	力	1	
+務	矛	矛	162	high	矛	矛	0	
 勚		力		missing	力	力	1	
 勛		力		missing	力	力	1	
 勜		力		missing	力	力	1	
@@ -1326,7 +1326,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 匬		匚		missing	匚	匚	1	
 匭		匚		missing	匚	匚	1	
 匮	一	一	165	proxymismatch	匚	匚	1	匚
-匯	一	一	185	high	匚	匚	1	
+匯	一	一	185	high	一	一	0	
 匰		匚		missing	匚	匚	1	
 匱		匚		missing	匚	匚	1	
 匲		匚		missing	匚	匚	1	
@@ -1392,7 +1392,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 卮		㔾		missing	㔾	卩	1	
 卯	夕	夕	130	proxymismatch	卩	卩	1	卩
 印	卩	卩	128	high	卩	卩	0	卩
-危	厂	厂	130	verified	㔾	卩	1	
+危	厂	厂	130	verified	厂	厂	0	
 卲		卩		missing	卩	卩	1	
 即	口	口	129	proxymismatch	卩	卩	1	卩
 却	刀	刀	134	proxymismatch	卩	卩	1	卩
@@ -1480,7 +1480,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 叆		厶		missing	厶	厶	1	
 叇		厶		missing	厶	厶	1	
 又		又		missing	又	又	1	
-叉	一	一	127	verified	又	又	1	
+叉	一	一	127	verified	一	一	0	
 及		又	127	proxymismatch	又	又	1	又
 友	又	又	128	high	又	又	0	又
 双	又	又	129	conflict	又	又	0	又
@@ -2327,7 +2327,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 圕		囗		missing	囗	囗	1	
 圖	口	口	195	conflict	囗	囗	1	
 圗		囗		missing	囗	囗	1	
-團	口	口	195	high	囗	囗	1	
+團	口	口	195	high	口	口	0	
 圙		囗		missing	囗	囗	1	
 圚		囗		missing	囗	囗	1	
 圛		囗		missing	囗	囗	1	
@@ -2697,7 +2697,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 墇		土		missing	土	土	1	
 墈		土		missing	土	土	1	
 墉	土	土	192	conflict	土	土	0	土
-墊	牛	牛	230	high	土	土	1	
+墊	牛	牛	230	high	牛	牛	0	
 墋		土		missing	土	土	1	
 墌		土		missing	土	土	1	
 墍		土		missing	土	土	1	
@@ -2849,7 +2849,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 够	夕	夕	168	high	夕	夕	0	夕
 夠		夕		missing	夕	夕	1	
 夡		夕		missing	夕	夕	1	
-夢	艹	艹	183	conflict	艹	艹	0	
+夢	艹	艹	183	conflict	夕	夕	1	
 夣		夕		missing	夕	夕	1	
 夤		夕		missing	夕	夕	1	
 夥		夕		missing	夕	夕	1	
@@ -3466,7 +3466,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 守	一	一	133	proxymismatch	宀	宀	1	宀
 安	人	人	142	proxymismatch	宀	宀	1	宀
 宊		宀		missing	宀	宀	1	
-宋	木	木	152	verified	宀	宀	1	宀
+宋	木	木	152	verified	木	木	0	宀
 完	一	一	161	proxymismatch	宀	宀	1	宀
 宍		宀		missing	宀	宀	1	
 宎		宀		missing	宀	宀	1	
@@ -3586,7 +3586,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 尀		寸		missing	寸	寸	1	
 封	土	土	172	proxymismatch	寸	寸	1	寸
 専	寸	寸	147	conflict	寸	寸	0	
-尃	立	立	212	high	寸	寸	1	
+尃	立	立	212	high	立	立	0	
 射	身	身	158	proxymismatch	寸	寸	1	寸
 尅		寸		missing	寸	寸	1	
 将		丬	151	proxymismatch	丬	丬	1	寸
@@ -3596,7 +3596,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 尊	艹	艹	192	proxymismatch	寸	寸	1	寸
 尋		寸		missing	寸	寸	1	
 尌		寸		missing	寸	寸	1	
-對	山	山	176	conflict	山	山	0	
+對	山	山	176	conflict	寸	寸	1	
 導	寸	寸	206	high	寸	寸	0	
 小	小	小	127	high	小	小	0	小
 尐		小		missing	小	小	1	
@@ -3622,7 +3622,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 尤	尢	尢	128	conflict	尢	尢	0	尢
 尥		尢		missing	尢	尢	1	
 尦		尢		missing	尢	尢	1	
-尧	尢	尢	131	verified	儿	儿	1	尢
+尧	尢	尢	131	verified	尢	尢	0	尢
 尨		犬		missing	犬	犬	1	
 尩		尢		missing	尢	尢	1	
 尪		尢		missing	尢	尢	1	
@@ -3662,7 +3662,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 屌	尸	尸	152	conflict	尸	尸	0	尸
 屍		尸		missing	尸	尸	1	
 屎	尸	尸	152	high	尸	尸	0	尸
-屏	尸	尸	171	verified	户	户	1	尸
+屏	尸	尸	171	verified	尸	尸	0	尸
 屐		尸		missing	尸	尸	1	
 屑	尸	尸	161	high	尸	尸	0	尸
 屒		尸		missing	尸	尸	1	
@@ -4138,7 +4138,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 帨		巾		missing	巾	巾	1	
 帩		巾		missing	巾	巾	1	
 帪		巾		missing	巾	巾	1	
-師	食	食	188	high	巾	巾	1	
+師	食	食	188	high	食	食	0	
 帬		巾		missing	巾	巾	1	
 席	广	广	159	proxymismatch	巾	巾	1	巾
 帮	巾	巾	172	conflict	巾	巾	0	巾
@@ -4788,7 +4788,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 悲	非	非	175	proxymismatch	心	心	1	心
 悳		心		missing	心	心	1	
 悴	心	忄	170	conflict	忄	心	0	心
-悵	人	人	158	conflict	人	人	0	
+悵	人	人	158	conflict	忄	心	1	
 悶		心		missing	心	心	1	
 悷		心		missing	心	心	1	
 悸	心	忄	170	medium	忄	心	0	心
@@ -6305,7 +6305,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 暟		日		missing	日	日	1	
 暠		日		missing	日	日	1	
 暡		日		missing	日	日	1	
-暢	田	田	194	conflict	车	车	1	
+暢	田	田	194	conflict	日	日	1	
 暣		日		missing	日	日	1	
 暤		日		missing	日	日	1	
 暥		日		missing	日	日	1	
@@ -7020,7 +7020,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 楪		木		missing	木	木	1	
 楫		木		missing	木	木	1	
 楬		木		missing	木	木	1	
-業	业	业	185	conflict	业	业	0	
+業	业	业	185	conflict	木	木	1	
 楮		木		missing	木	木	1	
 楯		木		missing	木	木	1	
 楰		木		missing	木	木	1	
@@ -7114,7 +7114,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 槈		木		missing	木	木	1	
 槉		木		missing	木	木	1	
 槊		木		missing	木	木	1	
-構	手	手	182	high	木	木	1	
+構	手	手	182	high	手	手	0	
 槌	木	木	184	conflict	木	木	0	木
 槍	木	木	164	strokemismatch	木	木	0	
 槎	木	木	209	conflict	木	木	0	木
@@ -7186,7 +7186,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 樐		木		missing	木	木	1	
 樑		木		missing	木	木	1	
 樒		木		missing	木	木	1	
-樓	木	木	208	high	衣	衣	1	
+樓	木	木	208	high	木	木	0	
 樔		木		missing	木	木	1	
 樕		木		missing	木	木	1	
 樖		木		missing	木	木	1	
@@ -7611,7 +7611,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 殹		殳		missing	殳	殳	1	
 殺	水	水	178	conflict	殳	殳	1	
 殻		殳		missing	殳	殳	1	
-殼	水	水	173	conflict	水	水	0	
+殼	水	水	173	conflict	殳	殳	1	
 殽		殳		missing	殳	殳	1	
 殾		殳		missing	殳	殳	1	
 殿	水	水	191	proxymismatch	殳	殳	1	殳
@@ -10011,7 +10011,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 甙		弋		missing	弋	弋	1	
 甚	一	一	146	proxymismatch	甘	甘	1	甘
 甛		甘		missing	甘	甘	1	
-甜	舌	舌	167	verified	甘	甘	1	
+甜	舌	舌	167	verified	舌	舌	0	
 甝		甘		missing	甘	甘	1	
 甞		甘		missing	甘	甘	1	
 生	生	生	129	conflict	生	生	0	生
@@ -10033,7 +10033,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 甯		用		missing	用	用	1	
 田	田	田	129	high	田	田	0	田
 由	丨	丨	129	proxymismatch	田	田	1	田
-甲	丨	丨	129	verified	田	田	1	
+甲	丨	丨	129	verified	丨	丨	0	
 申	丨	丨	129	proxymismatch	田	田	1	田
 甴		田		missing	田	田	1	
 电	田	田	129	verified	田	田	0	田
@@ -10090,7 +10090,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 畨		米		missing	米	米	1	
 畩		田		missing	田	田	1	
 番	米	米	169	proxymismatch	田	田	1	田
-畫	聿	聿	181	high	田	田	1	
+畫	聿	聿	181	high	聿	聿	0	
 畬		田		missing	田	田	1	
 畭		田		missing	田	田	1	
 畮		田		missing	田	田	1	
@@ -11177,7 +11177,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 禧	示	礻	213	conflict	礻	示	0	示
 禨		示		missing	示	示	1	
 禩		示		missing	示	示	1	
-禪	衣	衣	207	high	礻	示	1	
+禪	衣	衣	207	high	衣	衣	0	
 禫		示		missing	示	示	1	
 禬		示		missing	示	示	1	
 禭		示		missing	示	示	1	
@@ -11898,7 +11898,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 籸		米		missing	米	米	1	
 籹		米		missing	米	米	1	
 籺		米		missing	米	米	1	
-类	米	米	151	verified	大	大	1	米
+类	米	米	151	verified	米	米	0	米
 籼		米		missing	米	米	1	
 籽	米	米	151	conflict	米	米	0	米
 籾		米		missing	米	米	1	
@@ -12057,7 +12057,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 紗	糸	糹	162	high	糹	糸	0	
 紘		糸		missing	糸	糸	1	
 紙		糹		missing	糹	糸	1	
-級	鱼	鱼	197	high	糹	糸	1	
+級	鱼	鱼	197	high	鱼	鱼	0	
 紛		糹		missing	糹	糸	1	
 紜		糹		missing	糹	糸	1	
 紝		糸		missing	糸	糸	1	
@@ -12333,7 +12333,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 縫	糸	糹	214	conflict	糹	糸	0	
 縬		糸		missing	糸	糸	1	
 縭		糹		missing	糹	糸	1	
-縮	金	金	226	high	糹	糸	1	
+縮	金	金	226	high	金	金	0	
 縯		糸		missing	糸	糸	1	
 縰		糸		missing	糸	糸	1	
 縱		糹		missing	糹	糸	1	
@@ -12893,7 +12893,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 聛		耳		missing	耳	耳	1	
 聜		耳		missing	耳	耳	1	
 聝		耳		missing	耳	耳	1	
-聞	门	门	210	high	耳	耳	1	
+聞	门	门	210	high	门	门	0	
 聟		耳		missing	耳	耳	1	
 聠		耳		missing	耳	耳	1	
 聡		耳		missing	耳	耳	1	
@@ -12995,7 +12995,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 胁	月	月	143	high	月	月	0	月
 胂		⺼		missing	⺼	肉	1	
 胃	田	田	148	proxymismatch	⺼	肉	1	月
-胄	月	月	148	conflict	月	月	0	月
+胄	月	⺼	148	high	⺼	肉	1	月
 胅		肉		missing	肉	肉	1	
 胆	月	⺼	150	high	⺼	肉	1	月
 胇		肉		missing	肉	肉	1	
@@ -13156,7 +13156,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 腢		肉		missing	肉	肉	1	
 腣		肉		missing	肉	肉	1	
 腤		肉		missing	肉	肉	1	
-腥	月	月	188	conflict	月	月	0	月
+腥	月	⺼	188	high	⺼	肉	1	月
 腦	月	月	188	high	月	月	0	
 腧		⺼		missing	⺼	肉	1	
 腨		肉		missing	肉	肉	1	
@@ -13176,7 +13176,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 腶		肉		missing	肉	肉	1	
 腷		肉		missing	肉	肉	1	
 腸	日	日	185	conflict	⺼	肉	1	
-腹	月	月	188	conflict	月	月	0	月
+腹	月	⺼	188	high	⺼	肉	1	月
 腺	月	⺼	188	high	⺼	肉	1	月
 腻	月	月	188	high	月	月	0	月
 腼		⺼		missing	⺼	肉	1	
@@ -13207,7 +13207,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 膕		⺼		missing	⺼	肉	1	
 膖		肉		missing	肉	肉	1	
 膗		肉		missing	肉	肉	1	
-膘		月		missing	月	月	1	
+膘		⺼		missing	⺼	肉	1	
 膙		肉		missing	肉	肉	1	
 膚		⺼		missing	⺼	肉	1	
 膛	月	⺼	205	high	⺼	肉	1	月
@@ -13249,11 +13249,11 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 膿		⺼		missing	⺼	肉	1	
 臀	目	目	209	proxymismatch	⺼	肉	1	月
 臁		⺼		missing	⺼	肉	1	
-臂	月	月	219	conflict	月	月	0	月
+臂	月	⺼	219	high	⺼	肉	1	月
 臃	月	月	218	high	月	月	0	月
 臄		肉		missing	肉	肉	1	
 臅		肉		missing	肉	肉	1	
-臆	月	月	218	conflict	月	月	0	月
+臆	月	⺼	218	high	⺼	肉	1	月
 臇		肉		missing	肉	肉	1	
 臈		肉		missing	肉	肉	1	
 臉		⺼		missing	⺼	肉	1	
@@ -13305,7 +13305,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 臷		至		missing	至	至	1	
 臸		至		missing	至	至	1	
 臹		至		missing	至	至	1	
-臺	土	土	192	high	至	至	1	
+臺	土	土	192	high	土	土	0	
 臻	王	王	191	proxymismatch	至	至	1	至
 臼		臼		missing	臼	臼	1	
 臽		臼		missing	臼	臼	1	
@@ -13318,8 +13318,8 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 舄		臼		missing	臼	臼	1	
 舅	日	日	166	proxymismatch	臼	臼	1	臼
 舆	八	八	196	proxymismatch	车	车	1	臼
-與	八	八	187	high	臼	臼	1	
-興	八	八	211	conflict	八	八	0	
+與	八	八	187	high	八	八	0	
+興	八	八	211	conflict	臼	臼	1	
 舉		扌		missing	扌	手	1	
 舊		臼		missing	臼	臼	1	
 舋		臼		missing	臼	臼	1	
@@ -13429,7 +13429,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 艳	色	色	153	conflict	色	色	0	色
 艴		色		missing	色	色	1	
 艵		色		missing	色	色	1	
-艶	支	支	218	high	色	色	1	
+艶	支	支	218	high	支	支	0	
 艷	色	色	234	conflict	色	色	0	
 艸		艸		missing	艸	艹	1	
 艹		艹		missing	艹	艹	1	
@@ -15103,7 +15103,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 製	衣	衣	195	high	衣	衣	0	衣
 裾		衤		missing	衤	衣	1	
 裿		衣		missing	衣	衣	1	
-褀	言	言	205	high	衣	衣	1	
+褀	言	言	205	high	言	言	0	
 褁		衣		missing	衣	衣	1	
 褂	衣	衤	190	high	衤	衣	0	衣
 褃		衣		missing	衣	衣	1	
@@ -15753,7 +15753,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 讇		言		missing	言	言	1	
 讈		言		missing	言	言	1	
 讉		言		missing	言	言	1	
-變	支	支	234	high	言	言	1	
+變	支	支	234	high	支	支	0	
 讋		言		missing	言	言	1	
 讌		言		missing	言	言	1	
 讍		言		missing	言	言	1	
@@ -16588,7 +16588,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 車	车	車	135	high	車	车	0	
 軋		車		missing	車	车	1	
 軌	车	車	155	high	車	车	0	
-軍	一	一	152	conflict	一	一	0	
+軍	一	一	152	conflict	車	车	1	
 軎	车	車	155	high	車	车	0	车
 軏		車		missing	車	车	1	
 軐		車		missing	車	车	1	
@@ -16668,7 +16668,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 輚		車		missing	車	车	1	
 輛		車		missing	車	车	1	
 輜		車		missing	車	车	1	
-輝	火	火	189	conflict	小	小	1	
+輝	火	火	189	conflict	車	车	1	
 輞		車		missing	車	车	1	
 輟		車		missing	車	车	1	
 輠		車		missing	車	车	1	
@@ -16764,7 +16764,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 轺		车		missing	车	车	1	
 轻	车	车	148	conflict	车	车	0	车
 轼	车	车	156	high	车	车	0	车
-载	车	车	154	verified	戈	戈	1	车
+载	车	车	154	verified	车	车	0	车
 轾		车		missing	车	车	1	
 轿	车	车	156	high	车	车	0	车
 辀		車		missing	車	车	1	
@@ -17057,38 +17057,38 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 邟		邑		missing	邑	邑	1	
 邠		阝		missing	阝	阝	1	
 邡		阝		missing	阝	阝	1	
-邢	邑	阝	130	proxymismatch	阝	阝	1	阝
-那	邑	阝	133	proxymismatch	阝	阝	1	阝
+邢	邑	阝	130	high	阝	阝	1	阝
+那	邑	阝	133	high	阝	阝	1	阝
 邤		邑		missing	邑	邑	1	
 邥		邑		missing	邑	邑	1	
-邦	邑	阝	130	proxymismatch	阝	阝	1	阝
+邦	邑	阝	130	high	阝	阝	1	阝
 邧		邑		missing	邑	邑	1	
-邨	邑	阝	131	proxymismatch	阝	阝	1	阝
+邨	邑	阝	131	high	阝	阝	1	阝
 邩		邑		missing	邑	邑	1	
 邪	牙	牙	131	proxymismatch	阝	阝	1	阝
 邫		邑		missing	邑	邑	1	
-邬	邑	阝	132	proxymismatch	阝	阝	1	阝
+邬	邑	阝	132	high	阝	阝	1	阝
 邭		邑		missing	邑	邑	1	
 邮	山	山	129	proxymismatch	阝	阝	1	阝
 邯	甘	甘	134	proxymismatch	阝	阝	1	阝
 邰		阝		missing	阝	阝	1	
-邱	邑	阝	136	proxymismatch	阝	阝	1	阝
+邱	邑	阝	136	high	阝	阝	1	阝
 邲		邑		missing	邑	邑	1	
-邳	邑	阝	135	proxymismatch	阝	阝	1	阝
+邳	邑	阝	135	high	阝	阝	1	阝
 邴		阝		missing	阝	阝	1	
-邵	邑	阝	138	proxymismatch	阝	阝	1	阝
+邵	邑	阝	138	high	阝	阝	1	阝
 邶		阝		missing	阝	阝	1	
 邷		邑		missing	邑	邑	1	
-邸	邑	阝	136	proxymismatch	阝	阝	1	阝
-邹	邑	阝	137	proxymismatch	阝	阝	1	阝
+邸	邑	阝	136	high	阝	阝	1	阝
+邹	邑	阝	137	high	阝	阝	1	阝
 邺	业	业	135	proxymismatch	阝	阝	1	阝
-邻	邑	阝	136	proxymismatch	阝	阝	1	阝
+邻	邑	阝	136	high	阝	阝	1	阝
 邼		邑		missing	邑	邑	1	
 邽		邑		missing	邑	邑	1	
 邾		阝		missing	阝	阝	1	
 邿		邑		missing	邑	邑	1	
 郀		邑		missing	邑	邑	1	
-郁	邑	阝	140	proxymismatch	阝	阝	1	阝
+郁	邑	阝	140	high	阝	阝	1	阝
 郂		邑		missing	邑	邑	1	
 郃		邑		missing	邑	邑	1	
 郄		阝		missing	阝	阝	1	
@@ -17097,20 +17097,20 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 郇		阝		missing	阝	阝	1	
 郈		邑		missing	邑	邑	1	
 郉		邑		missing	邑	邑	1	
-郊	邑	阝	143	proxymismatch	阝	阝	1	阝
+郊	邑	阝	143	high	阝	阝	1	阝
 郋		邑		missing	邑	邑	1	
 郌		邑		missing	邑	邑	1	
 郍		邑		missing	邑	邑	1	
-郎	邑	阝	144	proxymismatch	阝	阝	1	阝
-郏	邑	阝	140	proxymismatch	阝	阝	1	阝
+郎	邑	阝	144	high	阝	阝	1	阝
+郏	邑	阝	140	high	阝	阝	1	阝
 郐		阝		missing	阝	阝	1	
-郑	邑	阝	143	proxymismatch	阝	阝	1	阝
+郑	邑	阝	143	high	阝	阝	1	阝
 郒		邑		missing	邑	邑	1	
-郓	邑	阝	144	proxymismatch	阝	阝	1	阝
+郓	邑	阝	144	high	阝	阝	1	阝
 郔		邑		missing	邑	邑	1	
 郕		邑		missing	邑	邑	1	
 郖		邑		missing	邑	邑	1	
-郗	邑	阝	150	proxymismatch	阝	阝	1	阝
+郗	邑	阝	150	high	阝	阝	1	阝
 郘		邑		missing	邑	邑	1	
 郙		邑		missing	邑	邑	1	
 郚		邑		missing	邑	邑	1	
@@ -17120,19 +17120,19 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 郞		邑		missing	邑	邑	1	
 郟		阝		missing	阝	阝	1	
 郠		邑		missing	邑	邑	1	
-郡	邑	阝	152	proxymismatch	阝	阝	1	阝
-郢	邑	阝	148	proxymismatch	阝	阝	1	阝
+郡	邑	阝	152	high	阝	阝	1	阝
+郢	邑	阝	148	high	阝	阝	1	阝
 郣		邑		missing	邑	邑	1	
 郤		阝		missing	阝	阝	1	
 郥		邑		missing	邑	邑	1	
-郦	邑	阝	147	proxymismatch	阝	阝	1	阝
-郧	邑	阝	148	proxymismatch	阝	阝	1	阝
-部	邑	阝	160	proxymismatch	阝	阝	1	阝
+郦	邑	阝	147	high	阝	阝	1	阝
+郧	邑	阝	148	high	阝	阝	1	阝
+部	邑	阝	160	high	阝	阝	1	阝
 郩		邑		missing	邑	邑	1	
 郪		邑		missing	邑	邑	1	
 郫		阝		missing	阝	阝	1	
 郬		邑		missing	邑	邑	1	
-郭	邑	阝	159	proxymismatch	阝	阝	1	阝
+郭	邑	阝	159	high	阝	阝	1	阝
 郮		邑		missing	邑	邑	1	
 郯		阝		missing	阝	阝	1	
 郰		邑		missing	邑	邑	1	
@@ -17143,24 +17143,24 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 郵	邑	阝	157	high	阝	阝	1	
 郶		邑		missing	邑	邑	1	
 郷		邑		missing	邑	邑	1	
-郸	邑	阝	160	proxymismatch	阝	阝	1	阝
+郸	邑	阝	160	high	阝	阝	1	阝
 郹		邑		missing	邑	邑	1	
 郺		邑		missing	邑	邑	1	
 郻		邑		missing	邑	邑	1	
 郼		邑		missing	邑	邑	1	
-都	邑	阝	154	proxymismatch	阝	阝	1	阝
+都	邑	阝	154	high	阝	阝	1	阝
 郾		阝		missing	阝	阝	1	
 郿		邑		missing	邑	邑	1	
 鄀		邑		missing	邑	邑	1	
 鄁		邑		missing	邑	邑	1	
-鄂	邑	阝	166	proxymismatch	阝	阝	1	阝
+鄂	邑	阝	166	high	阝	阝	1	阝
 鄃		邑		missing	邑	邑	1	
-鄄	邑	阝	165	proxymismatch	阝	阝	1	阝
+鄄	邑	阝	165	high	阝	阝	1	阝
 鄅		邑		missing	邑	邑	1	
 鄆		阝		missing	阝	阝	1	
 鄇		邑		missing	邑	邑	1	
 鄈		邑		missing	邑	邑	1	
-鄉	邑	邑	172	conflict	邑	邑	0	
+鄉	邑	阝	172	high	阝	阝	1	
 鄊		邑		missing	邑	邑	1	
 鄋		阝		missing	阝	阝	1	
 鄌		邑		missing	邑	邑	1	
@@ -17176,7 +17176,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 鄖		阝		missing	阝	阝	1	
 鄗		邑		missing	邑	邑	1	
 鄘		邑		missing	邑	邑	1	
-鄙	邑	阝	185	proxymismatch	阝	阝	1	阝
+鄙	邑	阝	185	high	阝	阝	1	阝
 鄚		邑		missing	邑	邑	1	
 鄛		邑		missing	邑	邑	1	
 鄜		邑		missing	邑	邑	1	
@@ -17185,7 +17185,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 鄟		邑		missing	邑	邑	1	
 鄠		邑		missing	邑	邑	1	
 鄡		邑		missing	邑	邑	1	
-鄢	邑	阝	183	proxymismatch	阝	阝	1	阝
+鄢	邑	阝	183	high	阝	阝	1	阝
 鄣		阝		missing	阝	阝	1	
 鄤		邑		missing	邑	邑	1	
 鄥		邑		missing	邑	邑	1	
@@ -17196,11 +17196,11 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 鄪		邑		missing	邑	邑	1	
 鄫		邑		missing	邑	邑	1	
 鄬		邑		missing	邑	邑	1	
-鄭	邑	邑	181	conflict	邑	邑	0	
+鄭	邑	阝	181	high	阝	阝	1	
 鄮		邑		missing	邑	邑	1	
-鄯	邑	阝	197	proxymismatch	阝	阝	1	阝
+鄯	邑	阝	197	high	阝	阝	1	阝
 鄰		阝		missing	阝	阝	1	
-鄱	邑	阝	196	proxymismatch	阝	阝	1	阝
+鄱	邑	阝	196	high	阝	阝	1	阝
 鄲		阝		missing	阝	阝	1	
 鄳		邑		missing	邑	邑	1	
 鄴		阝		missing	阝	阝	1	
@@ -17323,7 +17323,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 醩		酉		missing	酉	酉	1	
 醪		酉		missing	酉	酉	1	
 醫	鸟	鸟	234	conflict	酉	酉	1	
-醬	邑	邑	223	high	酉	酉	1	
+醬	邑	邑	223	high	邑	邑	0	
 醭		酉		missing	酉	酉	1	
 醮		酉		missing	酉	酉	1	
 醯		酉		missing	酉	酉	1	
@@ -17343,7 +17343,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 醽		酉		missing	酉	酉	1	
 醾		酉		missing	酉	酉	1	
 醿		酉		missing	酉	酉	1	
-釀	覀	覀	234	high	酉	酉	1	
+釀	覀	覀	234	high	覀	覀	0	
 釁		酉		missing	酉	酉	1	
 釂		酉		missing	酉	酉	1	
 釃		酉		missing	酉	酉	1	
@@ -17737,7 +17737,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 鍇		金		missing	金	金	1	
 鍈		金		missing	金	金	1	
 鍉		金		missing	金	金	1	
-鍊	糸	糸	207	high	釒	金	1	
+鍊	糸	糸	207	high	糸	糸	0	
 鍋	金	釒	211	medium	釒	金	0	
 鍌		金		missing	金	金	1	
 鍍		金		missing	金	金	1	
@@ -18460,11 +18460,11 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 阚		门		missing	门	门	1	
 阛		門		missing	門	门	1	
 阜	白	白	136	proxymismatch	阜	阜	1	阜
-阝	阜	阝	127	medium	阝	阝	1	
+阝	阜	阝	127	high	阝	阝	1	
 阞		阝		missing	阝	阝	1	
-队	阜	阝	128	proxymismatch	阝	阝	1	阝
+队	阜	阝	128	high	阝	阝	1	阝
 阠		阜		missing	阜	阜	1	
-阡	阜	阝	130	proxymismatch	阝	阝	1	阝
+阡	阜	阝	130	high	阝	阝	1	阝
 阢		阝		missing	阝	阝	1	
 阣		阜		missing	阜	阜	1	
 阤		阜		missing	阜	阜	1	
@@ -18473,71 +18473,71 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 阧		阜		missing	阜	阜	1	
 阨		阜		missing	阜	阜	1	
 阩		阜		missing	阜	阜	1	
-阪	阜	阝	133	proxymismatch	阝	阝	1	阝
+阪	阜	阝	133	high	阝	阝	1	阝
 阫		阜		missing	阜	阜	1	
 阬		阜		missing	阜	阜	1	
 阭		阜		missing	阜	阜	1	
-阮	阜	阝	133	proxymismatch	阝	阝	1	阝
+阮	阜	阝	133	high	阝	阝	1	阝
 阯		阜		missing	阜	阜	1	
 阰		阜		missing	阜	阜	1	
-阱	阜	阝	133	proxymismatch	阝	阝	1	阝
-防	阜	阝	133	proxymismatch	阝	阝	1	阝
-阳	阜	阝	133	proxymismatch	阝	阝	1	阝
-阴	阜	阝	133	proxymismatch	阝	阝	1	阝
-阵	阜	阝	133	proxymismatch	阝	阝	1	阝
-阶	阜	阝	133	proxymismatch	阝	阝	1	阝
+阱	阜	阝	133	high	阝	阝	1	阝
+防	阜	阝	133	high	阝	阝	1	阝
+阳	阜	阝	133	high	阝	阝	1	阝
+阴	阜	阝	133	high	阝	阝	1	阝
+阵	阜	阝	133	high	阝	阝	1	阝
+阶	阜	阝	133	high	阝	阝	1	阝
 阷		阜		missing	阜	阜	1	
 阸		阜		missing	阜	阜	1	
 阹		阜		missing	阜	阜	1	
 阺		阜		missing	阜	阜	1	
-阻	阜	阝	138	proxymismatch	阝	阝	1	阝
+阻	阜	阝	138	high	阝	阝	1	阝
 阼		阝		missing	阝	阝	1	
 阽		阝		missing	阝	阝	1	
 阾		阜		missing	阜	阜	1	
-阿	阜	阝	138	proxymismatch	阝	阝	1	阝
-陀	阜	阝	138	proxymismatch	阝	阝	1	阝
+阿	阜	阝	138	high	阝	阝	1	阝
+陀	阜	阝	138	high	阝	阝	1	阝
 陁		阜		missing	阜	阜	1	
-陂	阜	阝	138	proxymismatch	阝	阝	1	阝
+陂	阜	阝	138	high	阝	阝	1	阝
 陃		阜		missing	阜	阜	1	
-附	阜	阝	138	proxymismatch	阝	阝	1	阝
-际	阜	阝	138	proxymismatch	阝	阝	1	阝
-陆	阜	阝	138	proxymismatch	阝	阝	1	阝
-陇	阜	阝	138	proxymismatch	阝	阝	1	阝
-陈	阜	阝	138	proxymismatch	阝	阝	1	阝
-陉	阜	阝	138	proxymismatch	阝	阝	1	阝
+附	阜	阝	138	high	阝	阝	1	阝
+际	阜	阝	138	high	阝	阝	1	阝
+陆	阜	阝	138	high	阝	阝	1	阝
+陇	阜	阝	138	high	阝	阝	1	阝
+陈	阜	阝	138	high	阝	阝	1	阝
+陉	阜	阝	138	high	阝	阝	1	阝
 陊		阜		missing	阜	阜	1	
-陋	阜	阝	138	proxymismatch	阝	阝	1	阝
-陌	阜	阝	145	proxymismatch	阝	阝	1	阝
+陋	阜	阝	138	high	阝	阝	1	阝
+陌	阜	阝	145	high	阝	阝	1	阝
 降	人	人	142	proxymismatch	阝	阝	1	阝
 陎		阜		missing	阜	阜	1	
 陏		阝		missing	阝	阝	1	
-限	阜	阝	145	proxymismatch	阝	阝	1	阝
+限	阜	阝	145	high	阝	阝	1	阝
 陑		阜		missing	阜	阜	1	
 陒		阜		missing	阜	阜	1	
 陓		阜		missing	阜	阜	1	
 陔		阝		missing	阝	阝	1	
-陕	阜	阝	145	proxymismatch	阝	阝	1	阝
+陕	阜	阝	145	high	阝	阝	1	阝
 陖		阜		missing	阜	阜	1	
 陗		阜		missing	阜	阜	1	
 陘		阝		missing	阝	阝	1	
 陙		阜		missing	阜	阜	1	
 陚		阜		missing	阜	阜	1	
-陛	阜	阝	153	proxymismatch	阝	阝	1	阝
+陛	阜	阝	153	high	阝	阝	1	阝
 陜		阝		missing	阝	阝	1	
 陝		阝		missing	阝	阝	1	
 陞		阝		missing	阝	阝	1	
-陟	阜	阝	153	proxymismatch	阝	阝	1	阝
+陟	阜	阝	153	high	阝	阝	1	阝
 陠		阜		missing	阜	阜	1	
-陡	阜	阝	152	proxymismatch	阝	阝	1	阝
-院	阜	阝	153	proxymismatch	阝	阝	1	阝
+陡	阜	阝	152	high	阝	阝	1	阝
+院	阜	阝	153	high	阝	阝	1	阝
 陣	阜	阜	152	high	阜	阜	0	
-除	阜	阝	153	proxymismatch	阝	阝	1	阝
+除	阜	阝	153	high	阝	阝	1	阝
 陥		阜		missing	阜	阜	1	
 陦		阜		missing	阜	阜	1	
 陧		阝		missing	阝	阝	1	
-陨	阜	阝	153	proxymismatch	阝	阝	1	阝
-险	阜	阝	153	proxymismatch	阝	阝	1	阝
-陪	阜	阝	162	proxymismatch	阝	阝	1	阝
+陨	阜	阝	153	high	阝	阝	1	阝
+险	阜	阝	153	high	阝	阝	1	阝
+陪	阜	阝	162	high	阝	阝	1	阝
 陫		阜		missing	阜	阜	1	
 陬		阝		missing	阝	阝	1	
 陭		阜		missing	阜	阜	1	
@@ -18545,12 +18545,12 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 陯		阜		missing	阜	阜	1	
 陰	阜	阜	162	high	阜	阜	0	
 陱		阜		missing	阜	阜	1	
-陲	阜	阝	161	proxymismatch	阝	阝	1	阝
-陳	阜	阝	161	conflict	阝	阝	1	
+陲	阜	阝	161	high	阝	阝	1	阝
+陳	阜	阝	161	high	阝	阝	1	
 陴		阝		missing	阝	阝	1	
-陵	阜	阝	161	proxymismatch	阝	阝	1	阝
-陶	阜	阝	162	proxymismatch	阝	阝	1	阝
-陷	阜	阝	162	proxymismatch	阝	阝	1	阝
+陵	阜	阝	161	high	阝	阝	1	阝
+陶	阜	阝	162	high	阝	阝	1	阝
+陷	阜	阝	162	high	阝	阝	1	阝
 陸		阝		missing	阝	阝	1	
 陹		阜		missing	阜	阜	1	
 険		阜		missing	阜	阜	1	
@@ -18564,30 +18564,30 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 隂		阜		missing	阜	阜	1	
 隃		阜		missing	阜	阜	1	
 隄		阝		missing	阝	阝	1	
-隅	阜	阝	171	proxymismatch	阝	阝	1	阝
-隆	阜	阝	171	proxymismatch	阝	阝	1	阝
+隅	阜	阝	171	high	阝	阝	1	阝
+隆	阜	阝	171	high	阝	阝	1	阝
 隇		阜		missing	阜	阜	1	
 隈		阝		missing	阝	阝	1	
 隉		阝		missing	阝	阝	1	
 隊		阝		missing	阝	阝	1	
-隋	阜	阝	171	proxymismatch	阝	阝	1	阝
+隋	阜	阝	171	high	阝	阝	1	阝
 隌		阜		missing	阜	阜	1	
-隍	阜	阝	171	proxymismatch	阝	阝	1	阝
+隍	阜	阝	171	high	阝	阝	1	阝
 階		阝		missing	阝	阝	1	
-随	阜	阝	171	proxymismatch	阝	阝	1	阝
-隐	阜	阝	171	proxymismatch	阝	阝	1	阝
+随	阜	阝	171	high	阝	阝	1	阝
+隐	阜	阝	171	high	阝	阝	1	阝
 隑		阜		missing	阜	阜	1	
 隒		阜		missing	阜	阜	1	
 隓		阜		missing	阜	阜	1	
-隔	阜	阝	181	proxymismatch	阝	阝	1	阝
+隔	阜	阝	181	high	阝	阝	1	阝
 隕		阝		missing	阝	阝	1	
 隖		阜		missing	阜	阜	1	
-隗	阜	阝	171	proxymismatch	阝	阝	1	阝
-隘	阜	阝	181	proxymismatch	阝	阝	1	阝
-隙	阜	阝	181	proxymismatch	阝	阝	1	阝
+隗	阜	阝	171	high	阝	阝	1	阝
+隘	阜	阝	181	high	阝	阝	1	阝
+隙	阜	阝	181	high	阝	阝	1	阝
 隚		阜		missing	阜	阜	1	
 際	阜	阝	191	high	阝	阝	1	
-障	阜	阝	191	proxymismatch	阝	阝	1	阝
+障	阜	阝	191	high	阝	阝	1	阝
 隝		阜		missing	阜	阜	1	
 隞		阜		missing	阜	阜	1	
 隟		阜		missing	阜	阜	1	
@@ -18623,7 +18623,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 隽	隹	隹	158	high	隹	隹	0	隹
 难	又	又	162	proxymismatch	又	又	0	隹
 隿		隹		missing	隹	隹	1	
-雀	小	小	165	high	隹	隹	1	
+雀	小	小	165	high	小	小	0	
 雁	厂	厂	175	proxymismatch	隹	隹	1	隹
 雂		隹		missing	隹	隹	1	
 雃		隹		missing	隹	隹	1	
@@ -19185,7 +19185,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 飯	金	金	178	conflict	飠	食	1	
 飰		食		missing	食	食	1	
 飱		食		missing	食	食	1	
-飲	欠	欠	188	high	飠	食	1	
+飲	欠	欠	188	high	欠	欠	0	
 飳		食		missing	食	食	1	
 飴		飠		missing	飠	食	1	
 飵		食		missing	食	食	1	
@@ -19209,7 +19209,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 餇		食		missing	食	食	1	
 餈		食		missing	食	食	1	
 餉		飠		missing	飠	食	1	
-養	非	非	215	high	食	食	1	
+養	非	非	215	high	非	非	0	
 餋		食		missing	食	食	1	
 餌		飠		missing	飠	食	1	
 餍		食		missing	食	食	1	
@@ -19373,7 +19373,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 馫		香		missing	香	香	1	
 馬	马	馬	154	high	馬	马	0	
 馭		馬		missing	馬	马	1	
-馮	水	水	189	high	馬	马	1	
+馮	水	水	189	high	水	水	0	
 馯		馬		missing	馬	马	1	
 馰		馬		missing	馬	马	1	
 馱		馬		missing	馬	马	1	
@@ -20718,7 +20718,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 黬		黑		missing	黑	黑	1	
 黭		黑		missing	黑	黑	1	
 黮		黑		missing	黑	黑	1	
-黯	黑	黑	230	high	音	音	1	黑
+黯	黑	黑	230	high	黑	黑	0	黑
 黰		黑		missing	黑	黑	1	
 黱		黑		missing	黑	黑	1	
 黲		黑		missing	黑	黑	1	

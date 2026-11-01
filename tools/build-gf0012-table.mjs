@@ -359,13 +359,17 @@ for (const ch of basicChars) {
   // 肉月旁是系统性的 肉→月，附录 A 印「月」；不按单字 conflict 处理。
   const meatMoon = e !== undefined && newMain === '月' && oldForm === '⺼' &&
     (e.rawRadical === '月' || e.rawRadical === '⺼');
+  // 左/右耳旁：旧数据统一是 阝，附录 A 分「阜/邑」；这是系统性归部，不是 OCR 噪声。
+  const earRadical = e !== undefined && oldForm === '阝' &&
+    (newMain === '邑' || newMain === '阜') &&
+    (e.rawRadical === '邑' || e.rawRadical === '阜');
   const changed = oldMain !== newMain;
   rows.push({
     char: ch,
     main: newMain,
     form: newForm,
     page: e?.page ?? '',
-    confidence: m !== undefined ? 'verified' : (meatMoon ? 'high' : (e ? (e.proxyMismatch ? 'proxymismatch' :
+    confidence: m !== undefined ? 'verified' : ((meatMoon || earRadical) ? 'high' : (e ? (e.proxyMismatch ? 'proxymismatch' :
       (e.conflict ? 'conflict' :
         (!e.strokeOk ? 'strokemismatch' :
           ((e.recovered || (e.score || 0) < 0.8) ? 'medium' : 'high')))) : 'missing')),

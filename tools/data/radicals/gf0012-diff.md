@@ -1,7 +1,7 @@
 # GF 0012 归部差异（旧康熙部 → 规范主部首）
 
 生成日期：2026-11-01
-基本区字表：20902 字；归部变化：16898 字。
+基本区字表：20902 字；归部变化：16876 字。
 
 > 这份表是**自动初筛**：`main` 来自附录 A 的 OCR + 闭集归一化，`confidence=medium`
 > 的字（第二遍补识别）和 `?` 需要人工按 PDF 复核。复核后把 `gf0012.tsv` 里对应行
@@ -29,7 +29,7 @@
 | 山→? | 306 | 0 | 0 | 0 | 0 | 乢屲屳屴屵屶屷屸屺屻屼屽屾岀岃岄岅岆岇岈 |
 | 石→? | 259 | 0 | 0 | 0 | 0 | 矴矵矷矸矹矺矻矼砃砄砅砆砇砈砉砊砋砎砏砐 |
 | 王→? | 252 | 0 | 0 | 0 | 0 | 玊玌玍玎玏玐玒玓玔玕玗玘玙玚玜玝玞玠玡玢 |
-| 肉→? | 245 | 0 | 0 | 0 | 0 | 冑幐朊朑朡朥肊肍肎肏肐肑肒肓肔肕肗肙肜肞 |
+| 肉→? | 246 | 0 | 0 | 0 | 0 | 冑幐朊朑朡朥肊肍肎肏肐肑肒肓肔肕肗肙肜肞 |
 | 衣→? | 235 | 0 | 0 | 0 | 0 | 衤衦衧衩衪衭衯衱衲衳衴衵衶衸衹衺衻衼衽衾 |
 | 马→? | 211 | 0 | 0 | 0 | 0 | 蓦馭馯馰馱馲馳馴馵馶馷馸馹馺馻馼馽馾馿駀 |
 | 足→? | 210 | 0 | 0 | 0 | 0 | 趶趷趸趹趺趻趼趽趿跀跁跂跄跅跇跈跉跊跍跏 |
@@ -84,16 +84,16 @@
 | 骨→? | 40 | 0 | 0 | 0 | 0 | 骩骪骫骬骭骮骯骰骱骲骳骴骵骹骺骻骽骾骿髀 |
 | 白→? | 38 | 0 | 0 | 0 | 0 | 畠癿皀皁皃皅皉皊皌皍皏皐皑皒皔皕皗皘皚皛 |
 | 厂→? | 37 | 0 | 0 | 0 | 0 | 厂厃厇厈厊厎厏厐厑厒厓厔厖厗厙厛厜厞厠厡 |
+| 肉→月 | 36 | 0 | 0 | 0 | 0 | 肛股肪肺肿胄胆背胖胚胜胞胡胰胶脆脏脘脚脸 |
 | 冫→? | 35 | 0 | 0 | 0 | 0 | 冫冭冮冱冴冶冷冸冹冺冻冼冾冿凁凂凃凅凇凊 |
 | 宀→一 | 35 | 0 | 0 | 0 | 0 | 它宇守完宓宗官定宛宜宝审宦宪宫宴宵家宸宽 |
 | 立→? | 35 | 0 | 0 | 0 | 0 | 竌竍竎竏竐竑竒竓竔竕竗竘竚竛竜竝竡竢竤竦 |
 | 羊→? | 35 | 0 | 0 | 0 | 0 | 羍羏羐羑羒羓羕羖羗羘羙羛羜羝羠羢羣羥羦羨 |
+| 阝→邑 | 35 | 0 | 0 | 0 | 0 | 邢那邦邨邬邱邳邵邸邹邻郁郊郎郏郑郓郗郡郢 |
 | 乛→? | 34 | 0 | 0 | 0 | 0 | 乙乚乛乜乣乤乥乧乨乩乪乫乬乭乮乯乲乴乵乶 |
-| 阝→邑 | 33 | 0 | 0 | 0 | 0 | 邢那邦邨邬邱邳邵邸邹邻郁郊郎郏郑郓郗郡郢 |
 | 黑→? | 33 | 0 | 0 | 0 | 0 | 黒黓黕黖黗黚黜黝黟黠黡黢黣黤黥黦黧黨黩黪 |
 | 皿→? | 32 | 0 | 0 | 0 | 0 | 皿盀盁盃盄盅盇盉盋盌盍盎盓盕盙盚盜盝盞盠 |
 | 鹿→? | 31 | 0 | 0 | 0 | 0 | 廌麀麁麃麄麅麆麇麈麉麊麌麍麎麏麐麑麔麕麖 |
-| 肉→月 | 31 | 0 | 0 | 0 | 0 | 肛股肪肺肿胆背胖胚胜胞胡胰胶脆脏脘脚脸脾 |
 | 豸→? | 31 | 0 | 0 | 0 | 0 | 豸豻豼豽豾豿貀貁貃貄貅貆貇貈貊貋貍貎貏貐 |
 | 豕→? | 30 | 0 | 0 | 0 | 0 | 豖豗豘豙豛豜豝豞豟豠豢豣豤豥豦豧豨豩豬豭 |
 | 韦→? | 30 | 0 | 0 | 0 | 0 | 韋韌韍韎韏韐韑韒韓韔韕韖韗韘韙韚韛韜韝韞 |
@@ -111,12 +111,12 @@
 | 鬼→? | 23 | 0 | 0 | 0 | 0 | 鬽鬾鬿魀魃魆魇魈魉魊魋魌魍魎魐魑魒魓魕魖 |
 | 虍→? | 22 | 0 | 0 | 0 | 0 | 虍虒虓處虖虗虘虙虛虜虝虠虡虣虤虥虦虧虨虩 |
 | 儿→? | 21 | 0 | 0 | 0 | 0 | 兂兇兊兌兎兏児兓兕兖兗兘兙兛兝兞兟兠兡兣 |
-| 囗→口 | 20 | 0 | 0 | 0 | 0 | 囚四回因团囤园困围固国图囿圃圆圍園圖團圜 |
 | 勹→? | 19 | 0 | 0 | 0 | 0 | 勹勻勼勽匁匂匃匄匇匉匊匋匌匎匏匑匒匓匔 |
+| 囗→口 | 19 | 0 | 0 | 0 | 0 | 囚四回因团囤园困围固国图囿圃圆圍園圖圜 |
 | 丿→? | 18 | 0 | 0 | 0 | 0 | 丿乀乁乂乄乆乇乊乌乍乎乏乑乒乓乕乖乗 |
-| 月→? | 18 | 0 | 0 | 0 | 0 | 朌朎朏朒朓朖朘朙朚朜朞朠朢朣朤朧膘膤 |
 | 气→? | 18 | 0 | 0 | 0 | 0 | 氕氖氘氚氜氝氞氠氡氤氥氦氫氬氭氱氲氳 |
 | 尢→? | 17 | 0 | 0 | 0 | 0 | 兀尢尣尥尦尩尪尫尭尮尯尰尲尳尵尶尷 |
+| 月→? | 17 | 0 | 0 | 0 | 0 | 朌朎朏朒朓朖朘朙朚朜朞朠朢朣朤朧膤 |
 | 麦→? | 17 | 0 | 0 | 0 | 0 | 麧麨麩麪麫麬麭麮麰麱麲麳麴麶麷麹麺 |
 | 香→? | 16 | 0 | 0 | 0 | 0 | 馚馛馜馝馞馟馠馡馢馣馤馦馧馩馪馫 |
 | 黾→? | 16 | 0 | 0 | 0 | 0 | 黽黾黿鼀鼁鼂鼃鼄鼅鼆鼇鼈鼉鼊鼌鼍 |
@@ -136,11 +136,11 @@
 | 十→? | 13 | 0 | 0 | 0 | 0 | 卂卄卆午卋卌卍卐単卙卛啬颦 |
 | 夂→? | 13 | 0 | 0 | 0 | 0 | 夂夃夅夆夈変夊夋夎夐夑夒夓 |
 | 谷→? | 13 | 0 | 0 | 0 | 0 | 谸谹谺谻谼谽谾谿豀豂豃豄豅 |
-| 酉→覀 | 13 | 0 | 0 | 0 | 0 | 酝酪酬酮酯酰酱酶酿醒醴醺釀 |
 | 彐→? | 12 | 0 | 0 | 0 | 0 | 彐彑彔彖彘彙彚彛彜彞彟彠 |
 | 皮→? | 12 | 0 | 0 | 0 | 0 | 皯皰皳皵皶皷皸皹皻皼皽皾 |
 | 龙→? | 12 | 0 | 0 | 0 | 0 | 砻龎龏龐龑龒龓龔龕龖龗龘 |
 | 辛→? | 12 | 0 | 0 | 0 | 0 | 辝辠辡辢辤辥辦辧辪辬辭辯 |
+| 酉→覀 | 12 | 0 | 0 | 0 | 0 | 酝酪酬酮酯酰酱酶酿醒醴醺 |
 | 鼻→? | 12 | 0 | 0 | 0 | 0 | 鼼鼿齀齁齂齃齄齅齆齇齈齉 |
 | 亠→一 | 11 | 0 | 0 | 0 | 0 | 亢交亥亦亨亩享京亭亮亵 |
 | 夕→? | 11 | 0 | 0 | 0 | 0 | 夗夘夛夝夞夠夡夣夤夥夦 |
@@ -160,27 +160,25 @@
 | 卤→? | 10 | 0 | 0 | 0 | 0 | 鹵鹶鹷鹸鹹鹺鹻鹼鹽鹾 |
 | 冫→水 | 9 | 0 | 0 | 0 | 0 | 冰冲冽净凄凉凌凑凛 |
 | 彡→? | 9 | 0 | 0 | 0 | 0 | 彡彣彥彧彨彫彮彯彲 |
+| 殳→水 | 9 | 0 | 0 | 0 | 0 | 殴段殷殺殼殿毁毂毅 |
 | 覀→? | 9 | 0 | 0 | 0 | 0 | 襾覀覂覄覅覇覈覉覊 |
 | 豆→? | 9 | 0 | 0 | 0 | 0 | 豈豋豍豎豏豑豒豓豔 |
-| 匚→一 | 8 | 0 | 0 | 0 | 0 | 匝匣匪匮匯医匿區 |
 | 己→? | 8 | 0 | 0 | 0 | 0 | 巳巵巶巸巹巺巻巼 |
+| 心→人 | 8 | 0 | 0 | 0 | 0 | 念忻怅怡恰悵惟懋 |
 | 戶→? | 8 | 0 | 0 | 0 | 0 | 戸戹戺戻戼扄扅扊 |
 | 斗→? | 8 | 0 | 0 | 0 | 0 | 斘斚斝斞斠斡斢斣 |
 | 木→一 | 8 | 0 | 0 | 0 | 0 | 未末束来東枣柬棘 |
-| 殳→水 | 8 | 0 | 0 | 0 | 0 | 殴段殷殺殿毁毂毅 |
 | 王→土 | 8 | 0 | 0 | 0 | 0 | 玉珞珩現琛琨琬璞 |
 | 衣→一 | 8 | 0 | 0 | 0 | 0 | 衮衰衷袁裘裹褒襄 |
 | 赤→? | 8 | 0 | 0 | 0 | 0 | 赥赧赨赩赪赬赮赯 |
 | 青→? | 8 | 0 | 0 | 0 | 0 | 靑靔靕靗靘靚靜靝 |
 | 黄→? | 8 | 0 | 0 | 0 | 0 | 黅黆黇黈黉黊黋黌 |
+| 匚→一 | 7 | 0 | 0 | 0 | 0 | 匝匣匪匮医匿區 |
 | 爪→? | 7 | 0 | 0 | 0 | 0 | 噕爫爮爰爲爳爴 |
 | 巛→? | 7 | 0 | 0 | 0 | 0 | 巛巜川巟巠巣巤 |
 | 廴→? | 7 | 0 | 0 | 0 | 0 | 廴廵廸廹廻廼廽 |
 | 彳→人 | 7 | 0 | 0 | 0 | 0 | 彼征很律徐循徹 |
-| 心→人 | 7 | 0 | 0 | 0 | 0 | 念忻怅怡恰惟懋 |
-| 木→手 | 7 | 0 | 0 | 0 | 0 | 杯枳棺椒楂榨構 |
 | 瓜→? | 7 | 0 | 0 | 0 | 0 | 瓝瓞瓟瓠瓡瓤瓥 |
-| 示→衣 | 7 | 0 | 0 | 0 | 0 | 礼社祖祠福禪禮 |
 | 罒→门 | 7 | 0 | 0 | 0 | 0 | 罗罚罡罢罩置罹 |
 | 自→? | 7 | 0 | 0 | 0 | 0 | 臫臬臮臯臰臱臲 |
 | 长→? | 7 | 0 | 0 | 0 | 0 | 镸镹镺镻镼镽镾 |
@@ -191,6 +189,8 @@
 | 寸→? | 6 | 0 | 0 | 0 | 0 | 寽対尀尅尋尌 |
 | 廾→? | 6 | 0 | 0 | 0 | 0 | 廾弁弅弆弇弉 |
 | 弋→? | 6 | 0 | 0 | 0 | 0 | 弌弍弎弐弒甙 |
+| 木→手 | 6 | 0 | 0 | 0 | 0 | 杯枳棺椒楂榨 |
+| 示→衣 | 6 | 0 | 0 | 0 | 0 | 礼社祖祠福禮 |
 | 老→? | 6 | 0 | 0 | 0 | 0 | 耂耇耈耉耊耋 |
 | 聿→? | 6 | 0 | 0 | 0 | 0 | 肀肁肂肄肅肈 |
 | 言→人 | 6 | 0 | 0 | 0 | 0 | 讶评该语误课 |
@@ -237,13 +237,11 @@
 | 口→山 | 3 | 0 | 0 | 0 | 0 | 咚嗮器 |
 | 无→? | 3 | 0 | 0 | 0 | 0 | 旡旣旤 |
 | 木→人 | 3 | 0 | 0 | 0 | 0 | 本條檔 |
-| 衣→木 | 3 | 0 | 0 | 0 | 0 | 樓袋褥 |
 | 比→? | 3 | 0 | 0 | 0 | 0 | 毖毘毚 |
 | 水→言 | 3 | 0 | 0 | 0 | 0 | 治波洼 |
 | 水→犬 | 3 | 0 | 0 | 0 | 0 | 淨湖源 |
 | 玄→? | 3 | 0 | 0 | 0 | 0 | 玅玆玈 |
 | 甘→? | 3 | 0 | 0 | 0 | 0 | 甛甝甞 |
-| 田→丨 | 3 | 0 | 0 | 0 | 0 | 由甲申 |
 | 田→山 | 3 | 0 | 0 | 0 | 0 | 男界略 |
 | 癶→火 | 3 | 0 | 0 | 0 | 0 | 癸登發 |
 | 白→口 | 3 | 0 | 0 | 0 | 0 | 百皆皖 |
@@ -252,21 +250,19 @@
 | 示→木 | 3 | 0 | 0 | 0 | 0 | 祝神禄 |
 | 禸→? | 3 | 0 | 0 | 0 | 0 | 禸禺禼 |
 | 穴→一 | 3 | 0 | 0 | 0 | 0 | 穹窕窠 |
-| 糸→金 | 3 | 0 | 0 | 0 | 0 | 縮经绝 |
 | 而→? | 3 | 0 | 0 | 0 | 0 | 耎耏耑 |
 | 虫→女 | 3 | 0 | 0 | 0 | 0 | 蟑蟠蠕 |
 | 辶→言 | 3 | 0 | 0 | 0 | 0 | 返逛遍 |
 | 釆→? | 3 | 0 | 0 | 0 | 0 | 釆釈釋 |
-| 金→糸 | 3 | 0 | 0 | 0 | 0 | 鍊钳镐 |
 | 鬯→? | 3 | 0 | 0 | 0 | 0 | 鬯鬰鬱 |
-| 丶→一 | 2 | 0 | 0 | 0 | 0 | 主丽 |
 | 丿→一 | 2 | 0 | 0 | 0 | 0 | 义乐 |
 | 冫→一 | 2 | 0 | 0 | 0 | 0 | 习决 |
 | 儿→一 | 2 | 0 | 0 | 0 | 0 | 允先 |
-| 马→水 | 2 | 0 | 0 | 0 | 0 | 冯馮 |
+| 冂→日 | 2 | 0 | 0 | 0 | 0 | 冒冕 |
 | 凵→山 | 2 | 0 | 0 | 0 | 0 | 出击 |
 | 刀→八 | 2 | 0 | 0 | 0 | 0 | 分前 |
 | 刀→石 | 2 | 0 | 0 | 0 | 0 | 刪劈 |
+| 刀→齐 | 2 | 0 | 0 | 0 | 0 | 剂劑 |
 | 十→心 | 2 | 0 | 0 | 0 | 0 | 十博 |
 | 十→一 | 2 | 0 | 0 | 0 | 0 | 卅卒 |
 | 十→卜 | 2 | 0 | 0 | 0 | 0 | 半卓 |
@@ -294,7 +290,6 @@
 | 彐→一 | 2 | 0 | 0 | 0 | 0 | 归彝 |
 | 彳→衣 | 2 | 0 | 0 | 0 | 0 | 徳徽 |
 | 心→艹 | 2 | 0 | 0 | 0 | 0 | 惹慕 |
-| 戈→车 | 2 | 0 | 0 | 0 | 0 | 戟载 |
 | 手→艹 | 2 | 0 | 0 | 0 | 0 | 摹攀 |
 | 日→山 | 2 | 0 | 0 | 0 | 0 | 昱畅 |
 | 日→艹 | 2 | 0 | 0 | 0 | 0 | 暮曹 |
@@ -308,6 +303,7 @@
 | 爻→? | 2 | 0 | 0 | 0 | 0 | 爻爼 |
 | 用→门 | 2 | 0 | 0 | 0 | 0 | 用甩 |
 | 用→一 | 2 | 0 | 0 | 0 | 0 | 甫甬 |
+| 田→丨 | 2 | 0 | 0 | 0 | 0 | 由申 |
 | 田→勹 | 2 | 0 | 0 | 0 | 0 | 甸留 |
 | 田→口 | 2 | 0 | 0 | 0 | 0 | 當疃 |
 | 皿→王 | 2 | 0 | 0 | 0 | 0 | 盗盟 |
@@ -315,6 +311,7 @@
 | 禾→犬 | 2 | 0 | 0 | 0 | 0 | 稀稗 |
 | 米→禾 | 2 | 0 | 0 | 0 | 0 | 粹糍 |
 | 糸→木 | 2 | 0 | 0 | 0 | 0 | 綦織 |
+| 糸→金 | 2 | 0 | 0 | 0 | 0 | 经绝 |
 | 缶→山 | 2 | 0 | 0 | 0 | 0 | 缸罂 |
 | 缶→金 | 2 | 0 | 0 | 0 | 0 | 缺罐 |
 | 羋→? | 2 | 0 | 0 | 0 | 0 | 羋芈 |
@@ -329,6 +326,7 @@
 | 虍→厂 | 2 | 0 | 0 | 0 | 0 | 虎虞 |
 | 虍→戈 | 2 | 0 | 0 | 0 | 0 | 虏虚 |
 | 虫→口 | 2 | 0 | 0 | 0 | 0 | 虽蚪 |
+| 衣→木 | 2 | 0 | 0 | 0 | 0 | 袋褥 |
 | 衣→火 | 2 | 0 | 0 | 0 | 0 | 裁裂 |
 | 言→金 | 2 | 0 | 0 | 0 | 0 | 訪試 |
 | 豕→一 | 2 | 0 | 0 | 0 | 0 | 象豪 |
@@ -336,6 +334,7 @@
 | 贝→刀 | 2 | 0 | 0 | 0 | 0 | 负赖 |
 | 辰→? | 2 | 0 | 0 | 0 | 0 | 辳辴 |
 | 阝→山 | 2 | 0 | 0 | 0 | 0 | 邮隨 |
+| 金→糸 | 2 | 0 | 0 | 0 | 0 | 钳镐 |
 | 隶→? | 2 | 0 | 0 | 0 | 0 | 隷隸 |
 | 音→言 | 2 | 0 | 0 | 0 | 0 | 韵韶 |
 | 飞→? | 2 | 0 | 0 | 0 | 0 | 飜飝 |
@@ -344,13 +343,13 @@
 | 鱼→金 | 2 | 0 | 0 | 0 | 0 | 鲛鳌 |
 | 黄→艹 | 2 | 0 | 0 | 0 | 0 | 黃黄 |
 | 一→艹 | 1 | 0 | 0 | 0 | 0 | 万 |
-| 一→卜 | 1 | 0 | 0 | 0 | 0 | 上 |
 | 一→业 | 1 | 0 | 0 | 0 | 0 | 业 |
 | 一→王 | 1 | 0 | 0 | 0 | 0 | 丢 |
 | 丨→食 | 1 | 0 | 0 | 0 | 0 | 个 |
 | 丨→八 | 1 | 0 | 0 | 0 | 0 | 丫 |
 | 丶→丨 | 1 | 0 | 0 | 0 | 0 | 丸 |
 | 丶→日 | 1 | 0 | 0 | 0 | 0 | 为 |
+| 丶→一 | 1 | 0 | 0 | 0 | 0 | 主 |
 | 丶→山 | 1 | 0 | 0 | 0 | 0 | 举 |
 | 丿→又 | 1 | 0 | 0 | 0 | 0 | 乃 |
 | 丿→丨 | 1 | 0 | 0 | 0 | 0 | 久 |
@@ -367,7 +366,6 @@
 | 人→心 | 1 | 0 | 0 | 0 | 0 | 偃 |
 | 儿→口 | 1 | 0 | 0 | 0 | 0 | 兄 |
 | 儿→土 | 1 | 0 | 0 | 0 | 0 | 光 |
-| 儿→八 | 1 | 0 | 0 | 0 | 0 | 兑 |
 | 儿→十 | 1 | 0 | 0 | 0 | 0 | 兢 |
 | 八→老 | 1 | 0 | 0 | 0 | 0 | 共 |
 | 八→门 | 1 | 0 | 0 | 0 | 0 | 关 |
@@ -379,8 +377,8 @@
 | 冂→丨 | 1 | 0 | 0 | 0 | 0 | 冉 |
 | 冂→一 | 1 | 0 | 0 | 0 | 0 | 再 |
 | 冂→口 | 1 | 0 | 0 | 0 | 0 | 冏 |
-| 冂→日 | 1 | 0 | 0 | 0 | 0 | 冕 |
 | 冖→穴 | 1 | 0 | 0 | 0 | 0 | 农 |
+| 马→水 | 1 | 0 | 0 | 0 | 0 | 冯 |
 | 冫→手 | 1 | 0 | 0 | 0 | 0 | 况 |
 | 冫→十 | 1 | 0 | 0 | 0 | 0 | 准 |
 | 冫→艹 | 1 | 0 | 0 | 0 | 0 | 凈 |
@@ -396,13 +394,11 @@
 | 刀→木 | 1 | 0 | 0 | 0 | 0 | 初 |
 | 刀→禾 | 1 | 0 | 0 | 0 | 0 | 利 |
 | 刀→舌 | 1 | 0 | 0 | 0 | 0 | 刮 |
-| 刀→齐 | 1 | 0 | 0 | 0 | 0 | 剂 |
 | 刀→人 | 1 | 0 | 0 | 0 | 0 | 劍 |
 | 力→又 | 1 | 0 | 0 | 0 | 0 | 劝 |
 | 力→刀 | 1 | 0 | 0 | 0 | 0 | 办 |
 | 力→工 | 1 | 0 | 0 | 0 | 0 | 功 |
 | 力→角 | 1 | 0 | 0 | 0 | 0 | 劵 |
-| 力→矛 | 1 | 0 | 0 | 0 | 0 | 務 |
 | 力→月 | 1 | 0 | 0 | 0 | 0 | 勝 |
 | 力→艹 | 1 | 0 | 0 | 0 | 0 | 募 |
 | 匕→土 | 1 | 0 | 0 | 0 | 0 | 北 |
@@ -413,7 +409,6 @@
 | 十→车 | 1 | 0 | 0 | 0 | 0 | 华 |
 | 十→白 | 1 | 0 | 0 | 0 | 0 | 卑 |
 | 卩→夕 | 1 | 0 | 0 | 0 | 0 | 卯 |
-| 卩→厂 | 1 | 0 | 0 | 0 | 0 | 危 |
 | 卩→口 | 1 | 0 | 0 | 0 | 0 | 即 |
 | 卩→刀 | 1 | 0 | 0 | 0 | 0 | 却 |
 | 卩→土 | 1 | 0 | 0 | 0 | 0 | 卵 |
@@ -421,7 +416,6 @@
 | 卩→金 | 1 | 0 | 0 | 0 | 0 | 卸 |
 | 厂→口 | 1 | 0 | 0 | 0 | 0 | 厦 |
 | 厶→长 | 1 | 0 | 0 | 0 | 0 | 县 |
-| 又→一 | 1 | 0 | 0 | 0 | 0 | 叉 |
 | 又→厂 | 1 | 0 | 0 | 0 | 0 | 反 |
 | 又→耳 | 1 | 0 | 0 | 0 | 0 | 取 |
 | 又→舟 | 1 | 0 | 0 | 0 | 0 | 叛 |
@@ -457,7 +451,6 @@
 | 土→艮 | 1 | 0 | 0 | 0 | 0 | 垦 |
 | 土→车 | 1 | 0 | 0 | 0 | 0 | 報 |
 | 土→齿 | 1 | 0 | 0 | 0 | 0 | 塑 |
-| 土→牛 | 1 | 0 | 0 | 0 | 0 | 墊 |
 | 土→艹 | 1 | 0 | 0 | 0 | 0 | 墓 |
 | 土→金 | 1 | 0 | 0 | 0 | 0 | 墨 |
 | 土→山 | 1 | 0 | 0 | 0 | 0 | 壹 |
@@ -465,6 +458,7 @@
 | 夂→人 | 1 | 0 | 0 | 0 | 0 | 备 |
 | 夂→刀 | 1 | 0 | 0 | 0 | 0 | 复 |
 | 夕→几 | 1 | 0 | 0 | 0 | 0 | 夙 |
+| 夕→艹 | 1 | 0 | 0 | 0 | 0 | 夢 |
 | 大→马 | 1 | 0 | 0 | 0 | 0 | 头 |
 | 大→刀 | 1 | 0 | 0 | 0 | 0 | 奂 |
 | 大→木 | 1 | 0 | 0 | 0 | 0 | 契 |
@@ -492,7 +486,6 @@
 | 子→女 | 1 | 0 | 0 | 0 | 0 | 孬 |
 | 子→马 | 1 | 0 | 0 | 0 | 0 | 孵 |
 | 子→革 | 1 | 0 | 0 | 0 | 0 | 孽 |
-| 宀→木 | 1 | 0 | 0 | 0 | 0 | 宋 |
 | 宀→广 | 1 | 0 | 0 | 0 | 0 | 宏 |
 | 宀→亠 | 1 | 0 | 0 | 0 | 0 | 宣 |
 | 宀→辶 | 1 | 0 | 0 | 0 | 0 | 實 |
@@ -501,15 +494,13 @@
 | 寸→又 | 1 | 0 | 0 | 0 | 0 | 对 |
 | 彐→日 | 1 | 0 | 0 | 0 | 0 | 寻 |
 | 寸→己 | 1 | 0 | 0 | 0 | 0 | 导 |
-| 寸→立 | 1 | 0 | 0 | 0 | 0 | 尃 |
 | 寸→身 | 1 | 0 | 0 | 0 | 0 | 射 |
 | 寸→斗 | 1 | 0 | 0 | 0 | 0 | 將 |
 | 寸→艹 | 1 | 0 | 0 | 0 | 0 | 尊 |
-| 儿→尢 | 1 | 0 | 0 | 0 | 0 | 尧 |
+| 寸→山 | 1 | 0 | 0 | 0 | 0 | 對 |
 | 尢→言 | 1 | 0 | 0 | 0 | 0 | 就 |
 | 尸→户 | 1 | 0 | 0 | 0 | 0 | 尺 |
 | 尸→几 | 1 | 0 | 0 | 0 | 0 | 屈 |
-| 户→尸 | 1 | 0 | 0 | 0 | 0 | 屏 |
 | 屮→一 | 1 | 0 | 0 | 0 | 0 | 屯 |
 | 山→八 | 1 | 0 | 0 | 0 | 0 | 岔 |
 | 山→虫 | 1 | 0 | 0 | 0 | 0 | 岭 |
@@ -530,7 +521,6 @@
 | 巾→山 | 1 | 0 | 0 | 0 | 0 | 帕 |
 | 巾→穴 | 1 | 0 | 0 | 0 | 0 | 帘 |
 | 巾→白 | 1 | 0 | 0 | 0 | 0 | 帛 |
-| 巾→食 | 1 | 0 | 0 | 0 | 0 | 師 |
 | 巾→广 | 1 | 0 | 0 | 0 | 0 | 席 |
 | 冖→巾 | 1 | 0 | 0 | 0 | 0 | 幂 |
 | 巾→艹 | 1 | 0 | 0 | 0 | 0 | 幕 |
@@ -581,6 +571,7 @@
 | 戈→一 | 1 | 0 | 0 | 0 | 0 | 戋 |
 | 戈→文 | 1 | 0 | 0 | 0 | 0 | 戏 |
 | 戈→山 | 1 | 0 | 0 | 0 | 0 | 我 |
+| 戈→车 | 1 | 0 | 0 | 0 | 0 | 戟 |
 | 戈→酉 | 1 | 0 | 0 | 0 | 0 | 截 |
 | 户→广 | 1 | 0 | 0 | 0 | 0 | 房 |
 | 户→斤 | 1 | 0 | 0 | 0 | 0 | 所 |
@@ -616,7 +607,7 @@
 | 日→勹 | 1 | 0 | 0 | 0 | 0 | 旬 |
 | 日→氏 | 1 | 0 | 0 | 0 | 0 | 昏 |
 | 日→月 | 1 | 0 | 0 | 0 | 0 | 智 |
-| 车→田 | 1 | 0 | 0 | 0 | 0 | 暢 |
+| 日→田 | 1 | 0 | 0 | 0 | 0 | 暢 |
 | 日→无 | 1 | 0 | 0 | 0 | 0 | 暨 |
 | 日→走 | 1 | 0 | 0 | 0 | 0 | 暹 |
 | 日→足 | 1 | 0 | 0 | 0 | 0 | 曙 |
@@ -637,6 +628,7 @@
 | 木→卜 | 1 | 0 | 0 | 0 | 0 | 桌 |
 | 木→又 | 1 | 0 | 0 | 0 | 0 | 桑 |
 | 木→示 | 1 | 0 | 0 | 0 | 0 | 椽 |
+| 木→业 | 1 | 0 | 0 | 0 | 0 | 業 |
 | 木→大 | 1 | 0 | 0 | 0 | 0 | 樊 |
 | 木→米 | 1 | 0 | 0 | 0 | 0 | 檗 |
 | 欠→水 | 1 | 0 | 0 | 0 | 0 | 次 |
@@ -699,14 +691,12 @@
 | 瓜→辛 | 1 | 0 | 0 | 0 | 0 | 瓣 |
 | 瓦→八 | 1 | 0 | 0 | 0 | 0 | 瓮 |
 | 甘→一 | 1 | 0 | 0 | 0 | 0 | 甚 |
-| 甘→舌 | 1 | 0 | 0 | 0 | 0 | 甜 |
 | 生→文 | 1 | 0 | 0 | 0 | 0 | 產 |
 | 生→女 | 1 | 0 | 0 | 0 | 0 | 甥 |
 | 田→日 | 1 | 0 | 0 | 0 | 0 | 畈 |
 | 田→一 | 1 | 0 | 0 | 0 | 0 | 畐 |
 | 田→目 | 1 | 0 | 0 | 0 | 0 | 畔 |
 | 田→米 | 1 | 0 | 0 | 0 | 0 | 番 |
-| 田→聿 | 1 | 0 | 0 | 0 | 0 | 畫 |
 | 田→大 | 1 | 0 | 0 | 0 | 0 | 畲 |
 | 田→戈 | 1 | 0 | 0 | 0 | 0 | 畿 |
 | 田→弓 | 1 | 0 | 0 | 0 | 0 | 疆 |
@@ -757,14 +747,12 @@
 | 立→山 | 1 | 0 | 0 | 0 | 0 | 竭 |
 | 立→虫 | 1 | 0 | 0 | 0 | 0 | 端 |
 | 竹→毛 | 1 | 0 | 0 | 0 | 0 | 笔 |
-| 大→米 | 1 | 0 | 0 | 0 | 0 | 类 |
 | 米→衣 | 1 | 0 | 0 | 0 | 0 | 粘 |
 | 米→覀 | 1 | 0 | 0 | 0 | 0 | 粟 |
 | 米→弓 | 1 | 0 | 0 | 0 | 0 | 粥 |
 | 米→邑 | 1 | 0 | 0 | 0 | 0 | 粼 |
 | 米→麻 | 1 | 0 | 0 | 0 | 0 | 糜 |
 | 糸→文 | 1 | 0 | 0 | 0 | 0 | 紊 |
-| 糸→鱼 | 1 | 0 | 0 | 0 | 0 | 級 |
 | 糸→田 | 1 | 0 | 0 | 0 | 0 | 累 |
 | 糸→廴 | 1 | 0 | 0 | 0 | 0 | 細 |
 | 糸→食 | 1 | 0 | 0 | 0 | 0 | 給 |
@@ -797,7 +785,6 @@
 | 耳→龙 | 1 | 0 | 0 | 0 | 0 | 聋 |
 | 耳→王 | 1 | 0 | 0 | 0 | 0 | 聖 |
 | 耳→水 | 1 | 0 | 0 | 0 | 0 | 聚 |
-| 耳→门 | 1 | 0 | 0 | 0 | 0 | 聞 |
 | 耳→支 | 1 | 0 | 0 | 0 | 0 | 聲 |
 | 耳→自 | 1 | 0 | 0 | 0 | 0 | 職 |
 | 聿→长 | 1 | 0 | 0 | 0 | 0 | 肆 |
@@ -812,19 +799,17 @@
 | 肉→鹿 | 1 | 0 | 0 | 0 | 0 | 膺 |
 | 肉→目 | 1 | 0 | 0 | 0 | 0 | 臀 |
 | 至→金 | 1 | 0 | 0 | 0 | 0 | 致 |
-| 至→土 | 1 | 0 | 0 | 0 | 0 | 臺 |
 | 至→王 | 1 | 0 | 0 | 0 | 0 | 臻 |
 | 臼→丨 | 1 | 0 | 0 | 0 | 0 | 臾 |
 | 臼→日 | 1 | 0 | 0 | 0 | 0 | 舅 |
 | 车→八 | 1 | 0 | 0 | 0 | 0 | 舆 |
-| 臼→八 | 1 | 0 | 0 | 0 | 0 | 與 |
+| 臼→八 | 1 | 0 | 0 | 0 | 0 | 興 |
 | 舌→金 | 1 | 0 | 0 | 0 | 0 | 舒 |
 | 舛→夕 | 1 | 0 | 0 | 0 | 0 | 舛 |
 | 舛→爪 | 1 | 0 | 0 | 0 | 0 | 舜 |
 | 舛→? | 1 | 0 | 0 | 0 | 0 | 舝 |
 | 舛→艹 | 1 | 0 | 0 | 0 | 0 | 舞 |
 | 舟→月 | 1 | 0 | 0 | 0 | 0 | 艇 |
-| 色→支 | 1 | 0 | 0 | 0 | 0 | 艶 |
 | 艹→八 | 1 | 0 | 0 | 0 | 0 | 节 |
 | 艹→口 | 1 | 0 | 0 | 0 | 0 | 苦 |
 | 艹→王 | 1 | 0 | 0 | 0 | 0 | 荼 |
@@ -852,7 +837,6 @@
 | 衣→示 | 1 | 0 | 0 | 0 | 0 | 袄 |
 | 衣→大 | 1 | 0 | 0 | 0 | 0 | 裔 |
 | 衣→禾 | 1 | 0 | 0 | 0 | 0 | 補 |
-| 衣→言 | 1 | 0 | 0 | 0 | 0 | 褀 |
 | 覀→酉 | 1 | 0 | 0 | 0 | 0 | 西 |
 | 覀→犬 | 1 | 0 | 0 | 0 | 0 | 覆 |
 | 见→示 | 1 | 0 | 0 | 0 | 0 | 視 |
@@ -861,7 +845,6 @@
 | 言→糸 | 1 | 0 | 0 | 0 | 0 | 話 |
 | 言→刀 | 1 | 0 | 0 | 0 | 0 | 詹 |
 | 言→口 | 1 | 0 | 0 | 0 | 0 | 譬 |
-| 言→支 | 1 | 0 | 0 | 0 | 0 | 變 |
 | 豆→虫 | 1 | 0 | 0 | 0 | 0 | 豌 |
 | 豕→月 | 1 | 0 | 0 | 0 | 0 | 豚 |
 | 豕→大 | 1 | 0 | 0 | 0 | 0 | 豫 |
@@ -885,7 +868,8 @@
 | 贝→月 | 1 | 0 | 0 | 0 | 0 | 赢 |
 | 走→土 | 1 | 0 | 0 | 0 | 0 | 走 |
 | 身→鸟 | 1 | 0 | 0 | 0 | 0 | 身 |
-| 小→火 | 1 | 0 | 0 | 0 | 0 | 輝 |
+| 车→一 | 1 | 0 | 0 | 0 | 0 | 軍 |
+| 车→火 | 1 | 0 | 0 | 0 | 0 | 輝 |
 | 车→虫 | 1 | 0 | 0 | 0 | 0 | 輸 |
 | 车→欠 | 1 | 0 | 0 | 0 | 0 | 软 |
 | 小→衣 | 1 | 0 | 0 | 0 | 0 | 辉 |
@@ -911,7 +895,6 @@
 | 酉→石 | 1 | 0 | 0 | 0 | 0 | 醋 |
 | 酉→目 | 1 | 0 | 0 | 0 | 0 | 醚 |
 | 酉→鸟 | 1 | 0 | 0 | 0 | 0 | 醫 |
-| 酉→邑 | 1 | 0 | 0 | 0 | 0 | 醬 |
 | 釆→米 | 1 | 0 | 0 | 0 | 0 | 釉 |
 | 里→白 | 1 | 0 | 0 | 0 | 0 | 重 |
 | 里→足 | 1 | 0 | 0 | 0 | 0 | 野 |
@@ -926,7 +909,6 @@
 | 阜→白 | 1 | 0 | 0 | 0 | 0 | 阜 |
 | 阝→人 | 1 | 0 | 0 | 0 | 0 | 降 |
 | 阝→土 | 1 | 0 | 0 | 0 | 0 | 隧 |
-| 隹→小 | 1 | 0 | 0 | 0 | 0 | 雀 |
 | 隹→厂 | 1 | 0 | 0 | 0 | 0 | 雁 |
 | 隹→犬 | 1 | 0 | 0 | 0 | 0 | 雅 |
 | 隹→户 | 1 | 0 | 0 | 0 | 0 | 雇 |
@@ -956,8 +938,6 @@
 | 页→米 | 1 | 0 | 0 | 0 | 0 | 颗 |
 | 风→立 | 1 | 0 | 0 | 0 | 0 | 飒 |
 | 食→金 | 1 | 0 | 0 | 0 | 0 | 飯 |
-| 食→欠 | 1 | 0 | 0 | 0 | 0 | 飲 |
-| 食→非 | 1 | 0 | 0 | 0 | 0 | 養 |
 | 食→白 | 1 | 0 | 0 | 0 | 0 | 餠 |
 | 食→舟 | 1 | 0 | 0 | 0 | 0 | 館 |
 | 首→艹 | 1 | 0 | 0 | 0 | 0 | 首 |
@@ -998,7 +978,6 @@
 | 黍→火 | 1 | 0 | 0 | 0 | 0 | 黏 |
 | 黍→? | 1 | 0 | 0 | 0 | 0 | 黐 |
 | 黑→雨 | 1 | 0 | 0 | 0 | 0 | 黔 |
-| 音→黑 | 1 | 0 | 0 | 0 | 0 | 黯 |
 | 鼎→一 | 1 | 0 | 0 | 0 | 0 | 鼎 |
 | 鼓→金 | 1 | 0 | 0 | 0 | 0 | 鼓 |
 | 齿→言 | 1 | 0 | 0 | 0 | 0 | 龄 |
@@ -1086,9 +1065,9 @@
 
 玊(undefined) 玌(undefined) 玍(undefined) 玎(undefined) 玏(undefined) 玐(undefined) 玒(undefined) 玓(undefined) 玔(undefined) 玕(undefined) 玗(undefined) 玘(undefined) 玙(undefined) 玚(undefined) 玜(undefined) 玝(undefined) 玞(undefined) 玠(undefined) 玡(undefined) 玢(undefined) 玣(undefined) 玤(undefined) 玦(undefined) 玧(undefined) 玨(undefined) 玪(undefined) 玬(undefined) 玭(undefined) 玱(undefined) 玴(undefined) 玵(undefined) 玶(undefined) 玸(undefined) 玹(undefined) 玼(undefined) 玽(undefined) 玾(undefined) 玿(undefined) 珁(undefined) 珃(undefined) 珄(undefined) 珅(undefined) 珆(undefined) 珇(undefined) 珋(undefined) 珌(undefined) 珎(undefined) 珒(undefined) 珓(undefined) 珔(undefined) 珕(undefined) 珖(undefined) 珗(undefined) 珘(undefined) 珚(undefined) 珛(undefined) 珜(undefined) 珝(undefined) 珟(undefined) 珡(undefined) 珢(undefined) 珤(undefined) 珦(undefined) 珧(undefined) 珨(undefined) 珪(undefined) 珫(undefined) 珬(undefined) 珮(undefined) 珯(undefined) 珰(undefined) 珱(undefined) 珳(undefined) 珴(undefined) 珵(undefined) 珶(undefined) 珷(undefined) 珸(undefined) 珹(undefined) 珻(undefined) 珼(undefined) 珽(undefined) 珿(undefined) 琀(undefined) 琁(undefined) 琂(undefined) 琄(undefined) 琇(undefined) 琈(undefined) 琋(undefined) 琌(undefined) 琍(undefined) 琎(undefined) 琑(undefined) 琒(undefined) 琓(undefined) 琔(undefined) 琕(undefined) 琖(undefined) 琗(undefined) 琘(undefined) 琙(undefined) 琜(undefined) 琝(undefined) 琞(undefined) 琟(undefined) 琠(undefined) 琡(undefined) 琣(undefined) 琤(undefined) 琧(undefined) 琩(undefined) 琫(undefined) 琭(undefined) 琱(undefined) 琲(undefined) 琷(undefined) 琸(undefined) 琹(undefined) 琺(undefined) 琻(undefined) 琽(undefined) 琾(undefined) 琿(undefined) 瑀(undefined) 瑂(undefined) 瑃(undefined) 瑅(undefined) 瑆(undefined) 瑇(undefined) 瑈(undefined) 瑉(undefined) 瑊(undefined) 瑋(undefined) 瑌(undefined) 瑍(undefined) 瑎(undefined) 瑏(undefined) 瑐(undefined) 瑑(undefined) 瑒(undefined) 瑓(undefined) 瑔(undefined) 瑖(undefined) 瑗(undefined) 瑘(undefined) 瑝(undefined) 瑠(undefined) 瑡(undefined) 瑢(undefined) 瑣(undefined) 瑤(undefined) 瑥(undefined) 瑦(undefined) 瑧(undefined) 瑨(undefined) 瑫(undefined) 瑬(undefined) 瑭(undefined) 瑮(undefined) 瑯(undefined) 瑱(undefined) 瑲(undefined) 瑳(undefined) 瑴(undefined) 瑵(undefined) 瑸(undefined) 瑹(undefined) 瑺(undefined) 瑻(undefined) 瑼(undefined) 瑽(undefined) 瑿(undefined) 璁(undefined) 璂(undefined) 璄(undefined) 璅(undefined) 璆(undefined) 璉(undefined) 璊(undefined) 璌(undefined) 璍(undefined) 璏(undefined) 璑(undefined) 璒(undefined) 璓(undefined) 璔(undefined) 璕(undefined) 璖(undefined) 璗(undefined) 璘(undefined) 璙(undefined) 璚(undefined) 璛(undefined) 璝(undefined) 璠(undefined) 璡(undefined) 璢(undefined) 璣(undefined) 璤(undefined) 璥(undefined) 璦(undefined) 璩(undefined) 璪(undefined) 璫(undefined) 璬(undefined) 璭(undefined) 璮(undefined) 璯(undefined) 璱(undefined) 璲(undefined) 璳(undefined) 璴(undefined) 璵(undefined) 璶(undefined) 璷(undefined) 璸(undefined) 璹(undefined) 璺(undefined) 璻(undefined) 璼(undefined) 璽(undefined) 璾(undefined) 璿(undefined) 瓀(undefined) 瓁(undefined) 瓂(undefined) 瓃(undefined) 瓄(undefined) 瓅(undefined) 瓆(undefined) 瓇(undefined) 瓈(undefined) 瓉(undefined) 瓊(undefined) 瓋(undefined) 瓌(undefined) 瓍(undefined) 瓎(undefined) 瓏(undefined) 瓐(undefined) 瓑(undefined) 瓓(undefined) 瓔(undefined) 瓕(undefined) 瓖(undefined) 瓗(undefined) 瓘(undefined) 瓙(undefined) 瓚(undefined) 瓛(undefined) 顼(undefined)
 
-### 肉→?（245 字）
+### 肉→?（246 字）
 
-冑(undefined) 幐(undefined) 朊(undefined) 朑(undefined) 朡(undefined) 朥(undefined) 肊(undefined) 肍(undefined) 肎(undefined) 肏(undefined) 肐(undefined) 肑(undefined) 肒(undefined) 肓(undefined) 肔(undefined) 肕(undefined) 肗(undefined) 肙(undefined) 肜(undefined) 肞(undefined) 肟(undefined) 肣(undefined) 肦(undefined) 肧(undefined) 肨(undefined) 肫(undefined) 肬(undefined) 肭(undefined) 肰(undefined) 肳(undefined) 肵(undefined) 肶(undefined) 肷(undefined) 肸(undefined) 肹(undefined) 肻(undefined) 胂(undefined) 胅(undefined) 胇(undefined) 胈(undefined) 胉(undefined) 胊(undefined) 胋(undefined) 胏(undefined) 胐(undefined) 胑(undefined) 胒(undefined) 胓(undefined) 胔(undefined) 胕(undefined) 胘(undefined) 胙(undefined) 胝(undefined) 胟(undefined) 胠(undefined) 胢(undefined) 胣(undefined) 胦(undefined) 胨(undefined) 胩(undefined) 胬(undefined) 胮(undefined) 胯(undefined) 胲(undefined) 胴(undefined) 胵(undefined) 胷(undefined) 胹(undefined) 胻(undefined) 胼(undefined) 胾(undefined) 胿(undefined) 脀(undefined) 脁(undefined) 脃(undefined) 脄(undefined) 脅(undefined) 脇(undefined) 脈(undefined) 脋(undefined) 脌(undefined) 脎(undefined) 脒(undefined) 脔(undefined) 脕(undefined) 脗(undefined) 脙(undefined) 脛(undefined) 脜(undefined) 脝(undefined) 脞(undefined) 脟(undefined) 脠(undefined) 脡(undefined) 脢(undefined) 脣(undefined) 脤(undefined) 脥(undefined) 脦(undefined) 脧(undefined) 脨(undefined) 脩(undefined) 脪(undefined) 脫(undefined) 脬(undefined) 脭(undefined) 脮(undefined) 脰(undefined) 脳(undefined) 脴(undefined) 脵(undefined) 脶(undefined) 脷(undefined) 脹(undefined) 脺(undefined) 脻(undefined) 脼(undefined) 脽(undefined) 脿(undefined) 腀(undefined) 腁(undefined) 腂(undefined) 腃(undefined) 腄(undefined) 腅(undefined) 腆(undefined) 腇(undefined) 腈(undefined) 腉(undefined) 腍(undefined) 腎(undefined) 腏(undefined) 腒(undefined) 腓(undefined) 腖(undefined) 腗(undefined) 腘(undefined) 腙(undefined) 腚(undefined) 腛(undefined) 腜(undefined) 腝(undefined) 腞(undefined) 腟(undefined) 腠(undefined) 腡(undefined) 腢(undefined) 腣(undefined) 腤(undefined) 腧(undefined) 腨(undefined) 腪(undefined) 腫(undefined) 腬(undefined) 腭(undefined) 腯(undefined) 腲(undefined) 腳(undefined) 腴(undefined) 腵(undefined) 腶(undefined) 腷(undefined) 腼(undefined) 腽(undefined) 膁(undefined) 膂(undefined) 膃(undefined) 膄(undefined) 膅(undefined) 膆(undefined) 膇(undefined) 膉(undefined) 膋(undefined) 膌(undefined) 膍(undefined) 膎(undefined) 膐(undefined) 膑(undefined) 膒(undefined) 膓(undefined) 膔(undefined) 膕(undefined) 膖(undefined) 膗(undefined) 膙(undefined) 膚(undefined) 膞(undefined) 膟(undefined) 膡(undefined) 膢(undefined) 膣(undefined) 膥(undefined) 膦(undefined) 膧(undefined) 膩(undefined) 膪(undefined) 膫(undefined) 膬(undefined) 膭(undefined) 膮(undefined) 膯(undefined) 膰(undefined) 膱(undefined) 膲(undefined) 膴(undefined) 膵(undefined) 膶(undefined) 膷(undefined) 膸(undefined) 膹(undefined) 膻(undefined) 膼(undefined) 膽(undefined) 膾(undefined) 膿(undefined) 臁(undefined) 臄(undefined) 臅(undefined) 臇(undefined) 臈(undefined) 臉(undefined) 臋(undefined) 臌(undefined) 臍(undefined) 臎(undefined) 臏(undefined) 臐(undefined) 臑(undefined) 臒(undefined) 臓(undefined) 臔(undefined) 臕(undefined) 臖(undefined) 臗(undefined) 臘(undefined) 臙(undefined) 臚(undefined) 臛(undefined) 臜(undefined) 臝(undefined) 臞(undefined) 臟(undefined) 臠(undefined) 臡(undefined) 臢(undefined)
+冑(undefined) 幐(undefined) 朊(undefined) 朑(undefined) 朡(undefined) 朥(undefined) 肊(undefined) 肍(undefined) 肎(undefined) 肏(undefined) 肐(undefined) 肑(undefined) 肒(undefined) 肓(undefined) 肔(undefined) 肕(undefined) 肗(undefined) 肙(undefined) 肜(undefined) 肞(undefined) 肟(undefined) 肣(undefined) 肦(undefined) 肧(undefined) 肨(undefined) 肫(undefined) 肬(undefined) 肭(undefined) 肰(undefined) 肳(undefined) 肵(undefined) 肶(undefined) 肷(undefined) 肸(undefined) 肹(undefined) 肻(undefined) 胂(undefined) 胅(undefined) 胇(undefined) 胈(undefined) 胉(undefined) 胊(undefined) 胋(undefined) 胏(undefined) 胐(undefined) 胑(undefined) 胒(undefined) 胓(undefined) 胔(undefined) 胕(undefined) 胘(undefined) 胙(undefined) 胝(undefined) 胟(undefined) 胠(undefined) 胢(undefined) 胣(undefined) 胦(undefined) 胨(undefined) 胩(undefined) 胬(undefined) 胮(undefined) 胯(undefined) 胲(undefined) 胴(undefined) 胵(undefined) 胷(undefined) 胹(undefined) 胻(undefined) 胼(undefined) 胾(undefined) 胿(undefined) 脀(undefined) 脁(undefined) 脃(undefined) 脄(undefined) 脅(undefined) 脇(undefined) 脈(undefined) 脋(undefined) 脌(undefined) 脎(undefined) 脒(undefined) 脔(undefined) 脕(undefined) 脗(undefined) 脙(undefined) 脛(undefined) 脜(undefined) 脝(undefined) 脞(undefined) 脟(undefined) 脠(undefined) 脡(undefined) 脢(undefined) 脣(undefined) 脤(undefined) 脥(undefined) 脦(undefined) 脧(undefined) 脨(undefined) 脩(undefined) 脪(undefined) 脫(undefined) 脬(undefined) 脭(undefined) 脮(undefined) 脰(undefined) 脳(undefined) 脴(undefined) 脵(undefined) 脶(undefined) 脷(undefined) 脹(undefined) 脺(undefined) 脻(undefined) 脼(undefined) 脽(undefined) 脿(undefined) 腀(undefined) 腁(undefined) 腂(undefined) 腃(undefined) 腄(undefined) 腅(undefined) 腆(undefined) 腇(undefined) 腈(undefined) 腉(undefined) 腍(undefined) 腎(undefined) 腏(undefined) 腒(undefined) 腓(undefined) 腖(undefined) 腗(undefined) 腘(undefined) 腙(undefined) 腚(undefined) 腛(undefined) 腜(undefined) 腝(undefined) 腞(undefined) 腟(undefined) 腠(undefined) 腡(undefined) 腢(undefined) 腣(undefined) 腤(undefined) 腧(undefined) 腨(undefined) 腪(undefined) 腫(undefined) 腬(undefined) 腭(undefined) 腯(undefined) 腲(undefined) 腳(undefined) 腴(undefined) 腵(undefined) 腶(undefined) 腷(undefined) 腼(undefined) 腽(undefined) 膁(undefined) 膂(undefined) 膃(undefined) 膄(undefined) 膅(undefined) 膆(undefined) 膇(undefined) 膉(undefined) 膋(undefined) 膌(undefined) 膍(undefined) 膎(undefined) 膐(undefined) 膑(undefined) 膒(undefined) 膓(undefined) 膔(undefined) 膕(undefined) 膖(undefined) 膗(undefined) 膘(undefined) 膙(undefined) 膚(undefined) 膞(undefined) 膟(undefined) 膡(undefined) 膢(undefined) 膣(undefined) 膥(undefined) 膦(undefined) 膧(undefined) 膩(undefined) 膪(undefined) 膫(undefined) 膬(undefined) 膭(undefined) 膮(undefined) 膯(undefined) 膰(undefined) 膱(undefined) 膲(undefined) 膴(undefined) 膵(undefined) 膶(undefined) 膷(undefined) 膸(undefined) 膹(undefined) 膻(undefined) 膼(undefined) 膽(undefined) 膾(undefined) 膿(undefined) 臁(undefined) 臄(undefined) 臅(undefined) 臇(undefined) 臈(undefined) 臉(undefined) 臋(undefined) 臌(undefined) 臍(undefined) 臎(undefined) 臏(undefined) 臐(undefined) 臑(undefined) 臒(undefined) 臓(undefined) 臔(undefined) 臕(undefined) 臖(undefined) 臗(undefined) 臘(undefined) 臙(undefined) 臚(undefined) 臛(undefined) 臜(undefined) 臝(undefined) 臞(undefined) 臟(undefined) 臠(undefined) 臡(undefined) 臢(undefined)
 
 ### 衣→?（235 字）
 
@@ -1306,6 +1285,10 @@
 
 厂(undefined) 厃(undefined) 厇(undefined) 厈(undefined) 厊(undefined) 厎(undefined) 厏(undefined) 厐(undefined) 厑(undefined) 厒(undefined) 厓(undefined) 厔(undefined) 厖(undefined) 厗(undefined) 厙(undefined) 厛(undefined) 厜(undefined) 厞(undefined) 厠(undefined) 厡(undefined) 厣(undefined) 厤(undefined) 厥(undefined) 厧(undefined) 厩(undefined) 厪(undefined) 厫(undefined) 厬(undefined) 厭(undefined) 厯(undefined) 厰(undefined) 厱(undefined) 厲(undefined) 厳(undefined) 厴(undefined) 厵(undefined) 靥(undefined)
 
+### 肉→月（36 字）
+
+肛(undefined) 股(undefined) 肪(undefined) 肺(undefined) 肿(undefined) 胄(undefined) 胆(undefined) 背(undefined) 胖(undefined) 胚(undefined) 胜(undefined) 胞(undefined) 胡(undefined) 胰(undefined) 胶(undefined) 脆(undefined) 脏(undefined) 脘(undefined) 脚(undefined) 脸(undefined) 脾(undefined) 腔(undefined) 腥(undefined) 腰(undefined) 腹(undefined) 腺(undefined) 腾(undefined) 膀(undefined) 膊(undefined) 膛(undefined) 膜(undefined) 膠(undefined) 膨(undefined) 臂(undefined) 臆(undefined) 臊(undefined)
+
 ### 冫→?（35 字）
 
 冫(undefined) 冭(undefined) 冮(undefined) 冱(undefined) 冴(undefined) 冶(undefined) 冷(undefined) 冸(undefined) 冹(undefined) 冺(undefined) 冻(undefined) 冼(undefined) 冾(undefined) 冿(undefined) 凁(undefined) 凂(undefined) 凃(undefined) 凅(undefined) 凇(undefined) 凊(undefined) 凋(undefined) 凎(undefined) 凐(undefined) 凒(undefined) 凓(undefined) 凔(undefined) 凕(undefined) 凖(undefined) 凗(undefined) 凘(undefined) 凙(undefined) 凚(undefined) 凜(undefined) 凞(undefined) 凟(undefined)
@@ -1322,13 +1305,13 @@
 
 羍(undefined) 羏(undefined) 羐(undefined) 羑(undefined) 羒(undefined) 羓(undefined) 羕(undefined) 羖(undefined) 羗(undefined) 羘(undefined) 羙(undefined) 羛(undefined) 羜(undefined) 羝(undefined) 羠(undefined) 羢(undefined) 羣(undefined) 羥(undefined) 羦(undefined) 羨(undefined) 羪(undefined) 羫(undefined) 羬(undefined) 羭(undefined) 羮(undefined) 羱(undefined) 羳(undefined) 羴(undefined) 羵(undefined) 羶(undefined) 羷(undefined) 羸(undefined) 羺(undefined) 羻(undefined) 羼(undefined)
 
+### 阝→邑（35 字）
+
+邢(undefined) 那(undefined) 邦(undefined) 邨(undefined) 邬(undefined) 邱(undefined) 邳(undefined) 邵(undefined) 邸(undefined) 邹(undefined) 邻(undefined) 郁(undefined) 郊(undefined) 郎(undefined) 郏(undefined) 郑(undefined) 郓(undefined) 郗(undefined) 郡(undefined) 郢(undefined) 郦(undefined) 郧(undefined) 部(undefined) 郭(undefined) 郵(undefined) 郸(undefined) 都(undefined) 鄂(undefined) 鄄(undefined) 鄉(undefined) 鄙(undefined) 鄢(undefined) 鄭(undefined) 鄯(undefined) 鄱(undefined)
+
 ### 乛→?（34 字）
 
 乙(undefined) 乚(undefined) 乛(undefined) 乜(undefined) 乣(undefined) 乤(undefined) 乥(undefined) 乧(undefined) 乨(undefined) 乩(undefined) 乪(undefined) 乫(undefined) 乬(undefined) 乭(undefined) 乮(undefined) 乯(undefined) 乲(undefined) 乴(undefined) 乵(undefined) 乶(undefined) 乷(undefined) 乸(undefined) 乹(undefined) 乺(undefined) 乻(undefined) 乼(undefined) 乽(undefined) 乿(undefined) 亀(undefined) 亁(undefined) 亂(undefined) 亃(undefined) 亄(undefined) 氹(undefined)
-
-### 阝→邑（33 字）
-
-邢(undefined) 那(undefined) 邦(undefined) 邨(undefined) 邬(undefined) 邱(undefined) 邳(undefined) 邵(undefined) 邸(undefined) 邹(undefined) 邻(undefined) 郁(undefined) 郊(undefined) 郎(undefined) 郏(undefined) 郑(undefined) 郓(undefined) 郗(undefined) 郡(undefined) 郢(undefined) 郦(undefined) 郧(undefined) 部(undefined) 郭(undefined) 郵(undefined) 郸(undefined) 都(undefined) 鄂(undefined) 鄄(undefined) 鄙(undefined) 鄢(undefined) 鄯(undefined) 鄱(undefined)
 
 ### 黑→?（33 字）
 
@@ -1341,10 +1324,6 @@
 ### 鹿→?（31 字）
 
 廌(undefined) 麀(undefined) 麁(undefined) 麃(undefined) 麄(undefined) 麅(undefined) 麆(undefined) 麇(undefined) 麈(undefined) 麉(undefined) 麊(undefined) 麌(undefined) 麍(undefined) 麎(undefined) 麏(undefined) 麐(undefined) 麑(undefined) 麔(undefined) 麕(undefined) 麖(undefined) 麘(undefined) 麙(undefined) 麚(undefined) 麛(undefined) 麜(undefined) 麞(undefined) 麠(undefined) 麡(undefined) 麢(undefined) 麣(undefined) 麤(undefined)
-
-### 肉→月（31 字）
-
-肛(undefined) 股(undefined) 肪(undefined) 肺(undefined) 肿(undefined) 胆(undefined) 背(undefined) 胖(undefined) 胚(undefined) 胜(undefined) 胞(undefined) 胡(undefined) 胰(undefined) 胶(undefined) 脆(undefined) 脏(undefined) 脘(undefined) 脚(undefined) 脸(undefined) 脾(undefined) 腔(undefined) 腰(undefined) 腺(undefined) 腾(undefined) 膀(undefined) 膊(undefined) 膛(undefined) 膜(undefined) 膠(undefined) 膨(undefined) 臊(undefined)
 
 ### 豸→?（31 字）
 
@@ -1414,21 +1393,17 @@
 
 兂(undefined) 兇(undefined) 兊(undefined) 兌(undefined) 兎(undefined) 兏(undefined) 児(undefined) 兓(undefined) 兕(undefined) 兖(undefined) 兗(undefined) 兘(undefined) 兙(undefined) 兛(undefined) 兝(undefined) 兞(undefined) 兟(undefined) 兠(undefined) 兡(undefined) 兣(undefined) 兤(undefined)
 
-### 囗→口（20 字）
-
-囚(undefined) 四(undefined) 回(undefined) 因(undefined) 团(undefined) 囤(undefined) 园(undefined) 困(undefined) 围(undefined) 固(undefined) 国(undefined) 图(undefined) 囿(undefined) 圃(undefined) 圆(undefined) 圍(undefined) 園(undefined) 圖(undefined) 團(undefined) 圜(undefined)
-
 ### 勹→?（19 字）
 
 勹(undefined) 勻(undefined) 勼(undefined) 勽(undefined) 匁(undefined) 匂(undefined) 匃(undefined) 匄(undefined) 匇(undefined) 匉(undefined) 匊(undefined) 匋(undefined) 匌(undefined) 匎(undefined) 匏(undefined) 匑(undefined) 匒(undefined) 匓(undefined) 匔(undefined)
 
+### 囗→口（19 字）
+
+囚(undefined) 四(undefined) 回(undefined) 因(undefined) 团(undefined) 囤(undefined) 园(undefined) 困(undefined) 围(undefined) 固(undefined) 国(undefined) 图(undefined) 囿(undefined) 圃(undefined) 圆(undefined) 圍(undefined) 園(undefined) 圖(undefined) 圜(undefined)
+
 ### 丿→?（18 字）
 
 丿(undefined) 乀(undefined) 乁(undefined) 乂(undefined) 乄(undefined) 乆(undefined) 乇(undefined) 乊(undefined) 乌(undefined) 乍(undefined) 乎(undefined) 乏(undefined) 乑(undefined) 乒(undefined) 乓(undefined) 乕(undefined) 乖(undefined) 乗(undefined)
-
-### 月→?（18 字）
-
-朌(undefined) 朎(undefined) 朏(undefined) 朒(undefined) 朓(undefined) 朖(undefined) 朘(undefined) 朙(undefined) 朚(undefined) 朜(undefined) 朞(undefined) 朠(undefined) 朢(undefined) 朣(undefined) 朤(undefined) 朧(undefined) 膘(undefined) 膤(undefined)
 
 ### 气→?（18 字）
 
@@ -1437,6 +1412,10 @@
 ### 尢→?（17 字）
 
 兀(undefined) 尢(undefined) 尣(undefined) 尥(undefined) 尦(undefined) 尩(undefined) 尪(undefined) 尫(undefined) 尭(undefined) 尮(undefined) 尯(undefined) 尰(undefined) 尲(undefined) 尳(undefined) 尵(undefined) 尶(undefined) 尷(undefined)
+
+### 月→?（17 字）
+
+朌(undefined) 朎(undefined) 朏(undefined) 朒(undefined) 朓(undefined) 朖(undefined) 朘(undefined) 朙(undefined) 朚(undefined) 朜(undefined) 朞(undefined) 朠(undefined) 朢(undefined) 朣(undefined) 朤(undefined) 朧(undefined) 膤(undefined)
 
 ### 麦→?（17 字）
 
@@ -1514,10 +1493,6 @@
 
 谸(undefined) 谹(undefined) 谺(undefined) 谻(undefined) 谼(undefined) 谽(undefined) 谾(undefined) 谿(undefined) 豀(undefined) 豂(undefined) 豃(undefined) 豄(undefined) 豅(undefined)
 
-### 酉→覀（13 字）
-
-酝(undefined) 酪(undefined) 酬(undefined) 酮(undefined) 酯(undefined) 酰(undefined) 酱(undefined) 酶(undefined) 酿(undefined) 醒(undefined) 醴(undefined) 醺(undefined) 釀(undefined)
-
 ### 彐→?（12 字）
 
 彐(undefined) 彑(undefined) 彔(undefined) 彖(undefined) 彘(undefined) 彙(undefined) 彚(undefined) 彛(undefined) 彜(undefined) 彞(undefined) 彟(undefined) 彠(undefined)
@@ -1533,6 +1508,10 @@
 ### 辛→?（12 字）
 
 辝(undefined) 辠(undefined) 辡(undefined) 辢(undefined) 辤(undefined) 辥(undefined) 辦(undefined) 辧(undefined) 辪(undefined) 辬(undefined) 辭(undefined) 辯(undefined)
+
+### 酉→覀（12 字）
+
+酝(undefined) 酪(undefined) 酬(undefined) 酮(undefined) 酯(undefined) 酰(undefined) 酱(undefined) 酶(undefined) 酿(undefined) 醒(undefined) 醴(undefined) 醺(undefined)
 
 ### 鼻→?（12 字）
 
@@ -1610,6 +1589,10 @@
 
 彡(undefined) 彣(undefined) 彥(undefined) 彧(undefined) 彨(undefined) 彫(undefined) 彮(undefined) 彯(undefined) 彲(undefined)
 
+### 殳→水（9 字）
+
+殴(undefined) 段(undefined) 殷(undefined) 殺(undefined) 殼(undefined) 殿(undefined) 毁(undefined) 毂(undefined) 毅(undefined)
+
 ### 覀→?（9 字）
 
 襾(undefined) 覀(undefined) 覂(undefined) 覄(undefined) 覅(undefined) 覇(undefined) 覈(undefined) 覉(undefined) 覊(undefined)
@@ -1618,13 +1601,13 @@
 
 豈(undefined) 豋(undefined) 豍(undefined) 豎(undefined) 豏(undefined) 豑(undefined) 豒(undefined) 豓(undefined) 豔(undefined)
 
-### 匚→一（8 字）
-
-匝(undefined) 匣(undefined) 匪(undefined) 匮(undefined) 匯(undefined) 医(undefined) 匿(undefined) 區(undefined)
-
 ### 己→?（8 字）
 
 巳(undefined) 巵(undefined) 巶(undefined) 巸(undefined) 巹(undefined) 巺(undefined) 巻(undefined) 巼(undefined)
+
+### 心→人（8 字）
+
+念(undefined) 忻(undefined) 怅(undefined) 怡(undefined) 恰(undefined) 悵(undefined) 惟(undefined) 懋(undefined)
 
 ### 戶→?（8 字）
 
@@ -1637,10 +1620,6 @@
 ### 木→一（8 字）
 
 未(undefined) 末(undefined) 束(undefined) 来(undefined) 東(undefined) 枣(undefined) 柬(undefined) 棘(undefined)
-
-### 殳→水（8 字）
-
-殴(undefined) 段(undefined) 殷(undefined) 殺(undefined) 殿(undefined) 毁(undefined) 毂(undefined) 毅(undefined)
 
 ### 王→土（8 字）
 
@@ -1662,6 +1641,10 @@
 
 黅(undefined) 黆(undefined) 黇(undefined) 黈(undefined) 黉(undefined) 黊(undefined) 黋(undefined) 黌(undefined)
 
+### 匚→一（7 字）
+
+匝(undefined) 匣(undefined) 匪(undefined) 匮(undefined) 医(undefined) 匿(undefined) 區(undefined)
+
 ### 爪→?（7 字）
 
 噕(undefined) 爫(undefined) 爮(undefined) 爰(undefined) 爲(undefined) 爳(undefined) 爴(undefined)
@@ -1678,21 +1661,9 @@
 
 彼(undefined) 征(undefined) 很(undefined) 律(undefined) 徐(undefined) 循(undefined) 徹(undefined)
 
-### 心→人（7 字）
-
-念(undefined) 忻(undefined) 怅(undefined) 怡(undefined) 恰(undefined) 惟(undefined) 懋(undefined)
-
-### 木→手（7 字）
-
-杯(undefined) 枳(undefined) 棺(undefined) 椒(undefined) 楂(undefined) 榨(undefined) 構(undefined)
-
 ### 瓜→?（7 字）
 
 瓝(undefined) 瓞(undefined) 瓟(undefined) 瓠(undefined) 瓡(undefined) 瓤(undefined) 瓥(undefined)
-
-### 示→衣（7 字）
-
-礼(undefined) 社(undefined) 祖(undefined) 祠(undefined) 福(undefined) 禪(undefined) 禮(undefined)
 
 ### 罒→门（7 字）
 
@@ -1733,6 +1704,14 @@
 ### 弋→?（6 字）
 
 弌(undefined) 弍(undefined) 弎(undefined) 弐(undefined) 弒(undefined) 甙(undefined)
+
+### 木→手（6 字）
+
+杯(undefined) 枳(undefined) 棺(undefined) 椒(undefined) 楂(undefined) 榨(undefined)
+
+### 示→衣（6 字）
+
+礼(undefined) 社(undefined) 祖(undefined) 祠(undefined) 福(undefined) 禮(undefined)
 
 ### 老→?（6 字）
 
@@ -1918,10 +1897,6 @@
 
 本(undefined) 條(undefined) 檔(undefined)
 
-### 衣→木（3 字）
-
-樓(undefined) 袋(undefined) 褥(undefined)
-
 ### 比→?（3 字）
 
 毖(undefined) 毘(undefined) 毚(undefined)
@@ -1941,10 +1916,6 @@
 ### 甘→?（3 字）
 
 甛(undefined) 甝(undefined) 甞(undefined)
-
-### 田→丨（3 字）
-
-由(undefined) 甲(undefined) 申(undefined)
 
 ### 田→山（3 字）
 
@@ -1978,10 +1949,6 @@
 
 穹(undefined) 窕(undefined) 窠(undefined)
 
-### 糸→金（3 字）
-
-縮(undefined) 经(undefined) 绝(undefined)
-
 ### 而→?（3 字）
 
 耎(undefined) 耏(undefined) 耑(undefined)
@@ -1998,17 +1965,9 @@
 
 釆(undefined) 釈(undefined) 釋(undefined)
 
-### 金→糸（3 字）
-
-鍊(undefined) 钳(undefined) 镐(undefined)
-
 ### 鬯→?（3 字）
 
 鬯(undefined) 鬰(undefined) 鬱(undefined)
-
-### 丶→一（2 字）
-
-主(undefined) 丽(undefined)
 
 ### 丿→一（2 字）
 
@@ -2022,9 +1981,9 @@
 
 允(undefined) 先(undefined)
 
-### 马→水（2 字）
+### 冂→日（2 字）
 
-冯(undefined) 馮(undefined)
+冒(undefined) 冕(undefined)
 
 ### 凵→山（2 字）
 
@@ -2037,6 +1996,10 @@
 ### 刀→石（2 字）
 
 刪(undefined) 劈(undefined)
+
+### 刀→齐（2 字）
+
+剂(undefined) 劑(undefined)
 
 ### 十→心（2 字）
 
@@ -2146,10 +2109,6 @@
 
 惹(undefined) 慕(undefined)
 
-### 戈→车（2 字）
-
-戟(undefined) 载(undefined)
-
 ### 手→艹（2 字）
 
 摹(undefined) 攀(undefined)
@@ -2202,6 +2161,10 @@
 
 甫(undefined) 甬(undefined)
 
+### 田→丨（2 字）
+
+由(undefined) 申(undefined)
+
 ### 田→勹（2 字）
 
 甸(undefined) 留(undefined)
@@ -2229,6 +2192,10 @@
 ### 糸→木（2 字）
 
 綦(undefined) 織(undefined)
+
+### 糸→金（2 字）
+
+经(undefined) 绝(undefined)
 
 ### 缶→山（2 字）
 
@@ -2286,6 +2253,10 @@
 
 虽(undefined) 蚪(undefined)
 
+### 衣→木（2 字）
+
+袋(undefined) 褥(undefined)
+
 ### 衣→火（2 字）
 
 裁(undefined) 裂(undefined)
@@ -2313,6 +2284,10 @@
 ### 阝→山（2 字）
 
 邮(undefined) 隨(undefined)
+
+### 金→糸（2 字）
+
+钳(undefined) 镐(undefined)
 
 ### 隶→?（2 字）
 
@@ -2346,10 +2321,6 @@
 
 万(undefined)
 
-### 一→卜（1 字）
-
-上(undefined)
-
 ### 一→业（1 字）
 
 业(undefined)
@@ -2373,6 +2344,10 @@
 ### 丶→日（1 字）
 
 为(undefined)
+
+### 丶→一（1 字）
+
+主(undefined)
 
 ### 丶→山（1 字）
 
@@ -2438,10 +2413,6 @@
 
 光(undefined)
 
-### 儿→八（1 字）
-
-兑(undefined)
-
 ### 儿→十（1 字）
 
 兢(undefined)
@@ -2486,13 +2457,13 @@
 
 冏(undefined)
 
-### 冂→日（1 字）
-
-冕(undefined)
-
 ### 冖→穴（1 字）
 
 农(undefined)
+
+### 马→水（1 字）
+
+冯(undefined)
 
 ### 冫→手（1 字）
 
@@ -2554,10 +2525,6 @@
 
 刮(undefined)
 
-### 刀→齐（1 字）
-
-剂(undefined)
-
 ### 刀→人（1 字）
 
 劍(undefined)
@@ -2577,10 +2544,6 @@
 ### 力→角（1 字）
 
 劵(undefined)
-
-### 力→矛（1 字）
-
-務(undefined)
 
 ### 力→月（1 字）
 
@@ -2622,10 +2585,6 @@
 
 卯(undefined)
 
-### 卩→厂（1 字）
-
-危(undefined)
-
 ### 卩→口（1 字）
 
 即(undefined)
@@ -2653,10 +2612,6 @@
 ### 厶→长（1 字）
 
 县(undefined)
-
-### 又→一（1 字）
-
-叉(undefined)
 
 ### 又→厂（1 字）
 
@@ -2798,10 +2753,6 @@
 
 塑(undefined)
 
-### 土→牛（1 字）
-
-墊(undefined)
-
 ### 土→艹（1 字）
 
 墓(undefined)
@@ -2829,6 +2780,10 @@
 ### 夕→几（1 字）
 
 夙(undefined)
+
+### 夕→艹（1 字）
+
+夢(undefined)
 
 ### 大→马（1 字）
 
@@ -2938,10 +2893,6 @@
 
 孽(undefined)
 
-### 宀→木（1 字）
-
-宋(undefined)
-
 ### 宀→广（1 字）
 
 宏(undefined)
@@ -2974,10 +2925,6 @@
 
 导(undefined)
 
-### 寸→立（1 字）
-
-尃(undefined)
-
 ### 寸→身（1 字）
 
 射(undefined)
@@ -2990,9 +2937,9 @@
 
 尊(undefined)
 
-### 儿→尢（1 字）
+### 寸→山（1 字）
 
-尧(undefined)
+對(undefined)
 
 ### 尢→言（1 字）
 
@@ -3005,10 +2952,6 @@
 ### 尸→几（1 字）
 
 屈(undefined)
-
-### 户→尸（1 字）
-
-屏(undefined)
 
 ### 屮→一（1 字）
 
@@ -3089,10 +3032,6 @@
 ### 巾→白（1 字）
 
 帛(undefined)
-
-### 巾→食（1 字）
-
-師(undefined)
 
 ### 巾→广（1 字）
 
@@ -3294,6 +3233,10 @@
 
 我(undefined)
 
+### 戈→车（1 字）
+
+戟(undefined)
+
 ### 戈→酉（1 字）
 
 截(undefined)
@@ -3434,7 +3377,7 @@
 
 智(undefined)
 
-### 车→田（1 字）
+### 日→田（1 字）
 
 暢(undefined)
 
@@ -3517,6 +3460,10 @@
 ### 木→示（1 字）
 
 椽(undefined)
+
+### 木→业（1 字）
+
+業(undefined)
 
 ### 木→大（1 字）
 
@@ -3766,10 +3713,6 @@
 
 甚(undefined)
 
-### 甘→舌（1 字）
-
-甜(undefined)
-
 ### 生→文（1 字）
 
 產(undefined)
@@ -3793,10 +3736,6 @@
 ### 田→米（1 字）
 
 番(undefined)
-
-### 田→聿（1 字）
-
-畫(undefined)
 
 ### 田→大（1 字）
 
@@ -3998,10 +3937,6 @@
 
 笔(undefined)
 
-### 大→米（1 字）
-
-类(undefined)
-
 ### 米→衣（1 字）
 
 粘(undefined)
@@ -4025,10 +3960,6 @@
 ### 糸→文（1 字）
 
 紊(undefined)
-
-### 糸→鱼（1 字）
-
-級(undefined)
 
 ### 糸→田（1 字）
 
@@ -4158,10 +4089,6 @@
 
 聚(undefined)
 
-### 耳→门（1 字）
-
-聞(undefined)
-
 ### 耳→支（1 字）
 
 聲(undefined)
@@ -4218,10 +4145,6 @@
 
 致(undefined)
 
-### 至→土（1 字）
-
-臺(undefined)
-
 ### 至→王（1 字）
 
 臻(undefined)
@@ -4240,7 +4163,7 @@
 
 ### 臼→八（1 字）
 
-與(undefined)
+興(undefined)
 
 ### 舌→金（1 字）
 
@@ -4265,10 +4188,6 @@
 ### 舟→月（1 字）
 
 艇(undefined)
-
-### 色→支（1 字）
-
-艶(undefined)
 
 ### 艹→八（1 字）
 
@@ -4378,10 +4297,6 @@
 
 補(undefined)
 
-### 衣→言（1 字）
-
-褀(undefined)
-
 ### 覀→酉（1 字）
 
 西(undefined)
@@ -4413,10 +4328,6 @@
 ### 言→口（1 字）
 
 譬(undefined)
-
-### 言→支（1 字）
-
-變(undefined)
 
 ### 豆→虫（1 字）
 
@@ -4510,7 +4421,11 @@
 
 身(undefined)
 
-### 小→火（1 字）
+### 车→一（1 字）
+
+軍(undefined)
+
+### 车→火（1 字）
 
 輝(undefined)
 
@@ -4614,10 +4529,6 @@
 
 醫(undefined)
 
-### 酉→邑（1 字）
-
-醬(undefined)
-
 ### 釆→米（1 字）
 
 釉(undefined)
@@ -4673,10 +4584,6 @@
 ### 阝→土（1 字）
 
 隧(undefined)
-
-### 隹→小（1 字）
-
-雀(undefined)
 
 ### 隹→厂（1 字）
 
@@ -4793,14 +4700,6 @@
 ### 食→金（1 字）
 
 飯(undefined)
-
-### 食→欠（1 字）
-
-飲(undefined)
-
-### 食→非（1 字）
-
-養(undefined)
 
 ### 食→白（1 字）
 
@@ -4961,10 +4860,6 @@
 ### 黑→雨（1 字）
 
 黔(undefined)
-
-### 音→黑（1 字）
-
-黯(undefined)
 
 ### 鼎→一（1 字）
 

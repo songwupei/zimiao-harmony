@@ -28,15 +28,14 @@
     "unknownRadical": 380,
     "noRadical": 522,
     "conflicts": 2599,
-    "changed": 16898,
+    "changed": 16876,
     "changedByConfidence": {
       "missing": 4231,
-      "proxymismatch": 1165,
-      "verified": 12,
-      "conflict": 97,
-      "medium": 24,
-      "high": 60,
-      "strokemismatch": 1
+      "proxymismatch": 1086,
+      "conflict": 105,
+      "medium": 23,
+      "strokemismatch": 1,
+      "high": 124
     }
   },
   "missingChars": [
