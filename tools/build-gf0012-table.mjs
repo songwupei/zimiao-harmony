@@ -34,6 +34,7 @@ const PDF = path.join(CACHE, 'source/gf0012.pdf');
 const G11JSON = path.join(ROOT, 'tools/.cache/gf0011/source/radicals.json');
 const FORM_OVERRIDES = path.join(OUT_DIR, 'gf0012-form-overrides.tsv');
 const MANUAL = path.join(OUT_DIR, 'gf0012-manual.tsv');
+const MAIN_TABLE = path.join(OUT_DIR, 'gf0012-main.tsv');
 const PROXY = path.join(CACHE, 'proxy-votes.json');
 const log = (m) => console.log(`[gf0012] ${m}`);
 
@@ -275,6 +276,44 @@ for (const [ch, list] of allByChar) {
   best.proxyMismatch = best.proxyMain !== '' && best.main !== best.proxyMain;
   byChar.set(ch, best);
 }
+// 正文归部表（PDF 6–126）按版面归部，比附录 A 的单格 OCR 可靠得多。
+// 只吸收 high/medium；low 的格子退回附录/旧部首，不写进发布数据。
+let mainTable = new Map();
+if (fs.existsSync(MAIN_TABLE)) {
+  for (const line of fs.readFileSync(MAIN_TABLE, 'utf8').split('\n')) {
+    if (!line || line.startsWith('char\t')) continue;
+    const p = line.split('\t');
+    if (p.length < 7 || !p[0] || !p[1]) continue;
+    if (!['high', 'medium'].includes(p[6])) continue;
+    if (!basicSet.has(p[0])) continue;
+    mainTable.set(p[0], { main: p[1], page: p[2], score: p[4], margin: p[5], confidence: p[6] });
+  }
+  log(`正文归部表高/中置信 ${mainTable.size} 字`);
+}
+let mainVsAppendix = 0;
+for (const [ch, mt] of mainTable) {
+  const e = byChar.get(ch);
+  if (e) {
+    if (e.main && e.main !== mt.main) mainVsAppendix++;
+    e.main = mt.main;
+    e.page = mt.page;
+    e.mainSource = 'main';
+    e.mainConfidence = mt.confidence;
+    e.mainScore = mt.score;
+    e.mainMargin = mt.margin;
+    e.proxyMismatch = false;
+  } else {
+    byChar.set(ch, {
+      char: ch, rawRadical: mt.main, main: mt.main, form: mt.main,
+      page: mt.page, row: '', col: '', score: Number(mt.score) || 0,
+      recovered: 0, why: 'main-table', strokeOk: true,
+      conflict: false, variantCount: 1, proxyMain: '', proxyMismatch: false,
+      mainSource: 'main', mainConfidence: mt.confidence,
+      mainScore: mt.score, mainMargin: mt.margin,
+    });
+  }
+}
+
 const selected = [...byChar.values()];
 const conflicts = [];
 for (const [ch, list] of allByChar) {
@@ -369,10 +408,12 @@ for (const ch of basicChars) {
     main: newMain,
     form: newForm,
     page: e?.page ?? '',
-    confidence: m !== undefined ? 'verified' : ((meatMoon || earRadical) ? 'high' : (e ? (e.proxyMismatch ? 'proxymismatch' :
+    confidence: m !== undefined ? 'verified' : (e?.mainSource === 'main'
+      ? `main-${e.mainConfidence}`
+      : ((meatMoon || earRadical) ? 'high' : (e ? (e.proxyMismatch ? 'proxymismatch' :
       (e.conflict ? 'conflict' :
         (!e.strokeOk ? 'strokemismatch' :
-          ((e.recovered || (e.score || 0) < 0.8) ? 'medium' : 'high')))) : 'missing')),
+          ((e.recovered || (e.score || 0) < 0.8) ? 'medium' : 'high')))) : 'missing'))),
     oldRadical: oldForm,
     oldMain,
     changed: changed ? 1 : 0,
@@ -513,6 +554,8 @@ const provenance = {
     unknownRadical: unknownRad,
     noRadical: noRad,
     conflicts: conflicts.length,
+    mainTableChars: mainTable.size,
+    mainVsAppendix,
     changed: formReview.length,
     changedByConfidence: rows.filter((r) => r.changed === 1 && defaultSet.has(r.char))
       .reduce((acc, r) => {

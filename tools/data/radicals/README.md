@@ -20,18 +20,24 @@
 | PDF SHA-256 | `3ae1063127f2e25feb5769a08d368459bc5af58f80cb590bedd692b81c0d4484` |
 | 部首表 JSON | `github.com/leonsilicon/table-of-indexing-chinese-character-components`（MIT），由 GF 0011 文本转 JSON；本仓库只保留归一化后的 `gf0011-groups.json` |
 | 部首表 JSON SHA-256 | `7b5daf46dff313bab4b1e146abf97891c36b8080b79a1bfa34a5f26d56668b88` |
+| 笔画名数据 | `cnchar-order` 3.2.6（MIT，author theajack，`github.com/theajack/cnchar`）的内嵌笔画名称序列，归一化为 GF 0012 五类（横 1、竖 2、撇 3、点/捺 4、折/钩 5）；本仓库只保留派生的 `cnchar-stroke-order.tsv`（6,939 字） |
 
 **许可说明**：GF 0012 / GF 0011 是公开发布的国家语言文字规范。应用只使用其中的
 **事实性归部结果**，不复制规范正文、不随包分发 PDF；关于页会注明出处。扩展 A/B 区
 不在 GF 0012 范围内，继续使用 Unihan `kRSUnicode`（Unicode License）的康熙部首，
-并在数据说明里标明。
+并在数据说明里标明。`cnchar-stroke-order.tsv` 派生自 cnchar-order 3.2.6
+（MIT License，Copyright (c) theajack）；原始包不进仓库，只保留归一化后的
+笔画类型事实数据，并在本 README 与 `tools/build-stroke-order.mjs` 注明来源。
 
 ## 文件
 
 | 文件 | 提交 | 说明 |
 |---|---|---|
 | `gf0011-groups.json` | 是 | 201 主部首、附形、Unicode 部首补充区写法；筛选面板分组和「主部首↔附形」归一化用 |
-| `gf0012.tsv` | 是 | **最终成果**：`char	main	form	page	confidence	oldRadical	oldMain	changed`，20,902 行；`confidence` = high / medium / conflict / missing |
+| `gf0012.tsv` | 是 | **最终成果**：`char	main	form	page	confidence	oldRadical	oldMain	changed`，20,902 行；`confidence` = high / medium / main-high / main-medium / conflict / missing |
+| `gf0012-main.tsv` | 是 | 正文归部表（PDF 6–126）按版面切格 + 字形匹配后的**每字一条**结果：`char	main	page	num	score	margin	confidence	support	alt	candidates	stroke	oldMain	changed	bbox` |
+| `gf0012-main-report.md` | 是 | 正文表低置信/多部冲突的复核清单 |
+| `cnchar-stroke-order.tsv` | 是 | `char count types`：cnchar-order（MIT）笔画名归一化为 GF 0012 五类的排序 key，6,939 字；部内笔画序对齐用 |
 | `gf0012-ocr.tsv` | 是 | 中间成果：逐格 OCR 的 `char	main	form	rawRadical	page	row	col	score	recovered	why`，保留下来方便以后复核/重跑 |
 | `gf0012-form-overrides.tsv` | 是 | 人工确认的显示附形（兔→⺈、化→亻）；只用于归部变化且字里出现的不是主部首本身的字 |
 | `gf0012-diff.md` | 是 | 与旧 `meta.json` / Unihan 康熙部的差异清单，按「旧→新」分组，便于审校和以后查回归 |
@@ -57,6 +63,49 @@ uv run --python 3.12 tools/ocr/gf0012_extract.py
 # 4. 归一化、闭集校正、校验、生成 gf0012.tsv / diff / provenance
 node tools/build-gf0012-table.mjs
 ```
+
+### 正文归部表（PDF 6–126，201 部顺序）
+
+附录 A 是「字（部首）」检索表，单格 OCR 容易把「字」和「（部首）」串在一起；
+正文表每格只有一个字，部首由**所在部段落**决定，是补全回退字的可靠来源。
+
+```bash
+# 4a. 按版面切格：六列横向投影 + 笔画小标题（得到字格 bbox / 笔画标题）
+uv run --python 3.12 tools/ocr/gf0012_main_layout.py --pages 6-126
+
+# 4b. 整页 OCR 读部号：逐页 `N X部` 的段落变化（PDF 6–126）
+uv run --python 3.12 tools/ocr/gf0012_main_extract.py --pages 6-126
+#    已有 6–71 的旧结果、只补 72–126 时：
+# uv run --python 3.12 tools/ocr/gf0012_main_extract.py --pages 72-126 --start-current 90
+
+# 4c. 用整页 OCR 的部号 + 版面笔画标题给字格重新标部号/笔画组；
+#     版面漏掉的字格用整页 OCR 格子补洞
+uv run --python 3.12 tools/ocr/gf0012_main_relabel.py
+
+# 4d. 字形匹配：笔画组内候选字渲染成 64×64，Chamfer 距离取 top-k
+uv run --python 3.12 tools/ocr/gf0012_main_match2.py \
+  --cells tools/.cache/gf0012/main-raw/relabel-cells.jsonl
+
+# 4e. 每字一条：同一字多格时按字形分 + 旧部首/附录先验取最可信的一格
+node tools/build-gf0012-main.mjs
+
+# 4f. 重新生成最终表（正文表 high/medium 优先，附录/旧部首兜底）
+node tools/build-gf0012-table.mjs
+```
+
+正文表的版面约定（实测）：部标题 `N X部` 上下有整列横线；笔画小标题
+`N画`/`N至M画`/`N画以上` 印在**组与组之间**，标题给它**上面**那一组用
+（`一画` 后面是 2 画字，`二画` 后面是 3 画字）；每部**最后一组**没有收尾
+标题，笔画数未知，只能用「不低于最后一个标题的下界」作提示。字格识别
+用 Chamfer 距离而不是 OCR：扫描件的单字 OCR 会把「桌」读成「卓」、
+「鳪」读成「鸠」，字形距离对形近字更稳。6–42 页的逐格慢 OCR
+（`main-slow.tsv`）只作交叉校验：同一格同字加分、异字略减分；部号一致
+也加分，不覆盖 Chamfer 的字形结论。
+
+中间数据（不进仓库）：`tools/.cache/gf0012/mainpages/`（页图）、
+`main-raw/layout/`（逐页切格）、`layout-cells.jsonl`（全部字格）、
+`main-match2.tsv`（逐格匹配）、`main-chamfer-templates.npz`（渲染模板缓存）。
+删除缓存后按 4a–4d 可重建；页图用 poppler `pdftoppm` 300 dpi 重新渲染。
 
 第 3 步的 Python 依赖写在脚本头的 PEP 723 元数据里（`rapidocr-onnxruntime`、
 `pillow`、`numpy`），`uv run` 会自动装到临时环境，不污染项目。
@@ -108,8 +157,9 @@ uv run tools/ocr/gf0012_review_sheet.py --review /tmp/review.tsv \
 2. `main` 必须是 `gf0011-groups.json` 里的 201 个主部首之一；
 3. `form` 必须能归一到对应的 `main`（允许 `form` 是附形或等于 `main`）；
 4. 与 `meta.json` / `dict.json` 的旧值做 diff；`confidence=verified` 的差异要逐条人工看过；
-5. 金标用例：兔→刀、免→刀、元→二、充→亠、克→十、六→亠、冬→夂、军→冖、
-   刘→文、化→人、去→土、意→音、居→尸、电→田、彬→木、赣→音、闻→门、颖→页。
+5. 金标用例：兔→刀、免→刀、争→刀、元→一、充→亠、克→十、六→亠、冬→夂、
+   军→冖、化→人、去→土、意→音、居→尸、电→田、彬→木、赣→音、闻→门、颖→页、
+   都→邑、阳→阜。
 
 ## 当前状态
 
@@ -121,7 +171,12 @@ uv run tools/ocr/gf0012_review_sheet.py --review /tmp/review.tsv \
 - [x] `extract-meta.mjs` / `extract-dict.mjs` 接入 `radicalMains` / `radicalSources`
 - [~] 默认 9,574 字人工复核：金标 18 字已固定在 `gf0012-manual.tsv`；
       `gf0012-default-review.tsv` 里仍有 conflict / proxymismatch 队列
-- [ ] 完整覆盖：附录 A 的小部首 OCR 对复杂字仍会串字/误读；下一步建议提取
-      **正文归部表**（PDF 1–126 页，按 201 部顺序、每部以大字「N X部」起段），
-      用「部首段落 + 单字格」交叉校验附录 A，而不是继续逐条人眼校 proxymismatch
-- [ ] 扩展到 20,902 字全量（当前发布数据只使用 high/verified 行，其余回退康熙）
+- [x] 正文归部表版面切格（PDF 6–126，201 部顺序，部标题横线 + 笔画小标题）
+- [x] 字格 Chamfer 字形匹配（笔画组候选 + 部先验），逐字一条汇总
+- [x] 正文格↔附录同形格互认（10,984 对唯一配对）+ 附录「只裁字」重认
+- [x] 正文表 201 部跑完并接入 `gf0012.tsv`：high/medium 优先，
+      低置信/缺字回退附录 A high/verified/medium → 旧康熙部
+- [x] 发布数据：基本区 GF 0012 **6,596/20,902（31.6%）**，默认 9,574 字
+      **5,088（53.1%）**；`verify-data` 全部断言通过
+- [ ] 剩余默认 4,486 字仍回退康熙；`gf0012-main-report.md` 的低置信/多部冲突
+      待人工复核，或继续做附录笔画序定位（按位置认字）提高覆盖率
