@@ -24,11 +24,27 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "tools/.cache/gf0012"
 DEFAULT_REVIEW = ROOT / "tools/data/radicals/gf0012-default-review.tsv"
 DEFAULT_OUT = CACHE / "review"
-FONT = "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"
+DEFAULT_BOXES = CACHE / "raw/appendix-grid.tsv"
+FONT_CANDIDATES = [
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/home/songwp/.fonts/office/wps-office/FZSongS_20100603.TTF",
+]
 
 
-def load_boxes() -> dict[tuple[int, int, int], tuple[int, int, int, int]]:
+def load_boxes(path: Path | None = None) -> dict[tuple[int, int, int], tuple[int, int, int, int]]:
+    """从 raw/pages JSONL 或 appendix-grid.tsv 读格子 bbox。"""
     boxes = {}
+    if path is not None and path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+            p = line.split("\t")
+            if len(p) < 4:
+                continue
+            try:
+                page, row, col = int(p[0]), int(p[1]), int(p[2])
+                boxes[(page, row, col)] = tuple(int(v) for v in p[3].split(","))
+            except ValueError:
+                continue
+        return boxes
     for f in sorted((CACHE / "raw/pages").glob("p*.jsonl")):
         for line in f.read_text().splitlines():
             if not line:
@@ -42,6 +58,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--review", type=Path, default=DEFAULT_REVIEW)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--boxes", type=Path, default=DEFAULT_BOXES,
+                    help="appendix-grid.tsv；不给则读 raw/pages/*.jsonl")
     ap.add_argument("--per-sheet", type=int, default=120)
     ap.add_argument("--cols", type=int, default=6)
     ap.add_argument("--cw", type=int, default=300)
@@ -56,9 +74,9 @@ def main() -> int:
         if len(cols) < 8:
             continue
         rows.append(cols)
-    boxes = load_boxes()
+    boxes = load_boxes(args.boxes)
     args.out.mkdir(parents=True, exist_ok=True)
-    font_path = FONT if Path(FONT).exists() else None
+    font_path = next((p for p in FONT_CANDIDATES if Path(p).exists()), None)
     font = ImageFont.truetype(font_path, 15) if font_path else ImageFont.load_default()
     image_cache: dict[int, Image.Image] = {}
 

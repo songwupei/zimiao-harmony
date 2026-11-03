@@ -13,3 +13,5 @@
 *.app
 signature/
 tools/.cache/
+__pycache__/
+*.pyc

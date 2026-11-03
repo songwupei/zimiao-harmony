@@ -34,7 +34,7 @@
 | 文件 | 提交 | 说明 |
 |---|---|---|
 | `gf0011-groups.json` | 是 | 201 主部首、附形、Unicode 部首补充区写法；筛选面板分组和「主部首↔附形」归一化用 |
-| `gf0012.tsv` | 是 | **最终成果**：`char	main	form	page	confidence	oldRadical	oldMain	changed`，20,902 行；`confidence` = high / medium / main-high / main-medium / conflict / missing |
+| `gf0012.tsv` | 是 | **最终成果**：`char	main	form	page	confidence	oldRadical	oldMain	changed`，20,902 行；`confidence` = high / medium / main-high / main-medium / verified / vl-high / vl-medium / conflict / proxymismatch / strokemismatch / missing |
 | `gf0012-main.tsv` | 是 | 正文归部表（PDF 6–126）按版面切格 + 字形匹配后的**每字一条**结果：`char	main	page	num	score	margin	confidence	support	alt	candidates	stroke	oldMain	changed	bbox` |
 | `gf0012-main-report.md` | 是 | 正文表低置信/多部冲突的复核清单 |
 | `cnchar-stroke-order.tsv` | 是 | `char count types`：cnchar-order（MIT）笔画名归一化为 GF 0012 五类的排序 key，6,939 字；部内笔画序对齐用 |
@@ -44,7 +44,15 @@
 | `gf0012-form-review.tsv` | 是 | 归部变化、需要人工确认显示附形的字 |
 | `gf0012-default-review.tsv` | 是 | 默认 9,574 字里归部变化或 OCR 非 high 的待审清单（带页码/格子，供复核图用） |
 | `gf0012-missing-default.tsv` | 是 | OCR 没抓到的默认字，按旧部/笔画列出，人工核对后填 `gf0012-manual.tsv` |
-| `gf0012-provenance.json` | 是 | 生成日期、PDF/JSON 校验和、OCR 版本、页范围、覆盖率/冲突/缺字统计 |
+| `gf0012-provenance.json` | 是 | 生成日期、PDF/JSON 校验和、OCR 版本、页范围、覆盖率/冲突/缺字统计；`vl` 段记录 Qwen-VL 增补 |
+| `gf0012-vl-proposal.tsv` | 是 | Qwen-VL 增补提案：1,505 条（`vl-high` 661 / `vl-medium` 844），`build-gf0012-table.mjs` 与 `apply-vl-proposals.mjs` 的输入 |
+| `gf0012-vl-review.tsv` | 是 | VL 复核队列：2,688 条（无模型命中 2,070 / 冲突 357 / 归部变化 261） |
+| `gf0012-vl-review-priority.tsv` | 是 | 618 条优先复核（冲突 + 归部变化），带页码/行/列，供复核图用 |
+| `gf0012-vl-review-cells.tsv` | 是 | 全量复核队列的格子坐标（2,688 条，含无模型命中） |
+| `gf0012-vl-audit.md` | 是 | 48 格人工目检 + 11 条人工金标；复核图批准 603 条；覆盖 53.1% → 75.2% |
+| `gf0012-vl-approved.tsv` | 是 | 复核图人工同意的 603 条（按 `vl-high` 并入），`apply-vl-proposals.mjs`/build 的输入 |
+| `gf0012-vl-review-skipped.tsv` | 是 | 15 条部首不在 GF0011 闭集、待人工的复核条目 |
+| `gf0012-rebuild-analysis.md` | 是 | 全量 build 沙盒对比（1,505 基线）：新 OCR 附录-only 8,089/6,587，低于当时 8,101/6,593；结论不采用 |
 | `../../.cache/gf0012/` | 否 | PDF、页图、逐页 JSONL；`tools/fetch-radical-sources.mjs` + `tools/ocr/gf0012_extract.py` 可重建 |
 | `../../.cache/gf0011/` | 否 | GF 0011 原始 JSON；可重建 |
 
@@ -63,6 +71,11 @@ uv run --python 3.12 tools/ocr/gf0012_extract.py
 # 4. 归一化、闭集校正、校验、生成 gf0012.tsv / diff / provenance
 node tools/build-gf0012-table.mjs
 ```
+
+> ⚠️ `build-gf0012-table.mjs` 读的 `tools/.cache/gf0012/raw/cells.jsonl` 只能是
+> **附录 127–236 页**（旧口径 21,135 格）。`gf0012_extract.py --pages 6-126` 是
+> 正文表布局/整页 OCR 的输入，**不要**把 6–236 拼进 `cells.jsonl`；否则正文页
+> 会被当成附录格，冲突和误判明显增加（2026-11-03 沙盒实测：8,101→8,086）。
 
 ### 正文归部表（PDF 6–126，201 部顺序）
 
@@ -176,7 +189,10 @@ uv run tools/ocr/gf0012_review_sheet.py --review /tmp/review.tsv \
 - [x] 正文格↔附录同形格互认（10,984 对唯一配对）+ 附录「只裁字」重认
 - [x] 正文表 201 部跑完并接入 `gf0012.tsv`：high/medium 优先，
       低置信/缺字回退附录 A high/verified/medium → 旧康熙部
-- [x] 发布数据：基本区 GF 0012 **6,596/20,902（31.6%）**，默认 9,574 字
-      **5,088（53.1%）**；`verify-data` 全部断言通过
-- [ ] 剩余默认 4,486 字仍回退康熙；`gf0012-main-report.md` 的低置信/多部冲突
-      待人工复核，或继续做附录笔画序定位（按位置认字）提高覆盖率
+- [x] Qwen-VL 附录定位 + 小候选：1,505 条提案 + 603 条复核图批准，共 **2,108 条**
+      `vl-high`/`vl-medium` 并入（manual 之后、正文表/附录之前）；发布数据默认
+      **7,196/9,574（75.2%）**，基本区 **8,704/20,902（41.6%）**；
+      `verify-data` 全部断言通过（Node 20 用 `npx tsx tools/verify-data.mjs`）
+- [ ] 剩余默认 2,378 字仍回退康熙（含 43 个 GF 范围外）；15 条复核条目部首非法
+      待人工（`gf0012-vl-review-skipped.tsv`）；2,070 条无模型命中已试次优格
+      692 格（净提案 -1），结果存档 `qwen-vl-candidates-pass2.tsv`

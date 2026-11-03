@@ -35,6 +35,8 @@ const G11JSON = path.join(ROOT, 'tools/.cache/gf0011/source/radicals.json');
 const FORM_OVERRIDES = path.join(OUT_DIR, 'gf0012-form-overrides.tsv');
 const MANUAL = path.join(OUT_DIR, 'gf0012-manual.tsv');
 const MAIN_TABLE = path.join(OUT_DIR, 'gf0012-main.tsv');
+const VL_PROPOSAL = path.join(OUT_DIR, 'gf0012-vl-proposal.tsv');
+const VL_APPROVED = path.join(OUT_DIR, 'gf0012-vl-approved.tsv');
 const PROXY = path.join(CACHE, 'proxy-votes.json');
 const log = (m) => console.log(`[gf0012] ${m}`);
 
@@ -352,6 +354,50 @@ if (fs.existsSync(MANUAL)) {
   log(`人工核定记录 ${manual.size} 条`);
 }
 
+/** Qwen-VL 附录定位 + 小候选提案：优先级仅次于人工，覆盖正文表/附录结论 */
+const vlProposal = new Map();
+if (fs.existsSync(VL_PROPOSAL)) {
+  for (const line of fs.readFileSync(VL_PROPOSAL, 'utf8').split('\n')) {
+    if (!line || line.startsWith('char\t') || line.startsWith('#')) continue;
+    const p = line.split('\t');
+    if (p.length < 18 || !p[0] || !p[1] || !p[2]) continue;
+    if (!['vl-high', 'vl-medium'].includes(p[17])) continue;
+    if (!mainSet.has(p[1])) continue;
+    const fm = formToMain.get(p[2]);
+    if (fm !== p[1] && p[2] !== p[1]) continue;
+    vlProposal.set(p[0], {
+      main: p[1], form: p[2], page: p[3], confidence: p[17],
+    });
+  }
+  log(`VL 提案 ${vlProposal.size} 条（vl-high/vl-medium）`);
+}
+/** 复核图人工同意的条目：char main form page row col oldMain reason note */
+let approvedCount = 0;
+if (fs.existsSync(VL_APPROVED)) {
+  for (const line of fs.readFileSync(VL_APPROVED, 'utf8').split('\n')) {
+    if (!line || line.startsWith('char\t')) continue;
+    const p = line.split('\t');
+    if (p.length < 4 || !p[0] || !p[1] || !p[2]) continue;
+    if (!mainSet.has(p[1])) continue;
+    const fm = formToMain.get(p[2]);
+    if (fm !== p[1] && p[2] !== p[1]) continue;
+    vlProposal.set(p[0], {
+      main: p[1], form: p[2], page: p[3], confidence: 'vl-high',
+    });
+    approvedCount++;
+  }
+  log(`复核图批准 ${approvedCount} 条（vl-high）`);
+}
+for (const [ch, v] of vlProposal) {
+  byChar.set(ch, {
+    char: ch, rawRadical: v.form, main: v.main, form: v.form,
+    page: v.page, row: '', col: '', score: 0, recovered: 0,
+    why: 'vl-proposal', strokeOk: true, conflict: false,
+    variantCount: 1, proxyMain: '', proxyMismatch: false,
+    mainSource: 'vl', vlConfidence: v.confidence,
+  });
+}
+
 const covered = basicChars.filter((ch) => manual.has(ch) || (byChar.get(ch)?.main ?? '') !== '');
 const missing = basicChars.filter((ch) => !byChar.has(ch) && !manual.has(ch));
 const missingMain = basicChars.filter((ch) => {
@@ -373,22 +419,25 @@ const formReview = [];
 for (const ch of basicChars) {
   const e = byChar.get(ch);
   const m = manual.get(ch);
+  const v = vlProposal.get(ch);
   const { oldForm, oldMain } = oldMainOf(ch);
-  const newMain = m?.main || e?.main || '';
-  let newForm = m?.form || ((e?.main && formToMain.get(oldForm) === e.main) ? oldForm : (newMain || oldForm));
+  const newMain = m?.main || v?.main || e?.main || '';
+  let newForm = m?.form || v?.form ||
+    ((e?.main && formToMain.get(oldForm) === e.main) ? oldForm : (newMain || oldForm));
   // 肉月旁：附录 A 印「月」，字里实际是 ⺼；保留 ⺼ 做显示附形。
-  if (m === undefined && oldForm === '⺼' && newMain === '月') {
+  if (m === undefined && v === undefined && oldForm === '⺼' && newMain === '月') {
     newForm = '⺼';
   }
   // 左/右耳旁：附录 A 分「阜/邑」，字里都是 阝。
-  if (m === undefined && oldForm === '阝' && (newMain === '邑' || newMain === '阜')) {
+  if (m === undefined && v === undefined && oldForm === '阝' &&
+      (newMain === '邑' || newMain === '阜')) {
     newForm = '阝';
   }
   if (m !== undefined && formToMain.get(m.form) !== m.main) {
     log(`人工记录附形与归部不符：「${ch}」${m.form} 不属 ${m.main}`);
   }
   const override = formOverrides.get(ch);
-  if (m === undefined && override !== undefined && e?.main) {
+  if (m === undefined && v === undefined && override !== undefined && e?.main) {
     if (formToMain.get(override) !== e.main) {
       log(`附形覆盖与归部不符：「${ch}」${override} 不属 ${e.main}，忽略`);
     } else {
@@ -407,13 +456,24 @@ for (const ch of basicChars) {
     char: ch,
     main: newMain,
     form: newForm,
-    page: e?.page ?? '',
-    confidence: m !== undefined ? 'verified' : (e?.mainSource === 'main'
-      ? `main-${e.mainConfidence}`
-      : ((meatMoon || earRadical) ? 'high' : (e ? (e.proxyMismatch ? 'proxymismatch' :
-      (e.conflict ? 'conflict' :
-        (!e.strokeOk ? 'strokemismatch' :
-          ((e.recovered || (e.score || 0) < 0.8) ? 'medium' : 'high')))) : 'missing'))),
+    page: v?.page || e?.page || '',
+    confidence: m !== undefined
+      ? 'verified'
+      : (v !== undefined
+          ? v.confidence
+          : (e?.mainSource === 'main'
+              ? `main-${e.mainConfidence}`
+              : ((meatMoon || earRadical)
+                  ? 'high'
+                  : (e
+                      ? (e.proxyMismatch
+                          ? 'proxymismatch'
+                          : (e.conflict
+                              ? 'conflict'
+                              : (!e.strokeOk
+                                  ? 'strokemismatch'
+                                  : ((e.recovered || (e.score || 0) < 0.8) ? 'medium' : 'high'))))
+                      : 'missing')))),
     oldRadical: oldForm,
     oldMain,
     changed: changed ? 1 : 0,

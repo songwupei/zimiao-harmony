@@ -1,0 +1,619 @@
+char	oldRadical	oldMain	newMain	newForm	confidence	page	row	col	vlChar	ocrMain	candidates	cells
+丢	一	一	厶	厶	radical-changed	132	11	0	丢	么	丢 廷	5
+亢	亠	亠	丶	丶	radical-changed	128	21	4	亢	一	亢	1
+亩	亠	亠	一	一	radical-changed	137	30	0	亩	一	亩	3
+仄	人	人	厂	厂	radical-changed	128	31	0	厌	厂	仄 火 厌	3
+俜	亻	人	人	人	conflict/radical	149	22	5	传	人	传 保 俜 促	4
+俦	亻	人	人	人	conflict/radical	149	17	4	侍	人	侍 俦	4
+俳	亻	人	人	人	conflict/radical	158	27	1	佛	人	佛 倒 俳	2
+倌	亻	人	人	人	conflict/radical	158	18	3	信	人	信 倌	10
+倨	亻	人	人	人	conflict/radical	158	2	4	偌	人	偌 倨	4
+傥	亻	人	人	人	conflict/radical	178	13	0	党	人	党 傥	7
+僳	亻	人	人	人	conflict/radical	196	16	0			僖 儆 僳 僚	19
+儆	亻	人	人	人	conflict/radical	196	16	0			僖 儆 僳 僚	19
+儼	亻	人	女	女	radical-changed	233	24	1			鬻 魖 儻 儼 龕 鱆 轡 讌 變 戀 攣 欒 癰 鷲 鬟 驗 癯 麟	20
+兄	儿	儿	口	口	radical-changed	129	1	4			兄 叱 叽	5
+光	儿	儿	小	小	radical-changed	131	7	4	光	小	光	2
+兖	儿	儿	廾	廾	radical-changed	143	22	3	充	一	充 兖	5
+兢	儿	儿	十	十	radical-changed	193	25	0	兢	十	兢	4
+兽	丷	八	口	口	radical-changed	169	26	4	兽	口	兽	18
+冀	八	八	匕	匕	radical-changed	209	15	4	冀	匕	冀	17
+冉	冂	冂	丿	丿	radical-changed	129	14	4	冉	丨	冉 甴	7
+冒	冂	冂	日	日	radical-changed	148	25	2	冒	日	冒 咠	8
+函	凵	凵	囗	囗	radical-changed	145	2	1	函		函	5
+划	刂	刀	戈	戈	radical-changed	131	23	3	划	戈	划	3
+刖	刂	刀	月	月	radical-changed	132	21	3	别	月	刖 别	2
+剂	刂	刀	齐	齐	radical-changed	143	17	3	剂	齐	剂	4
+劂	刂	刀	刀	刀	conflict/radical	194	9	0	剛	刀	剛 劂	6
+劐	刂	刀	刀	刀	conflict/radical	201	20	0	蓟	刀	蓟 劐	10
+劓	刂	刀	鼻	鼻	radical-changed	211	23	1	皇	鼻	皇 劓	37
+勒	力	力	革	革	radical-changed	163	26	5	勒	革	勒	5
+勰	力	力	力	力	conflict/radical	207	6	2	概	力	概 勰	13
+匏	勹	勹	大	大	radical-changed	165	14	2	轮	大	轮 匏	6
+卌	一	一	一	一	conflict/radical	129	19	1	卅	一	卅 卌	2
+卒	十	十	丶	丶	radical-changed	143	18	3	卒	一	卒	3
+卟	口	口	口	口	conflict/radical	129	27	3	吓	口	卟 吓	4
+取	又	又	耳	耳	radical-changed	139	19	4	取	耳	取	1
+古	口	口	十	十	radical-changed	129	23	1	古	十	甘 古	1
+叵	口	口	匚	匚	radical-changed	129	4	2	回	一	可 叵 回	1
+吉	口	口	土	土	radical-changed	130	32	5	吉	土	吉 扣 覀 尥 后	11
+吝	口	口	文	文	radical-changed	137	19	1	吝	文	吝	3
+呓	口	口	口	口	conflict/radical	135	5	3	吃	口	吃 呓	1
+咒	口	口	几	几	radical-changed	141	32	2	咒	几	咒	10
+咝	口	口	口	口	conflict/radical	141	1	4	吆	口	吆 炜 炬 炖 炒 炕 炉 呦 咝 炆 罙 匋 岵 岸 帔	2
+咫	口	口	尸	尸	radical-changed	152	15	5			咫	1
+咴	口	口	口	口	conflict/radical	148	9	3	恢	口	恢 咴	9
+哕	口	口	口	口	conflict/radical	148	6	5	啰	口	哕 啰	1
+哧	口	口	口	口	conflict/radical	156	19	3	味	口	味 哧	7
+哿	口	口	力	力	radical-changed	162	23	1	贺	力	贺 哿	8
+唇	口	口	辰	辰	radical-changed	155	3	5	唇	辰	唇	2
+唏	口	口	口	口	conflict/radical	157	15	1			蚬 哦 唏 盎 哼 唚 丵 唅 唧 啊 唉	9
+啕	口	口	口	口	conflict/radical	166	21	3	陶	口	陶 啕	3
+啻	口	口	口	口	conflict/radical	179	11	5	宝	口	宝 啻	13
+喪	口	口	十	十	radical-changed	174	9	1	丧	十	丧 喪	1
+喿	口	口	口	口	conflict/radical	186	9	2	噪	口	呆 嗣 喿 嗯 噪	1
+嗥	口	口	口	口	conflict/radical	186	13	2	啤	口	啤 嗥	4
+嗫	口	口	口	口	conflict/radical	185	13	4	喂	口	喂 嗫	19
+嗶	口	口	口	口	conflict/radical	186	4	2			農 豊 嗶 嗣	4
+嘏	口	口	十	十	radical-changed	193	26	0	战	十	战 嘏	3
+嘗	口	口	日	日	radical-changed	194	13	1	當	日	當 嘗	8
+嚆	口	口	口	口	conflict/radical	209	30	5	噶	口	噶 嚆	24
+囤	囗	囗	囗	囗	conflict/radical	135	17	5	围	口	围 邑 囤 吮	3
+圜	囗	囗	山	山	conflict/radical	210	23	3			嶼 圜 鹦 赠 衡	15
+圣	土	土	又	又	radical-changed	130	10	4	圣	又	圣	2
+圬	土	土	土	土	conflict/radical	130	21	5	坛	土	圩 圬 坛	4
+圳	土	土	手	手	conflict/radical	131	9	0	托	手	圪 托 考 圳 老	8
+坒	土	土	比	比	radical-changed	135	1	2			克 巫 歼 迓 兌 罕 坒 巠 忐 妟 邶 园 围 针 系 兑 弟 补 初 识 诈 诊 诌 词 诎 译 诒	6
+坜	土	土	土	土	conflict/radical	134	13	0	场	土	场 坜	4
+坩	土	土	土	土	conflict/radical	139	32	0	坩	土	卦 拋 坩 坷 拢 坨 坡 奔 态 定 宠	8
+垌	土	土	土	土	conflict/radical	146	2	1	桐	土	拽 垌 哉 咸 虺 桐	5
+垒	土	土	厶	厶	radical-changed	153	4	3	垒	么	垒	2
+垸	土	土	土	土	conflict/radical	154	14	3	坑	土	坑 垸	20
+埲	土	土	土	土	conflict/radical	162	9	5			規 埲 捧 旎	1
+堇	土	土	一	一	radical-changed	163	23	5	堇	一	堇	7
+堍	土	土	土	土	conflict/radical	163	23	2	埃	土	埃 堍	2
+堙	土	土	土	土	conflict/radical	172	22	4	埋	土	埋 堙	27
+堠	土	土	土	土	conflict/radical	173	29	0	埃	土	埃 堠	10
+塍	土	土	月	月	radical-changed	188	30	2	睦	月	睦 塍	6
+墒	土	土	土	土	conflict/radical	192	23	2	墙	土	墙 摘 墒 摔	20
+墻	土	土	土	土	conflict/radical	208	26	1			霏 霑 擞 墻 窺 擗	4
+壅	土	土	亠	亠	radical-changed	213	12	0	雍	一	雍 壅	25
+壽	士	土	口	口	radical-changed	191	10	5	夀	口	壽	20
+夔	夊	夂	攵	攵	radical-changed	231	18	3	夔	夕	夔	50
+奭	大	大	大	大	conflict/radical	199	32	5	爽	大	爽 奭	10
+妗	女	女	女	女	conflict/radical	138	17	3			妖 妗	7
+娣	女	女	女	女	conflict/radical	162	16	1	娣	女	姊 娩 娴 娣 娘	4
+婁	女	女	女	女	conflict/radical	166	13	0	妻	女	妻 婁	4
+媵	女	女	月	月	radical-changed	188	32	2	滕	月	媵 滕	4
+媸	女	女	女	女	conflict/radical	191	20	1	婕	女	婕 媸	13
+嫠	女	女	支	支	radical-changed	191	4	5	楼	支	楼 嫠	10
+嫣	女	女	皀	皀	conflict/radical	199	10	1			鼻 睾 槃 艋 隧 嫣 嫱	13
+嫫	女	女	女	女	conflict/radical	191	30	0			嫫 媳	17
+孪	子	子	子	子	conflict/radical	151	3	0	李	子	李 孪	7
+孬	子	子	女	女	radical-changed	155	7	5	孬	女	孬	5
+孰	子	子	丶	丶	radical-changed	169	21	1	敦	一	孰 敦	3
+孽	子	子	艹	艹	conflict/radical	224	24	1	蔺	艹	蔺 蘧 孽 蘅 醭	17
+导	寸	寸	己	己	radical-changed	133	22	2	导	己	导	4
+尋	寸	寸	彐	彐	radical-changed	181	17	3	寻	一	寻 尋	6
+尹	乛	乛	一	一	radical-changed	128	10	5	尹	一	尹	5
+屙	尸	尸	尸	尸	conflict/radical	161	6	5	厨	尸	屙 厨	8
+屺	山	山	山	山	conflict/radical	131	18	5			屹 屺 岂	6
+岙	山	山	山	山	conflict/radical	136	24	1	乔	山	乔 岙	3
+峇	山	山	山	山	conflict/radical	149	13	1			峇	19
+崢	山	山	山	山	conflict/radical	166	12	4	晴	山	烷 唿 啜 崢 帻 崞 晴 嵴	1
+崴	山	山	山	山	conflict/radical	176	5	5			幅 崾 崴 遄	17
+崾	山	山	山	山	conflict/radical	176	5	5			幅 崾 崴 遄	11
+嵇	山	山	禾	禾	radical-changed	177	25	3	嵇	禾	嵇	6
+嵐	山	山	山	山	conflict/radical	176	22	5			帽 嵐 崽	4
+嵘	山	山	山	山	conflict/radical	176	32	4			嵌 嵘 凱 幅	5
+嶪	山	山	山	山	conflict/radical	210	15	3			燧 罹 嶪 鲯 穌 鮑 嶼 默 黔 鲭 鲮 鲲 鲵 鲶 鲷 鲸 鲺	9
+巆	山	山	山	山	conflict/radical	225	18	2			巅 顗 爍 巆 鯨 鯛 鯧 鯰 羆 黢 蟹	12
+差	工	工	羊	羊	radical-changed	151	16	2	差	羊	差	3
+市	巾	巾	丶	丶	radical-changed	130	17	1	市	一	市	5
+廛	广	广	广	广	conflict/radical	205	22	4	塞	广	塞 廛	15
+廨	广	广	广	广	conflict/radical	212	24	4			磨 廨	9
+弁	廾	廾	厶	厶	radical-changed	130	12	4			弁	3
+异	廾	廾	己	己	radical-changed	133	23	2	异	己	异	2
+弄	廾	廾	王	王	radical-changed	133	9	5	弄	王	弄	4
+徂	彳	彳	彳	彳	conflict/radical	142	18	4	祖		徂 祖	7
+怠	心	心	厶	厶	conflict/radical	153	28	2	怠	么	急 炱 怠 癸	1
+恥	心	心	耳	耳	radical-changed	154	11	4	耿	耳	耿 恥	2
+悧	忄	心	卜	卜	radical-changed	156	30	1			悄 桌 悧 鸬 圆	2
+惫	夂	夂	夕	夕	radical-changed	179	22	1	惫	夕	惫	10
+惹	心	心	艹	艹	radical-changed	173	10	4	惹	艹	惹	14
+愿	心	心	厂	厂	radical-changed	194	6	0	愿	厂	愿	24
+懿	心	心	土	土	radical-changed	232	11	0	懿	王	懿	13
+戕	戈	戈	斗	斗	radical-changed	145	18	0	我		我 供 狀 陏 戕 姐	3
+戢	戈	戈	口	口	radical-changed	175	17	5	最	口	最 戢	3
+扃	户	户	户	户	conflict/radical	152	22	3	扁	户	扁 扃	8
+挢	扌	手	手	手	conflict/radical	146	11	1	拆	手	拆 挢	3
+挹	扌	手	手	手	conflict/radical	154	2	2	拖	手	拖 挹	5
+捃	扌	手	手	手	conflict/radical	154	22	3			耄 挫 垸 捃 埇 捅 凌 宵 窄 窈	9
+捫	扌	手	手	手	conflict/radical	163	4	1	拥	手	拥 捫	23
+捱	扌	手	手	手	conflict/radical	163	3	0	握	手	捱 握	11
+揎	扌	手	手	手	conflict/radical	173	24	1	摇	手	揞 揎 搁 厦 摇	9
+搀	扌	手	手	手	conflict/radical	173	12	1			援 搀 蛩 蛰	15
+摒	扌	手	土	土	radical-changed	173	20	2	摒	土	堠 握 摒 揆 窖 寐	17
+摶	扌	手	手	手	conflict/radical	192	5	0			墙 摶 摽	8
+摹	手	手	丬	丬	radical-changed	192	31	4	摹	艹	摹	7
+撅	扌	手	手	手	conflict/radical	200	31	0			撕 撒 遼 駒 撅	10
+擲	扌	手	手	手	conflict/radical	214	5	4			濛 璩 璐 環 濤 麿 盪 濕 氈 濫 應 濰 澀 霜 霞 黿 甕 擬 擲 觳 尷 騁 壕 擦 黏 魏 鹫 襄 膺 豁 蹇 謇 赢 濡 濮 濞 濯	34
+攥	扌	手	手	手	conflict/radical	233	14	2	擦	手	擦 攥	1
+攵	攵	攴	丿	丿	radical-changed	128	19	2	天		天 夭 攵	4
+收	攵	攴	支	支	radical-changed	133	7	3	收	支	收	5
+敃	攵	攴	支	支	radical-changed	152	21	5	民	支	民 敃	2
+敉	攵	攴	米	米	radical-changed	160	18	1	牧	米	牧 敉	9
+敕	攵	攴	攴	攴	conflict/radical	165	10	0	救	支	救 敕	13
+散	攵	攴	支	支	radical-changed	173	3	4	散	支	散	18
+斛	斗	斗	角	角	radical-changed	169	7	0	斛	角	斛	9
+斡	斗	斗	草	草	radical-changed	193	19	0	翰	艹	斡 翰	6
+斥	斤	斤	厂	厂	radical-changed	130	4	0	斥	厂	斥	11
+斫	斤	斤	石	石	radical-changed	147	28	4	祈	石	祈 斫	9
+斬	斤	斤	车	车	radical-changed	164	30	5	靳	车	斬 靳	19
+斷	斤	斤	糸	糸	conflict/radical	223	17	4			繕 繞 繚 繒 龜 鯇 鯉 斷 雝 雛 邋	10
+旃	方	方	方	方	conflict/radical	160	23	0	旗	方	旃 旗	5
+旆	方	方	方	方	conflict/radical	160	18	0	施	方	施 旆	2
+昃	日	日	日	日	conflict/radical	141	21	0	昊	日	昊 昃 炅	7
+晝	日	日	聿	聿	radical-changed	171	21	1	書	聿	書 晝	3
+暹	日	日	辶	辶	radical-changed	202	1	4	暹	辶	暹	15
+曛	日	日	日	日	conflict/radical	221	7	1	瞧	日	瞧 曛	10
+曩	日	日	日	日	conflict/radical	230	12	4	襄	日	襄 曩	20
+朊	⺼	肉	月	月	radical-changed	143	8	0	肮	月	朊 肮	1
+望	月	月	王	王	radical-changed	169	19	3	望	王	望	8
+杲	木	木	口	口	radical-changed	141	15	0			味 杲 果	6
+杼	木	木	木	木	conflict/radical	140	27	2			杰 杳 述 杷 杼 丧	4
+果	木	木	口	口	radical-changed	141	15	0			味 杲 果	7
+柔	木	木	矛	矛	radical-changed	153	1	3	柔	矛	柔	3
+桄	木	木	木	木	conflict/radical	155	7	2	桃	木	桄 桃	10
+桊	木	木	木	木	conflict/radical	160	9	1	秦	木	秦 桊	4
+桎	木	木	木	木	conflict/radical	155	4	2	桂	木	桂 桎	5
+梏	木	木	木	木	conflict/radical	164	2	4	桔	木	桔 梏	9
+棘	木	木	一	一	radical-changed	175	12	0	棘	一	棘	6
+棻	木	木	艹	艹	radical-changed	164	10	1	菜	艹	菜 棻	13
+楣	木	木	木	木	conflict/radical	184	31	3			概 楣	9
+榇	木	木	木	木	conflict/radical	184	11	3	棕	木	棕 榇	23
+榷	木	木	木	木	conflict/radical	193	21	1			榷 槛	15
+槀	木	木	王	王	conflict/radical	191	32	3			耥 耤 盡 槀 飖 齊 滸 瑱 裹 瘗 辣 漳 暨	10
+槔	木	木	木	木	conflict/radical	193	7	2	棒	木	棒 槔	22
+槭	木	木	木	木	conflict/radical	201	4	2	械	木	械 槭	22
+檗	木	木	木	木	conflict/radical	219	14	2	巢	木	巢 臀 檗 甓	10
+欖	木	木	手	手	conflict/radical	235	6	1	攘	手	攘 鬣 攮 欖 顱	19
+正	止	止	一	一	radical-changed	129	29	0	正	一	正 扑 丘	2
+殓	歹	歹	歹	歹	conflict/radical	165	6	3	验	歹	验 殓	16
+毪	毛	毛	毛	毛	conflict/radical	157	1	5			氨 氧 毪 特	7
+氓	民	民	一	一	radical-changed	143	10	4	氓	一	氓	3
+氕	气	气	气	气	conflict/radical	129	5	5	气	气	气 氕	2
+氖	气	气	气	气	conflict/radical	132	6	0			氘 氖	3
+汜	氵	水	水	水	conflict/radical	133	29	0	汇	水	汇 汜	2
+沭	氵	水	水	水	conflict/radical	143	28	5	沐	水	沐 沭	2
+泵	水	水	石	石	radical-changed	147	25	4	泵	石	泵	3
+泶	水	水	水	水	conflict/radical	152	23	2			举 泶 觉	9
+洚	氵	水	水	水	conflict/radical	152	15	0	泽	水	泽 洚	2
+洹	氵	水	水	水	conflict/radical	151	28	4	汇	水	汇 洹	4
+涑	氵	水	水	水	conflict/radical	160	24	3	沫	水	沫 涑	5
+渑	氵	水	水	水	conflict/radical	170	21	1			涸 渑 淮	10
+渠	氵	水	木	木	radical-changed	170	25	0	渠	木	渠	7
+湎	氵	水	水	水	conflict/radical	180	22	2	酒	水	酒 湎	15
+湓	氵	水	水	水	conflict/radical	180	5	4			渝 湓 湾	11
+湔	氵	水	水	水	conflict/radical	180	26	4	溇	水	游 湔	12
+滕	氺	水	月	月	radical-changed	205	11	0	滕	月	滕	16
+滹	氵	水	水	水	conflict/radical	198	6	1	滤	水	滤 滹	13
+漶	氵	水	水	水	conflict/radical	198	16	1			漶	32
+潲	氵	水	水	水	conflict/radical	206	20	2			鲨 潲	27
+潸	氵	水	水	水	conflict/radical	206	9	2	潜	水	潜 潸	8
+澶	氵	水	水	水	conflict/radical	213	19	3	漕	水	漕 澹 澶 濂	10
+濉	氵	水	水	水	conflict/radical	213	32	2	潍	水	潍 濉	10
+瀹	氵	水	水	水	conflict/radical	229	7	4			灌 瀹	41
+瀾	氵	水	王	王	radical-changed	227	18	2			鳕 鳓 繳 議 譴 譯 譭 譫 競 辮 癢 癥 瓒 瀟 瀰 瀾 瓏 釋 霰 颥 贏 寶 騫 鬒 鬓 騶 壤 攘 黧 魔 灌 瀹 瀵 鱀	27
+災	火	火	爫	爫	radical-changed	138	9	5	炎		災 炎	7
+炭	火	火	山	山	radical-changed	149	20	0	炭	山	炭	14
+烹	灬	火	丶	丶	radical-changed	169	22	1	烹		烹	7
+焉	灬	火	一	一	radical-changed	163	16	0	马	一	马 焉	5
+熱	灬	火	手	手	radical-changed	200	16	3	热	手	热 熱 墩	1
+燹	火	火	火	火	conflict/radical	220	13	5	葵	火	葵 燹	21
+爽	爻	爻	大	大	radical-changed	165	21	2	爽	大	爽	11
+爿	爿	丬	爿	爿	conflict/radical	128	19	5	月		月 爿	4
+牿	牛	牛	牛	牛	conflict/radical	167	1	2	拢	牛	拢 牾 牿 甜	5
+犄	牛	牛	牛	牛	conflict/radical	177	9	3	椅	牛	椅 犄	17
+犎	牛	牛	牛	牛	conflict/radical	182	7	5			肆 犎 摄 摈 搐	5
+犒	牛	牛	牛	牛	conflict/radical	195	20	3			製 搿 犒 舔	11
+狀	犬	犬	丬	丬	radical-changed	145	17	0	状		状 狀	6
+狄	犭	犬	犬	犬	conflict/radical	136	22	5			狂 狄 犹	5
+狈	犭	犬	犬	犬	conflict/radical	136	28	5			狈	8
+狞	犭	犬	犬	犬	conflict/radical	143	1	2			狍 狞 狒	5
+狳	犭	犬	犬	犬	conflict/radical	159	9	2	徐	犬	徐 狳	4
+猃	犭	犬	犬	犬	conflict/radical	159	10	2			狳 猃 狺	3
+率	玄	玄	亠	亠	radical-changed	169	24	3	率	一	率	9
+玡	王	王	王	王	conflict/radical	138	23	5	玩	王	玩 玡	3
+瑤	王	王	王	王	conflict/radical	191	9	4			瑱 瘋 滻 漬 滾 瘓 瑤 塵 滿 麼 漸 静 璃 瑭 廑 麽 瘌 瘟 瘦 瘊 瘥 瘘 瘕 瘙 潆 漤 漆 漂 漉 滴 演 漩	4
+瑩	玉	王	囗	囗	radical-changed	203	22	3			嶙 衝 瑩 嶝 鲥 鲦 鲧 鲫 觯	5
+璚	王	王	王	王	conflict/radical	207	32	4	珑	王	珑 璚	9
+璺	玉	王	王	王	conflict/radical	228	32	3	璧	王	璧 璺	24
+瓅	王	王	王	王	conflict/radical	223	4	5	璨	王	璨 瓅	11
+瓊	王	王	王	王	conflict/radical	223	31	4	瑷	王	瑷 瓊	10
+甍	瓦	瓦	艹	艹	radical-changed	192	10	5	芸		芸 甍	5
+甏	瓦	瓦	瓦	瓦	conflict/radical	208	1	1			熹 甏 觱 擐	22
+畀	田	田	田	田	conflict/radical	141	6	2	男	田	男 畀	9
+畚	田	田	厶	厶	radical-changed	162	28	1	参	么	参 畚	7
+畢	田	田	丨	丨	radical-changed	156	21	2	里	丨	里 畢	6
+畬	田	田	人	人	radical-changed	178	21	2	畲	人	畬 畲	50
+畲	田	田	人	人	radical-changed	178	21	2	畲	人	畬 畲	50
+畿	田	田	幺	幺	radical-changed	207	10	4			畿	7
+疠	疒	疒	疒	疒	conflict/radical	143	10	3	疗	疒	疗 疠	3
+疬	疒	疒	疒	疒	conflict/radical	151	27	0	病	广	疬 病	4
+疴	疒	疒	疒	疒	conflict/radical	159	32	4	疯		疯 疴	4
+疸	疒	疒	疒	疒	conflict/radical	159	5	5	疽	广	疸 疽	6
+疽	疒	疒	王	王	conflict/radical	153	28	4	珥	王	珥 疽	7
+痃	疒	疒	疒	疒	conflict/radical	159	17	5	疙	疒	疙 痃	5
+痉	疒	疒	疒	疒	conflict/radical	159	22	5	痉	广	疲 痉 脊	5
+痖	疒	疒	疒	疒	conflict/radical	169	7	2	症	广	症 痖	8
+痞	疒	疒	疒	疒	conflict/radical	179	7	4	痞	疒	痘 痞 痢	6
+瘐	疒	疒	疒	疒	conflict/radical	189	20	1	痪	广	痪 瘐	14
+瘩	疒	疒	疒	疒	conflict/radical	197	28	2			腐 瘩 瘌	9
+瘸	疒	疒	疒	疒	conflict/radical	212	15	5	腐	广	腐 瘸	12
+瘼	疒	疒	疒	疒	conflict/radical	205	27	4	痪	广	痪 瘼	13
+瘿	疒	疒	疒	疒	conflict/radical	212	5	5	瘦	广	瘦 瘿	12
+癜	疒	疒			conflict/radical	223	0	0			癞 癔 癜 癖	18
+癸	癶	癶	夂	夂	radical-changed	153	29	2	癸	火	癸	6
+皦	白	白	女	女	radical-changed	223	22	3			鼬 艟 隴 鼩 醬 軀 皦 獷 邊 魎 歸 戳	3
+盎	皿	皿	皿	皿	conflict/radical	157	32	0	益		盎 益	10
+盧	皿	皿	虍	虍	radical-changed	209	28	4	虚		虚 盧	12
+直	目	目	十	十	radical-changed	140	13	0	直	十	直	14
+盹	目	目	目	目	conflict/radical	148	21	1	吨	目	吨 盹	5
+眄	目	目	目	目	conflict/radical	148	18	1			哐 昧 眄 眍 盹	3
+眬	目	目	目	目	conflict/radical	156	14	2	胧	目	胧 眬	10
+着	目	目	羊	羊	radical-changed	169	4	4	着	羊	着	6
+睚	目	目	目	目	conflict/radical	185	29	2	眶	目	眶 睚	2
+睽	目	目	目	目	conflict/radical	194	19	2	瞬	目	睽 瞬	12
+瞎	目	目	目	目	conflict/radical	202	5	3	瞎	目	瞓 瞋 瞌 瞒 瞑 瞎 影	4
+瞘	目	目	日	日	radical-changed	210	21	0			瞘 鴞	3
+瞰	目	目	鸟	鸟	conflict/radical	209	17	5			瞠 瞰 閾 嚆 噤 噫 噻 膳 膦	18
+瞿	目	目	隹	隹	radical-changed	221	8	0	瞿	隹	瞿	18
+矍	目	目	又	又	radical-changed	228	10	1	翼	又	翼 矍	19
+矗	目	目	十	十	radical-changed	234	28	2	矗	十	矗	19
+砑	石	石	石	石	conflict/radical	147	17	4	研	石	研 砑	6
+砲	石	石	艹	艹	radical-changed	155	31	0			荼 真 皰 砲 鸪 砝 砧 砟	8
+砹	石	石	石	石	conflict/radical	155	14	5			砝 砹 砸 砺	4
+砻	龙	龙	龙	龙	conflict/radical	156	22	0	茗	龙	茗 砻	3
+硇	石	石	石	石	conflict/radical	165	30	1	诞	石	诞 硇 硌	9
+碚	石	石	石	石	conflict/radical	185	18	0	碚	石	碎 碚 碇	5
+碡	石	石	石	石	conflict/radical	193	4	5			厮 碡	10
+磔	石	石	石	石	conflict/radical	202	6	0	碟	石	碟 磔	11
+礬	石	石	石	石	conflict/radical	227	4	5	攀	石	攀 櫸 蘩 蘖 鶘 礬 轗 轘 麵 醵 醴	2
+祆	礻	示	示	示	conflict/radical	144	21	4	袄	示	衩 祆 祎 袄	1
+祗	礻	示	示	示	conflict/radical	152	22	4	祗	示	祇 诮 祗 祢	1
+祢	礻	示	示	示	conflict/radical	152	23	4	称	示	祢 称	4
+禀	示	示	疒	疒	radical-changed	189	6	1			鹑 禀 廒 痰 瘃	17
+禚	礻	示	示	示	conflict/radical	198	26	5			褪 禚	14
+秉	丿	丿	竹	竹	conflict/radical	142	18	1	第	竹	竺 秉 迤 第	4
+穰	禾	禾	禾	禾	conflict/radical	232	12	3			镶 穰	37
+窩	穴	穴	殳	殳	radical-changed	192	1	3			霁 墚 窩 撖 寢 摺 窬 窨 寤 寥	11
+竟	立	立	音	音	radical-changed	169	3	3	竞	音	竞 竟	10
+竽	⺮	竹	竹	竹	conflict/radical	149	7	4	竿	竹	竽 竿	5
+笤	⺮	竹	竹	竹	conflict/radical	167	31	3	筑	竹	笤 笳 筑	5
+笳	⺮	竹	竹	竹	conflict/radical	167	31	3	筑	竹	笤 笳 筑	5
+筅	⺮	竹	竹	竹	conflict/radical	177	30	4	笼	竹	笼 筅	6
+筮	⺮	竹	竹	竹	conflict/radical	187	1	1	筑	竹	筑 筮	19
+箝	⺮	竹	竹	竹	conflict/radical	195	23	4	籍	竹	箝 籍	5
+箧	⺮	竹	竹	竹	conflict/radical	195	22	4	筷	竹	筷 箐 箦 箧 箝	4
+箬	⺮	竹	竹	竹	conflict/radical	195	30	4	箸	竹	箸 箬	11
+篚	⺮	竹	竹	竹	conflict/radical	210	24	5	筐	竹	筐 篚	25
+簧	⺮	竹	竹	竹	conflict/radical	216	31	5	簧	竹	簧 簌	18
+籲	⺮	竹	竹	竹	conflict/radical	236	11	4	簡	竹	簡 籲	12
+籽	米	米	米	米	conflict/radical	151	7	3	籽	米	迷 籽 娄	4
+糈	米	米	米	米	conflict/radical	206	19	0	精	米	精 糈	3
+糗	米	米	米	米	conflict/radical	213	24	0	粮	米	粮 糗	8
+紉	糹	糸	糸	糸	conflict/radical	153	8	4			峥 徊 徇 很 後 须 勉 饵 饶 蚀 饷 饸 饹 饼 盈 約 紇 紉 訌 這 訖 訓 訕 記 訊 討 扆 耕 泰 秦 毪 爹 豺 託 斋 紊 竞 旁	6
+紊	糸	糸	文	文	radical-changed	159	30	5	紊	文	紊	7
+絻	糹	糸	糸	糸	conflict/radical	191	10	3			鲆 鲈 鲍 触 馍 馏 馐 戤 絹 絻 剿 勦 誡 誣 誌 說 語 誙 誑 誤 誦 誘 誒 誨 誚 認 適 耥 耤 搿 貌 彰 翟 翠	22
+綵	糹	糸	糸	糸	conflict/radical	199	5	4			綸 綵	2
+綽	糹	糸	糸	糸	conflict/radical	199	2	4	绵	糸	绵 綿 維 綣 緋 綽 緄 綸	2
+緘	糹	糸	糸	糸	conflict/radical	207	26	3			緩 緘 緬 緲 緯	15
+縷	糹	糸	糸	糸	conflict/radical	219	13	4			縴 縧 縷 繆	4
+繇	糸	糸	爪	爪	radical-changed	217	30	4	福	爪	福 繇	13
+繒	糹	糸	糸	糸	conflict/radical	223	17	4			繕 繞 繚 繒 龜 鯇 鯉 斷 雝 雛 邋	10
+繭	糹	糸	豕	豕	radical-changed	224	30	4			礤 璽 鵪 顛 襤 礙 饃 疇 獸 簷 藨 懷 爇 懶 繭 藥 羅 藭 藝 藘 藪 矇 黼 嚯 曝 蹲 镲 鼗 鳖 襦 谶	24
+繳	糹	糸	糸	糸	conflict/radical	227	10	2	缴	糸	缴 繳	29
+繾	糹	糸	糸	糸	conflict/radical	227	9	2	鄉	糸	鄉 繪 繾 繳	1
+纂	糸	糸	竹	竹	radical-changed	228	23	3	纂	竹	纂	35
+纍	糸	糸	田	田	radical-changed	230	22	4			纍	50
+纛	糸	糸	小	小	radical-changed	235	4	1	鬣	小	纛 鬣	39
+绲	纟	糸	糸	糸	conflict/radical	172	3	0	纶	糸	纶 绲	2
+绺	纟	糸	糸	糸	conflict/radical	172	14	0	络	糸	络 绺	5
+缱	纟	糸	糸	糸	conflict/radical	214	23	1	缝	糸	缝 缱	1
+缵	纟	糸	糸	糸	conflict/radical	227	27	1	绩	糸	绩 缵	24
+罔	⺳	冖	囗	囗	radical-changed	142	2	0	罔	口	罔	6
+罟	罒	罒	田	田	radical-changed	157	9	2	苦	目	苦 罟	7
+罡	罒	罒	田	田	radical-changed	157	7	2	罡	门	罡	3
+羁	罒	罒	巾	巾	conflict/radical	216	24	3			幬 燬 羁 懞 罾 燴 嶷 赡	19
+羲	羊	羊	羊	羊	conflict/radical	213	16	0			壅 羲 糙	29
+羸	羊	羊	月	月	radical-changed	226	26	4	赢	月	赢 羸	28
+翅	羽	羽	支	支	radical-changed	155	1	5	翅	支	翅	5
+翘	十	十	羽	羽	radical-changed	175	2	3	翘	羽	翘	8
+翮	羽	羽	鬲	鬲	radical-changed	209	26	1	副		副 翮	5
+耍	而	而	而	而	conflict/radical	147	13	5	要	而	要 耍	4
+耖	耒	耒	耒	耒	conflict/radical	153	15	4	秒	耒	秒 耖	5
+耜	耒	耒	耒	耒	conflict/radical	162	31	3	帮		帮 耜	9
+耨	耒	耒	耒	耒	conflict/radical	207	16	4	褥		褥 耨	11
+耩	耒	耒	土	土	radical-changed	207	23	4	璞	王	耩 耨 耪 劑 廩 璞 磨 癀 瘭 瘰 廪 瘿 瘵 瘴 癃 瘾 瘸 瘳 澶 濂	10
+耷	耳	耳	大	大	radical-changed	147	15	5	套	大	耷 套	9
+聩	耳	耳	耳	耳	conflict/radical	200	19	4	晴	耳	晴 聩	14
+肜	⺼	肉			radical-changed	136	0	5			肘 肜	9
+肟	⺼	肉	月	月	radical-changed	136	28	4	房	月	肟 房	1
+肥	⺼	肉	月	月	radical-changed	143	1	1	肥	月	肥	7
+肫	⺼	肉	月	月	radical-changed	143	16	0	盹	月	肫 盹	6
+肭	⺼	肉	月	月	radical-changed	143	19	0	纳	月	纳 肭	2
+肷	⺼	肉	月	月	radical-changed	143	29	0			肷	4
+胂	⺼	肉	月	月	radical-changed	150	3	3	胛	月	胂 胛	4
+胙	⺼	肉	月	月	radical-changed	150	9	3	胜	月	胜 胙	5
+胝	⺼	肉	月	月	radical-changed	150	16	3	眠	月	胝 眠	11
+胥	⺼	肉	疋	疋	radical-changed	153	2	0	胥	止	胥	12
+胨	⺼	肉	月	月	radical-changed	150	30	2	陈	月	陈 胨	14
+胲	⺼	肉	月	月	radical-changed	159	14	1	眩	月	眩 胲	6
+胼	⺼	肉	月	月	radical-changed	159	16	1	朕	月	胼 朕	2
+脒	⺼	肉	月	月	radical-changed	159	18	1	胖	月	胖 脒	11
+脞	⺼	肉	月	月	radical-changed	168	16	4	座	月	座 脞	17
+腆	⺼	肉	月	月	radical-changed	178	24	5	典	月	典 腆	14
+腈	⺼	肉			conflict/radical	178	0	5			貂 腈	17
+腓	⺼	肉	月	月	radical-changed	178	20	5	朋	月	朋 腓	6
+腙	⺼	肉	月	月	radical-changed	179	6	0			腑 腙	7
+腚	⺼	肉	月	月	radical-changed	179	11	0	靛	月	腚 靛	7
+腠	⺼	肉	月	月	radical-changed	188	1	2	滕	月	腠 滕	11
+腧	⺼	肉	月	月	radical-changed	188	24	2	愉	月	愉 腧	7
+腭	⺼	肉	月	月	radical-changed	188	15	2	聘	月	聘 腭	19
+腴	⺼	肉	月	月	radical-changed	178	27	5			腆 腴	13
+腸	⺼	肉	日	日	conflict/radical	185	24	4	腸	日	嗫 鄙 腸 閘 嗝 腥 腮 腭 鹏	16
+腽	⺼	肉	月	月	radical-changed	188	6	2	脑	月	脑 腰 腼 腽 腥	17
+膂	⺼	肉	月	月	radical-changed	197	10	4	齊	月	齊 膂	3
+膑	⺼	肉	月	月	radical-changed	196	15	5	槟	月	槟 膑	10
+膘	⺼	肉	月	月	radical-changed	204	32	5	腰	月	腰 膘	8
+膚	⺼	肉	虍	虍	radical-changed	202	28	1	虐		虐 膚	13
+膦	⺼	肉	月	月	radical-changed	212	24	0	麟	月	膦 麟	24
+膲	⺼	肉	骨	骨	radical-changed	210	6	4			燎 燠 黔 燉 噯 膲 燜 燈 镖 膨 飚	3
+臌	⺼	肉	食	食	radical-changed	217	19	5			貔 臌	36
+舁	臼	臼	臼	臼	conflict/radical	149	4	5	卑	白	卑 舁	8
+舂	臼	臼	刀	刀	radical-changed	162	29	3	割	刀	彗 啇 耜 焘 舂 割	8
+舄	臼	臼	臼	臼	conflict/radical	177	31	5	鳥	白	鳥 舄	11
+舴	舟	舟	舟	舟	conflict/radical	168	24	1	舱	舟	舱 舴	5
+艿	艹	艹	艹	艹	conflict/radical	129	27	1	芳	艹	艿 芳	4
+苕	艹	艹	艹	艹	conflict/radical	140	21	0			苕 茄	4
+苻	艹	艹	艹	艹	conflict/radical	139	20	5	荷	艹	苻 荷	6
+茳	艹	艹	艹	艹	conflict/radical	146	17	5	茫	艹	茳 茫	2
+茺	艹	艹	艹	艹	conflict/radical	146	14	5	荒	艹	荒 茺	8
+萜	艹	艹	艹	艹	conflict/radical	164	21	0	站		站 萌 萜 萝 菇	4
+蒈	艹	艹	艹	艹	conflict/radical	173	17	4	曹		曹 鹁 惹 葬 蒈 皕 募 葆 椒 棉 楗 棣 椐	12
+蒉	艹	艹	艹	艹	conflict/radical	173	1	5	黃	艹	黃 蒉	10
+蒯	艹	艹	刀	刀	radical-changed	183	21	5	前	刀	前 蒯	3
+蒺	艹	艹	艹	艹	conflict/radical	183	31	5	疾		疾 蒺	15
+蔼	艹	艹	艹	艹	conflict/radical	193	17	0	葛	艹	葛 蔼	11
+蕈	艹	艹	黄	黄	conflict/radical	200	20	5			鞍 樓 蕈 樅 蕨 橡	18
+蕖	艹	艹	艹	艹	conflict/radical	193	5	0			蔽 蕖	14
+薨	艹	艹	艹	艹	conflict/radical	208	32	2	莞		莞 薨	10
+蘼	艹	艹	艹	艹	conflict/radical	232	31	0			鹳 蘼 聽 囊 韁 鷗	20
+虍	虍	虍	虍	虍	conflict/radical	131	2	4	虎		虍 虎	2
+虢	虎	虍	虍	虍	radical-changed	204	6	5	虢		虢	50
+蚧	虫	虫	虫	虫	conflict/radical	156	22	5			蚝 蚧 蚣	8
+蚯	虫	虫	虫	虫	conflict/radical	166	10	2	蚯	虫	蚱 蚯 蛉	10
+蛄	虫	虫	虫	虫	conflict/radical	166	27	1			蛄	11
+蜃	虫	虫	辰	辰	radical-changed	184	15	5	蜃	辰	蜃	10
+蜚	虫	虫	非	非	radical-changed	194	30	0	董	非	董 蜚	4
+蝥	虫	虫	虫	虫	conflict/radical	207	16	2	螯	虫	蝥 螯	8
+螂	虫	虫	虫	虫	conflict/radical	194	23	5			蝉 螂 蜢	7
+螓	虫	虫	虫	虫	conflict/radical	210	15	1	蝽	虫	蝽 螓	7
+螽	虫	虫	夂	夂	radical-changed	218	31	1			螽	50
+蟊	虫	虫	矛	矛	radical-changed	219	18	3			蟊	5
+蟜	虫	虫	虫	虫	conflict/radical	221	20	2	蝠	虫	蝠 蟜	12
+蟢	虫	虫	虫	虫	conflict/radical	221	4	2			蹚 蟯 蟢 嚙 蹤 蟭 蟬 蟛	8
+蠕	虫	虫	足	足	conflict/radical	228	27	1	號	足	號 曦 蠔 躁 蠕	18
+蠮	虫	虫	虫	虫	conflict/radical	233	7	4			顯 體 齮 齱 蘿 驚 鷦 曬 臢 玃 躜 囌 蠮 蠨 蠱 罐	7
+蠲	虫	虫	皿	皿	radical-changed	234	10	1	益		益 蠲	50
+蠶	虫	虫	无	无	radical-changed	234	16	3			蠶	14
+衩	衤	衣	衣	衣	conflict/radical	144	20	4	议	衣	议 衩	10
+衮	衣	衣	亠	亠	radical-changed	159	29	5	衮	一	衮	2
+衰	衣	衣	冖	冖	radical-changed	159	7	4	衰	一	衰	9
+衷	衣	衣	丶	丶	radical-changed	159	13	4	衷	一	衷	10
+衾	衣	衣	人	人	radical-changed	159	11	0	念	人	念 衾	7
+袒	衤	衣	衣	衣	conflict/radical	161	32	2			袜 袒	9
+裒	衣	衣	一	一	radical-changed	179	25	3			裒	12
+裰	衤	衣	衣	衣	conflict/radical	190	3	5	树	衣	树 裰	1
+裴	衣	衣	非	非	radical-changed	194	31	0	裴	非	裴	4
+裾	衤	衣	衣	衣	conflict/radical	190	30	4			裨 裾	6
+褫	衤	衣	仌	仌	conflict/radical	207	12	0			褥 褴 褫 谴	20
+觫	角	角	角	角	conflict/radical	197	26	0			獍 觫 雒	17
+訇	言	言	勺	勺	conflict/radical	150	2	5	筒	勹	訇 筒	6
+諒	言	言			conflict/radical	199	30	4			疑 馑 綴 魠 歰 諂 諄 諒 請 誼 諸 談 誹 調 課 論 諉 誰 諛 慧	4
+諡	言	言			conflict/radical	207	13	4			馓 畿 巤 穎 諺 諦 諳 諠 謀 諶 諜 諫 諮 諧 謎 謔 諢 諾 謁 謂 諤 諷 諭 諡 諱 親 耩 耨	3
+謬	言	言			conflict/radical	219	19	4			徽 鲼 鳃 鳅 鳆 繆 鮨 鮫 鮭 嚮 謫 謹 謳 謨 謾 謬 齌 雞 癘 癒 瀋 瀆 瀉 懣 鏊 癞 癔 癖 鎏	16
+讧	讠	言	言	言	conflict/radical	130	22	2	订	言	订 讧	4
+谙	讠	言	言	言	conflict/radical	171	15	1	谱	言	谙 谱	5
+谠	讠	言	言	言	conflict/radical	181	31	2	说	言	说 谠	12
+谴	讠	言	言	言	conflict/radical	207	17	0	遣	言	遣 谴	17
+豚	豕	豕	月	月	radical-changed	168	5	4	豚	月	豚	17
+豳	豕	豕	山	山	radical-changed	215	26	5	隧	山	隧 豳	10
+貞	貝	贝	卜	卜	radical-changed	148	30	0	真	卜	貞 真	4
+貫	貝	贝	尸	尸	radical-changed	171	1	2			欲 屠 貫 張	5
+貳	貝	贝	弋	弋	radical-changed	172	5	2			貳	12
+賏	貝	贝	贝	贝	conflict/radical	194	4	2			瞍 賏	17
+賙	貝	贝	贝	贝	conflict/radical	202	27	2	調	贝	調 賙	8
+贊	貝	贝	言	言	radical-changed	227	7	1	叠	言	叠 鳘 疆 贊 顙 舋	2
+贓	貝	贝	贝	贝	conflict/radical	230	32	3			齦 懼 驀 蘭 鶴 矓 贓 囀 闢 曩	17
+贗	貝	贝	厂	厂	radical-changed	232	21	1	鹰	厂	鹰 贗	8
+负	贝	贝	刀	刀	radical-changed	132	5	4	负	刀	负	4
+贲	贝	贝	十	十	radical-changed	146	27	0	责	十	责 贲	8
+贳	贝	贝	贝	贝	conflict/radical	146	3	4	贯	贝	贯 荥 贳	14
+贾	贝	贝	西	西	radical-changed	155	21	4	贾	覀	贾	7
+赓	广	广	广	广	conflict/radical	179	26	4	废	广	废 赓	8
+赝	贝	贝	厂	厂	radical-changed	209	9	3			赝	12
+跣	足	足	足	足	conflict/radical	186	9	0	跷	足	跷 跣	5
+跹	足	足	足	足	conflict/radical	186	10	0	跃	足	跃 跹	3
+跻	足	足	足	足	conflict/radical	186	19	0	路	足	路 跻	5
+跽	足	足	足	足	conflict/radical	194	14	4	跟	足	跟 跽	2
+踉	足	足	足	足	conflict/radical	194	12	4	跟	足	跟 踉	13
+踺	足	足	足	足	conflict/radical	202	17	5	键	足	键 踺	2
+蹂	足	足	足	足	conflict/radical	210	13	1	踩	足	踩 蹂	3
+蹌	足	足	足	足	conflict/radical	216	2	2	跨	足	跨 蹌	6
+蹚	足	足	足	足	conflict/radical	221	21	1	蹭	足	蹚 蹭	9
+蹩	足	足	足	足	conflict/radical	223	31	0	整	足	整 蹩	30
+蹯	足	足	足	足	conflict/radical	225	1	1	踊	足	踊 蹯	33
+躅	足	足	足	足	conflict/radical	228	29	1	蹈	足	蹈 躅	18
+躑	足	足	虫	虫	radical-changed	230	24	4			爝 纍 囂 躑 躋 躚 鰥 鰣 鶯 鶻 鳣	50
+軛	車	车	车	车	conflict/radical	164	21	5			啬 捨 軛 戜 軟 斬 阌	10
+輩	車	车	非	非	radical-changed	202	12	1	董	非	董 輩	11
+轷	车	车	车	车	conflict/radical	148	13	0	轩	车	轩 轷	3
+轺	车	车	车	车	conflict/radical	148	16	0	绍	车	绍 轺	2
+轾	车	车	车	车	conflict/radical	156	2	1	轻	车	轻 轾	1
+迨	辶	辶	辶	辶	conflict/radical	145	22	2	逅	辶	迨 逅	6
+迳	辶	辶	辶	辶	conflict/radical	145	19	2	泾	辶	泾 迳	5
+逯	辶	辶	辶	辶	conflict/radical	171	24	1			逮 逯	10
+遄	辶	辶	辶	辶	conflict/radical	176	11	5	遗		遗 遄	21
+邈	辶	辶	氵	氵	radical-changed	217	32	4	谢		谢 貘 邈 貔	13
+邗	阝	阝	凵	凵	radical-changed	129	21	0			击 邗 邝	4
+邙	阝	阝	邑	邑	radical-changed	130	26	1	郎	邑	邙 郎	2
+邛	阝	阝	工	工	radical-changed	129	9	1	邛	工	邛 功 扔 去 夯	10
+邡	阝	阝	方	方	radical-changed	132	20	5	邝	方	邝 邡	3
+邪	阝	阝	牙	牙	radical-changed	131	19	3	邪	牙	邪	5
+邯	阝	阝	艹	艹	radical-changed	134	12	3	苇	艹	苇 邯	2
+邰	阝	阝	邑	邑	radical-changed	138	13	4	部	邑	邰 部	2
+邶	阝	阝	邑	邑	radical-changed	135	6	2	邯	邑	邯 邶	9
+邾	阝	阝	邑	邑	radical-changed	142	17	0	郑	邑	邾 郑	4
+郄	阝	阝	邑	邑	radical-changed	142	11	5	郑	邑	郄 郑	6
+郅	阝	阝	至	至	radical-changed	140	12	5	郅	至	郅	6
+郇	阝	阝	邑	邑	radical-changed	143	9	1	郁	邑	郁 郇	6
+郐	阝	阝	邑	邑	radical-changed	142	4	5	郢	邑	郐 郢	2
+郛	阝	阝	邑	邑	radical-changed	150	17	2	郭	邑	郛 郭	2
+郜	阝	阝	邑	邑	radical-changed	149	13	3	部	邑	郜 部	4
+郫	阝	阝	邑	邑	radical-changed	158	31	3	郸	邑	郫 郸	7
+鄞	阝	阝	邑	邑	radical-changed	183	31	3	鄞	邑	鄞	10
+鄣	阝	阝	邑	邑	radical-changed	189	17	2			鄣	4
+鄧	阝	阝	邑	邑	radical-changed	199	22	0	鄯	邑	鄯 鄧	11
+鄲	阝	阝	食	食	radical-changed	194	28	3			嘎 暧 鄲 鹗	9
+酋	酉	酉	八	八	radical-changed	151	12	3	酋	八	酋	2
+酩	酉	酉	酉	酉	conflict/radical	184	10	5	酪	覀	酩 酪	17
+酰	酉	酉	酉	酉	conflict/radical	184	7	5	酰	覀	酮 酰 酯 醜	7
+酴	酉	酉	酉	酉	conflict/radical	193	22	4	酚	酉	酚 酴	5
+酽	酉	酉	酉	酉	conflict/radical	193	16	4	严	酉	严 酵 酽 酾 酲 酷	6
+酿	酉	酉	酉	酉	conflict/radical	193	24	4	醇	覀	酴 酹 酿 酸 醇	19
+醌	酉	酉	酉	酉	conflict/radical	201	8	5			醋 醌 醇	8
+醑	酉	酉	酉	酉	conflict/radical	209	10	2	酯	酉	酯 醑	14
+醪	酉	酉	酉	酉	conflict/radical	220	16	4			覆 醪 蹙	20
+銅	釒	金	鬥	鬥	radical-changed	194	1	1	开		开 慷 慵 翡 鉾 暢 銅 鋁 銑 雐 餅 餎 領 睿 蒟 蒞 蓮 蓔 雌 嘁 蜱 嘧 锻 锵 锿 镀 镅 舞	2
+銳	釒	金	止	止	radical-changed	202	14	1	靖	止	靖 輩 噴 鋃 銾 銳 鋦 銼 錒 镈 銹 劇 噶 镆	10
+録	釒	金	金	金	conflict/radical	209	14	4	竖	金	竖 頸 錯 鴨 鍵 錶 錫 録 噸 镚 鬨 噦 噥 冀 遽 蹄 螅 螗 镞	2
+鍪	金	金	金	金	conflict/radical	219	20	3	鉴	金	鉴 螽 鹬 鍪 骤	10
+鏊	金	金	金	金	conflict/radical	219	2	5	整	金	整 鏊	19
+鐾	金	金	金	金	conflict/radical	231	23	4	璧	金	璧 鐾	14
+鑪	釒	金	金	金	conflict/radical	234	10	5			鑫 灞 襻 鑪 籬 鷫 屭 鸊 鹼 鱣	16
+鑲	釒	金	水	水	radical-changed	235	9	3			馕 戆 饞 鑲 鑭 鑰 籮 犪 釁 讚 驥	17
+钋	钅	金	金	金	conflict/radical	136	32	0	针	金	针 钋	3
+钍	钅	金	金	金	conflict/radical	142	6	0	针	金	针 钍	5
+钏	钅	金	金	金	conflict/radical	142	8	0	钊	金	钊 钏	2
+钤	钅	金	金	金	conflict/radical	149	14	2	铃	金	钤 铃	2
+钶	钅	金	金	金	conflict/radical	157	22	3	珂	金	珂 钶	4
+铙	钅	金	金	金	conflict/radical	167	22	0	饶	金	饶 铘 铙 铛	3
+铤	钅	金	金	金	conflict/radical	167	1	1	银	金	铤 铥 银	18
+铥	钅	金	金	金	conflict/radical	167	1	1	银	金	铤 铥 银	4
+铯	钅	金	金	金	conflict/radical	167	12	1	绝	金	绝 铮 铯 铰	2
+锇	钅	金	金	金	conflict/radical	177	31	1	饿	金	饿 锆 锇 锈	8
+锏	钅	金	金	金	conflict/radical	177	7	2	铜	金	铜 锏	3
+锒	钅	金	金	金	conflict/radical	177	10	2	银	金	银 锒	3
+锔	钅	金	金	金	conflict/radical	177	12	2	铜	金	铜 锔	4
+锖	钅	金	金	金	conflict/radical	186	20	4	销	金	销 锖	5
+锱	钅	金	金	金	conflict/radical	186	16	5	锚	金	锚 锱	3
+锿	钅	金	金	金	conflict/radical	195	4	3	镶	金	锿 镶	3
+镅	钅	金	金	金	conflict/radical	195	10	3	错	金	错 镅	4
+镎	钅	金	金	金	conflict/radical	203	10	4	镍	金	镍 镎	4
+镕	钅	金	金	金	conflict/radical	203	17	4	铬	金	铬 镕	5
+镡	钅	金	金	金	conflict/radical	216	17	4	镖	金	镖 镡	10
+镤	钅	金	金	金	conflict/radical	216	20	4	锲	金	锲 镤	10
+镩	钅	金	金	金	conflict/radical	216	25	4	锦	金	锦 镩	12
+閎	門	门	门	门	conflict/radical	175	28	5	閣	门	閎 閣	3
+閘	門	门	日	日	radical-changed	185	24	4	腸	日	嗫 鄙 腸 閘 嗝 腥 腮 腭 鹏	16
+閡	門	门	囗	囗	radical-changed	195	17	2	阖	口	阖 熄 煽 赚 熒 膃 閡 骷	1
+闕	門	门	门	门	conflict/radical	221	31	0	聞	门	聞 闔 闕 曛	7
+關	門	门	日	日	conflict/radical	225	9	0	晨	日	晨 曝 鵬 關 韜 躂	15
+闡	門	门	见	见	radical-changed	228	15	1			贍 臚 闞 闡 曦	11
+闢	門	门	门	门	conflict/radical	230	10	4	關	门	關 闢	19
+闶	门	门	门	门	conflict/radical	137	14	2	阅	门	闶 阅	3
+阄	门	门	门	门	conflict/radical	160	28	0	阉	门	阄 阉	2
+阊	门	门	门	门	conflict/radical	169	29	3	间	门	间 阊	4
+阌	门	门	门	门	conflict/radical	169	31	3	闵	门	闵 阌	13
+阢	阝	阝	皀	皀	radical-changed	130	18	3	阮	阜	阢 阮	2
+阼	阝	阝	皀	皀	radical-changed	138	19	2	阵	阜	阵 阼	3
+阽	阝	阝	阜	阜	radical-changed	138	16	2	玷	阜	阽 玷	4
+陏	阝	阝	皐	皐	radical-changed	145	20	0	随	阜	陏 随	5
+陔	阝	阝	皐	皐	radical-changed	145	3	1	咳	阜	陔 咳	4
+陞	阝	阝	皀	皀	radical-changed	153	17	0	隆	阜	陞 隆	6
+階	阝	阝	阜	阜	radical-changed	171	25	2	隋	阜	隋 階	3
+隕	阝	阝	阜	阜	radical-changed	181	15	4	陨	阜	陨 隕	4
+隱	阝	阝	阜	阜	radical-changed	214	25	0	隐	阜	隐 隱	18
+雁	隹	隹	厂	厂	radical-changed	175	25	1	雁	厂	雁	8
+靑	靑	青	靑	靑	conflict/radical	138	28	5	青	青	青 靑 规	1
+靡	非	非	麻	麻	radical-changed	226	32	3	靡	麻	靡	18
+鞒	革	革	革	革	conflict/radical	200	13	5			蕙 鞒 鞍	6
+頷	頁	页	页	页	conflict/radical	214	1	0			鹾 镖 镗 镘 镙 镛 镜 镝 镟 氇 氆 赞 穑 穆 篝 篚 篥 篮 篡 篦 篪 篷 篙 篱 歙 禧 館 餞 餡 錠 錢 錮 鋸 錳 鍁 錦 錚 錘 錐 錕 鋼 錄 錙 篹 皻 篤 築 篳 篔 簉 餚 餛 篩 鴒 頷 覦 頻 積 壁 避 嬖 鹨	11
+顳	頁	页	丬	丬	radical-changed	235	19	5	瘤		瘤 驤 驦 顳 鬮 鸕 顴 躪 鱸 黷	14
+颟	页	页	页	页	conflict/radical	208	18	2	蕨	页	蕨 颟	6
+颦	十	十	页	页	radical-changed	230	19	3			颦	11
+飒	风	风	立	立	radical-changed	151	29	1	飒	立	飒	3
+飧	食	食	夕	夕	radical-changed	179	25	1	食	夕	食 飧	7
+饽	饣	食	食	食	conflict/radical	159	3	3	饶	食	饶 饽	4
+馇	饣	食	食	食	conflict/radical	179	30	1	体	食	体 馇	9
+馗	首	首	首	首	conflict/radical	169	12	0	道	首	馗 道	4
+騅	馬	马	马	马	conflict/radical	219	20	5			翹 騅	31
+騭	馬	马	韦	韦	radical-changed	227	10	1			魑 艨 騭 軃 懲 骥 繡 缵	17
+驊	馬	马	马	马	conflict/radical	230	29	0			露 霹 驅 騾 驊 鼙	12
+骖	马	马	马	马	conflict/radical	172	22	0	骏	马	骏 骖	1
+骟	马	马	马	马	conflict/radical	191	21	2	骗	马	骗 骟	17
+骦	马	马	页	页	radical-changed	229	22	5	蒙	页	蒙 孀 孃 骦 骧	6
+骰	骨	骨	骨	骨	conflict/radical	186	18	4	般	骨	般 骱 骰 鳩 睘 锖	2
+髕	骨	骨	足	足	radical-changed	234	6	4			鷺 蠵 囑 鱧 髕 衢	29
+髦	髟	髟	髟	髟	conflict/radical	191	19	5	髦		壽 髦 墙 墒 摔 墚 寨 赛 搴	19
+髯	髟	髟	彡	彡	radical-changed	200	11	0	髯		髯	13
+鬃	髟	髟	臼	臼	radical-changed	219	11	5	寳		舅 鬆 鬃 鬈	3
+鬆	髟	髟	彡	彡	radical-changed	219	10	5	崧		崧 鬆	4
+鬈	髟	髟	彑	彑	radical-changed	219	13	5	襄		襄 鬈	16
+鬟	髟	髟	女	女	conflict/radical	233	24	1			鬻 魖 儻 儼 龕 鱆 轡 讌 變 戀 攣 欒 癰 鷲 鬟 驗 癯 麟	20
+鬩	鬥	鬥	門	門	radical-changed	220	27	5	开	廾	开 豐 鎳 鎢 鬩 壘 顎 罈 嚕 覷	2
+鬭	鬥	鬥	鬥	鬥	conflict/radical	234	18	3	翻		翻 艷 鬭 齲	4
+鬯	鬯	鬯	匕	匕	radical-changed	159	6	0	图	匕	图 鬯	12
+鬱	鬯	鬯	木	木	radical-changed	236	3	3	郁	木	郁 鬱	15
+魃	鬼	鬼	鬼	鬼	conflict/radical	196	19	1	魅	鬼	魅 魃	5
+魄	鬼	鬼	白	白	radical-changed	196	17	1	魄	白	魄	4
+魇	鬼	鬼	厂	厂	radical-changed	201	18	5	魔	厂	魇 魔	20
+魍	鬼	鬼	鬼	鬼	conflict/radical	217	2	2	魁	鬼	魁 魍	32
+鱉	魚	鱼	雨	雨	radical-changed	232	23	1	巍	雨	巍 鱉	13
+鱘	魚	鱼	刀	刀	radical-changed	234	31	1			鼹 鼷 齄 鷸 鱘 纓	1
+鱣	魚	鱼	魚	魚	conflict/radical	234	26	5	鳕	鱼	鳕 鱣	50
+鲅	鱼	鱼	鱼	鱼	conflict/radical	188	11	3	甸	鱼	甸 詹 鲅 鲆 鲥	13
+鲇	鱼	鱼	鱼	鱼	conflict/radical	188	14	3	點	鱼	鲆 鲇 鲈 點	12
+鲎	鱼	鱼	鱼	鱼	conflict/radical	190	13	3	鲨	鱼	鲎 鲨	31
+鲒	鱼	鱼	鱼	鱼	conflict/radical	196	23	5			鲑 鲒 鲔	13
+鲣	鱼	鱼	魚	魚	conflict/radical	205	21	0	鲤	鱼	鲢 鲣 鲥 鲤 鰹	7
+鲺	鱼	鱼	魚	魚	conflict/radical	212	10	1	風	鱼	風 鲸 鲺 鲻	11
+鳆	鱼	鱼	魚	魚	conflict/radical	218	19	0			鳅 鳆 鳇	17
+鳝	鱼	鱼	牛	牛	radical-changed	228	10	4			鼯 鳜 鳝 鳞 鳟	50
+鳢	鱼	鱼	鱼	鱼	radical-changed	231	27	1			鰭 鰟 黯 爛 髓 蠟 鳢 癫	50
+鴉	鳥	鸟	歹	歹	radical-changed	202	29	0	鳥	歹	鳥 鴉	18
+鷀	鳥	鸟	鸟	鸟	conflict/radical	228	1	0			蘖 飄 醵 醴 糰 攙 鷀 礦	11
+鸞	鳥	鸟	马	马	radical-changed	236	13	3			鬱 鸞 鸝 鱺 爨	11
+鸫	鸟	鸟	鸟	鸟	conflict/radical	156	8	1	鸦	鸟	鸦 鸫	1
+鸸	鸟	鸟	而	而	radical-changed	165	11	2	醇	而	鸸 醇	9
+鸹	鸟	鸟	舌	舌	radical-changed	167	7	2	鹅	舌	鸹 鹅	3
+鸺	鸟	鸟	人	人	radical-changed	167	11	4	传	人	传 鸺	11
+鹇	鸟	鸟	鸟	鸟	conflict/radical	179	21	5	鹏	鸟	鹇 鹏	5
+鹕	鸟	鸟	鸟	鸟	conflict/radical	193	24	0	鹏	鸟	鹏 鹕	2
+鹘	鸟	鸟	骨	骨	radical-changed	195	21	2	鹃	骨	鹃 鹘	10
+鹚	鸟	鸟	鸟	鸟	conflict/radical	197	5	5	兹	鸟	兹 鹚	6
+鹮	鸟	鸟	鸟	鸟	conflict/radical	221	14	3	鹦	鸟	鹦 鹮	22
+鹽	鹵	卤	皿	皿	radical-changed	234	2	3	鹽		鹽	14
+麴	麦	麦	麦	麦	conflict/radical	224	7	3			攀 麴	32
+麾	麻	麻	麻	麻	conflict/radical	205	18	4	磨	麻	麾 磨	6
+黜	黑	黑	黑	黑	radical-changed	216	14	4	點	黑	燥 點 嶽 赡 黜 黝 黷	5
+黢	黑	黑	黑	黑	conflict/radical	225	22	2	默	黑	默 黢	50
+黻	黹	黹	业	业	radical-changed	215	32	5	发	业	发 黻	20
+黼	黹	黹	业	业	radical-changed	224	20	5	蒲	业	蒲 黼	33
+鼋	龟	龟	黾	黾	radical-changed	172	27	3			鼋	4
+鼷	鼠	鼠	鼠	鼠	conflict/radical	233	1	5	鼠	鼠	鼠 鼷	8
+齵	齒	齿	齿	齿	conflict/radical	234	23	3			齲 齶 齵 顰 齷 羈 躞 鷺	14
+龆	齿	齿	齒	齒	conflict/radical	185	4	2	韶	齿	龅 龆 觜 韶	6
+龛	龙	龙	金	金	conflict/radical	168	10	2			斜 龛 盒	32

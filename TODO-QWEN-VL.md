@@ -1,13 +1,132 @@
 # TODO：内网继续补 GF 0012 覆盖率（Qwen-VL 辅助）
 
 > 目的：把《GB13000.1字符集汉字部首归部规范》（GF 0012-2009）的 20,902 字归部表
-> 补到默认 9,574 字尽可能高的覆盖率。当前发布数据默认覆盖 **5,088/9,574（53.1%）**，
-> 剩余 **4,486 字**仍回退康熙部；正文表 low 置信 2,111 格。
+> 补到默认 9,574 字尽可能高的覆盖率。Qwen-VL 已并入 **2,108 条**
+> （1,505 条提案 + 603 条复核图批准），当前发布数据默认覆盖
+> **7,196/9,574（75.2%）**，剩余 **2,378 字**回退康熙部（含 43 个 GF 范围外）；
+> 15 条复核条目部首非法待人工（`gf0012-vl-review-skipped.tsv`）。
 > **1.1.1 继续暂缓：不出包、不上传、不提交**，等覆盖率复核和你的确认。
 
 ---
 
-## 0. 先看结论：VL 应该用在哪
+## 0. 2026-11-02 实测更新（先看这节，部分覆盖下面的旧假设）
+
+### 0.1 源与端点
+
+- PDF 内嵌扫描件只有 **150 dpi**（正文页 966×724，附录页 965×1445）；300dpi
+  页图已是 2× 上采样。另一个 GitHub 镜像 PDF 内嵌图完全一样；MOE 官网和
+  结构化 GF 0012 数据都没拿到。**150dpi 是当前 OCR 精度的硬上限。**
+- 内网端点 `http://172.16.10.34:8000/v1`，模型 `qwen3-vl-32b`，单请求
+  0.2–0.6s。2026-11-02 11:14 左右服务变为 connection refused（主机能 ping
+  通），全扫暂停在 412 格；恢复后 1 并发从断点续跑。
+- **上传图压缩**：默认 **256px 长边 JPEG q85**（约 2–4KB，base64 3–5KB），
+  旧的 448px PNG 是 14–27KB；后者被认为是 vLLM 崩溃的诱因之一。可用
+  `QWEN_IMAGE_LONG_EDGE` / `QWEN_JPEG_QUALITY` 覆盖。旧试点结果保留在
+  `qwen-vl-cells-pilot.tsv`（448px PNG），新全扫重跑 `qwen-vl-cells.tsv`。
+
+### 0.2 正文表 high 不能当校准金标
+
+5 格随机校准暴露了流水线标签错误：
+
+| 流水线 | 格子实际印刷字 | 说明 |
+|---|---|---|
+| 钙（金） | 鈣 | 简繁异体被归一成 钙 |
+| 驭（马） | 駅 | 流水线/附录 OCR 都错 |
+| 樸（禾） | 横 | 部/行边界错，格子在木部 |
+| 臁（香） | 馥 | 标签与格子不匹配 |
+
+用 32 条人工金标反查：24 个字在正文表里，**5 个的部与金标不一致**
+（意/电/宋/危/载，含 3 个 high）。候选表按正文表的部生成，部错时真字
+不在候选里，VL 会被带偏。**正文表 high 只能当初筛，不能当验收金标。**
+
+### 0.3 附录定位已跑通（列优先 + LNDS）
+
+- 附录 A 确认是**列优先**排序：页 128 按 (page,col,row) 读到的 175 个模型
+  字里，最长非降子序列 **125 个（71%）**；按行优先只有 21%。
+- 全附录网格 20,956 格。用 OCR/VL 字做锚点、LNDS 取单调骨架：
+  - OCR 锚点取 score≥0.5：骨架 2,422，候选中位 **7**、p90 32；
+  - 页 128（试点 VL 锚点密）：候选中位 **2**、最大 16；
+  - 4,368/4,443 个默认回退字有预测格；每字取最优格只需 **1,574 个格**，
+    候选中位 4、p90 22、1,396 格 ≤20。
+- 人工金标抽查：元/六/仌 的候选表都包含真字（六 的格子候选 =
+  `宀 卞 六 文`）；已定位的人工金标格候选命中 11/11。
+
+### 0.4 新流程（替代旧的“正文候选选择”主路径）
+
+1. **全附录 JSON 扫描**（1 并发）：每格读 `字（部首）`，只把部首和字当
+   锚点/旁证，不直接发布。
+2. **定位索引**：列优先 + LNDS 骨架 → 每格小候选（≤20 为主）。
+3. **小候选跑批**：每个目标字取最优预测格（1,574 格），让 VL 在候选里选；
+   大候选格等全扫加密骨架后重跑。
+4. **合并门禁**：vl-high = 模型选中目标字/异体 + 该格部首归一化合法 +
+   OCR/正文表至少一路旁证；归部变化（旧部 ≠ 印刷部）一律人工复核。
+5. 只写 `gf0012-vl-proposal.tsv` / `gf0012-vl-review.tsv`，人工确认后再动
+   `gf0012-manual.tsv`；1.1.1 仍不出包、不上传。
+
+### 0.5 新增脚本与中间产物
+
+| 路径 | 用途 |
+|---|---|
+| `tools/ocr/gf0012_appendix_boxes.py` | 附录格 bbox / 全网格（`--grid`） |
+| `tools/ocr/gf0012_appendix_index.py` | 列优先序列 + LNDS + 小候选 + 目标预测 |
+| `tools/ocr/gf0012_vl.py` | Qwen 调用、正文/附录校准、批量跑（支持 `--out` / 候选列） |
+| `tools/ocr/gf0012_vl_merge.py` | 多路证据合并 → proposal / review |
+| `tools/data/radicals/qwen-vl-calibration.md` | 正文 high 校准（已证明标签不可靠） |
+| `tools/data/radicals/qwen-vl-appendix-calibration.md` | 附录人工金标校准 |
+| `tools/.cache/gf0012/raw/appendix-grid.tsv` | 20,956 格 |
+| `tools/.cache/gf0012/main-raw/qwen-vl-cells.tsv` | 全扫逐格 JSON 结果（可续跑） |
+| `tools/.cache/gf0012/main-raw/qwen-vl-candidates.tsv` | 小候选跑批结果 |
+| `tools/.cache/gf0012/main-raw/appendix-index.tsv` | 每格候选/区间 |
+| `tools/.cache/gf0012/main-raw/appendix-target-cells.tsv` | 目标字 → 预测格 |
+| `tools/.cache/gf0012/unihan-variants.json` | 异体归一（Unihan 16.0，工具缓存） |
+
+### 0.6 端点恢复后的命令
+
+```bash
+cd /home/songwp/harmony/apps/zimiao/source
+# 1) 全附录 JSON 扫（20,956 格，约 2–4 小时，1 并发，可断点续跑）
+#    图默认 256px JPEG q85；连续失败 10 次自动停，失败的格下次重试。
+uv run --python 3.12 tools/ocr/gf0012_vl.py run \
+  --targets /tmp/gf-full-targets.tsv \
+  --out tools/.cache/gf0012/main-raw/qwen-vl-cells.tsv \
+  --concurrency 1 --max-failures 10
+# 2) 全扫后重建索引（会生成 appendix-runner.tsv：每字最优格，按格去重）
+uv run --python 3.12 tools/ocr/gf0012_appendix_index.py --pages 128-236
+# 3) 小候选跑批（1,500 格左右，约 10–15 分钟，1 并发）
+uv run --python 3.12 tools/ocr/gf0012_vl.py run \
+  --targets tools/.cache/gf0012/main-raw/appendix-runner.tsv \
+  --out tools/.cache/gf0012/main-raw/qwen-vl-candidates.tsv \
+  --concurrency 1 --max-failures 10
+# 4) 合并 proposal / review
+uv run --python 3.12 tools/ocr/gf0012_vl_merge.py
+```
+
+### 0.7 已接入（2026-11-03）
+
+- 全扫 20,956 格 / 0 错误；骨架 5,899；候选中位 **3** / p90 **9**；
+  4,193/4,443 个默认回退字有预测格；每字最优格 2,829 个。
+- 小候选 2,829 格；11 条人工金标 **11/11**；48 格人工目检 **48/48**
+  （24 high + 24 medium-hard）。
+- 1,505 条提案 + 603 条复核图批准，共 **2,108 条**并入 `gf0012.tsv`
+  （vl-high 1,264 / vl-medium 844）；默认覆盖 5,088 → **7,196（75.2%）**；
+  `extract-meta` / `extract-dict` / `verify-data` 全部通过
+  （Node 20 需 `npx tsx tools/verify-data.mjs`）。
+- 618 条冲突/归部变化复核图（`tools/.cache/gf0012/review-vl/`）已全部人工
+  同意：603 条部首合法并入，15 条部首非法留在
+  `gf0012-vl-review-skipped.tsv` 待人工。
+- 2,070 条无模型命中已对“次优预测格”跑过 692 格：找回 65 条，但新增
+  44 冲突 + 22 归部变化，提案净 1,505 → 1,504；保留第一轮 1,505 的已 verify
+  版本，次优结果存档 `tools/.cache/gf0012/main-raw/qwen-vl-candidates-pass2.tsv`。
+- 原始 OCR 重抽已完成（231 页，`raw/cells.jsonl` 已按附录 127–236 页 21,198 格
+  写回缓存）。**全量 build 沙盒对比结论：不采用新 OCR 重建**——附录-only 输入
+  发布覆盖 8,089/6,587，低于当前 8,101/6,593；丢失 119、新增 107，且 刿/歼
+  被误改为山部。细节见 `gf0012-rebuild-analysis.md`。
+  `apply-vl-proposals.mjs` 是本次实际合并路径；`build-gf0012-table.mjs` 的
+  proposal 接入保留，等下一次受控全量重建再用。
+
+---
+
+## 0-旧. 先看结论：VL 应该用在哪
 
 不要把所有格子丢给 VL 自由 OCR。最稳的是三件事：
 
@@ -39,8 +158,8 @@ VL 的输出必须经过现有置信度门禁和交叉校验；**没有通过校
 
 | 范围 | GF 0012 覆盖 | 回退康熙 |
 |---|---|---|
-| 基本区 20,902 | **6,596（31.6%）** | 14,306 |
-| 默认 9,574（有分笔） | **5,088（53.1%）** | 4,486 |
+| 基本区 20,902 | **8,704（41.6%）** | 12,198 |
+| 默认 9,574（有分笔） | **7,196（75.2%）** | 2,378（含 43 个 GF 范围外） |
 
 ### 1.3 数据文件
 
@@ -48,7 +167,13 @@ VL 的输出必须经过现有置信度门禁和交叉校验；**没有通过校
 
 | 文件 | 说明 |
 |---|---|
-| `gf0012.tsv` | **最终归部表**，20,902 行；confidence = high / medium / main-high / main-medium / conflict / missing / verified |
+| `gf0012.tsv` | **最终归部表**，20,902 行；confidence = high / medium / main-high / main-medium / verified / vl-high / vl-medium / conflict / proxymismatch / strokemismatch / missing |
+| `gf0012-vl-proposal.tsv` | Qwen-VL 增补提案 1,505 条（661 vl-high / 844 vl-medium）；`apply-vl-proposals.mjs` 与 build 的输入 |
+| `gf0012-vl-review.tsv` | VL 复核队列 2,688 条（无模型命中 2,070 / 冲突 357 / 归部变化 261） |
+| `gf0012-vl-review-priority.tsv` | 618 条优先复核（冲突 + 归部变化），供复核图用 |
+| `gf0012-vl-approved.tsv` | 复核图人工同意的 603 条（按 vl-high 并入） |
+| `gf0012-vl-review-skipped.tsv` | 15 条部首不在 GF0011 闭集、待人工 |
+| `gf0012-vl-audit.md` | 48 格目检 + 11 条人工金标候选测试记录 |
 | `gf0012-main.tsv` | 正文表每字一条（含 crossScore / appChar / appScore / fontChar / slow 交叉字段） |
 | `gf0012-main-report.md` | low / 多部冲突复核清单 |
 | `gf0012-ocr.tsv` | 附录 A 逐格 OCR 归一化中间表 |
