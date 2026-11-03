@@ -167,6 +167,10 @@ GF 0012 部首修正与批量查字；市场包已出但**暂缓发布**，等�
       692 格（净提案 -1），结果存档 `qwen-vl-candidates-pass2.tsv`
 - [x] 内网 Qwen-VL 辅助补覆盖：附录定位 + 小候选，48/48 目检、11/11 金标；
       接口、提示词、验收口径见 [TODO-QWEN-VL.md](TODO-QWEN-VL.md) 0.7
+- [x] GF 0012 数据更新提交：分支 `gf0012-vl-coverage` 8a99a22（默认 75.2%）
+- [ ] 1.1.1 重出包：本机 cwgs 缺 API 26 工具链与 `signature/`，需在构建机
+      取得该分支/合并后的 main 后运行
+      `~/harmony/bin/release.sh zimiao market --note "GF 0012 部首覆盖 75.2%"`
 - [ ] AGC 上传 1.1.1 的 `.app` 提审（用 `store/新版本特性-1.1.1.md`）
 - [ ] 真机回归（当前无设备连接；批量查字/部首筛选只做了编译验证）
 - [ ] GF 0012 完整覆盖：正文表匹配后仍缺的默认字回退康熙；`gf0012-main-report.md`
