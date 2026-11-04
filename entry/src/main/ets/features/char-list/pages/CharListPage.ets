@@ -138,6 +138,11 @@ export struct CharListPage {
   private batchOrder: string[] = [];
   private batchSet: Set<string> = new Set<string>();
   private batchUniqueCount: number = 0;
+  /**
+   * 必须是 @State：batchSet 是普通成员，改它不会触发 build 重算；
+   * 筛选栏的显隐和批量结果提示都读这个标志。
+   */
+  @State batchMode: boolean = false;
   @State batchTruncated: boolean = false;
   @State batchInfo: string = '';
   @State batchMissing: string[] = [];
@@ -239,7 +244,7 @@ export struct CharListPage {
   }
 
   private isBatchMode(): boolean {
-    return this.batchSet.size > 0;
+    return this.batchMode;
   }
 
   /** 输入 ≥2 个汉字时进入批量模式：去重、保序、封顶 */
@@ -256,6 +261,7 @@ export struct CharListPage {
     this.batchTruncated = order.length > BATCH_MAX;
     this.batchOrder = order.slice(0, BATCH_MAX);
     this.batchSet = new Set<string>(this.batchOrder);
+    this.batchMode = true;
     this.batchMissing = [];
     this.batchInfo = '';
   }
@@ -264,6 +270,7 @@ export struct CharListPage {
     this.batchOrder = [];
     this.batchSet = new Set<string>();
     this.batchUniqueCount = 0;
+    this.batchMode = false;
     this.batchTruncated = false;
     this.batchMissing = [];
     this.batchInfo = '';
@@ -400,8 +407,14 @@ export struct CharListPage {
       const missing: string[] = [];
       for (const ch of this.batchOrder) {
         const meta: CharMeta | undefined = loader.getMeta(ch);
+        // 扩展包关掉后元数据还留在内存里（不再重复读盘），但当前级别的批量
+        // 查字不能把它当成已收录：字来自扩展 A/B 且高于当前 tier 时算未收录。
+        if (loader.getCharTier(ch) > loader.getTier()) {
+          missing.push(ch);
+          continue;
+        }
         if (meta === undefined && !loader.hasStrokeData(ch)) {
-          // 基本区字即使当前 tier 0 不在可见表里，也允许查；扩展 A/B 未加载时这里查不到
+          // 基本区字即使当前 tier 0 不在可见表里，也允许查
           missing.push(ch);
           continue;
         }

@@ -122,24 +122,39 @@ for (const r of rows) {
   let appMain = '';
   let fontChar = r.char;
   if (cr && cr.unique === '1' && cr.appChar && basicSet.has(cr.appChar)
-      && Number(cr.crossScore) <= 0.95 && mainSet.has(cr.main)) {
+      && Number(cr.crossScore) <= 0.95 && mainSet.has(cr.main)
+      // 同形互认必须同部：附录格和正文格的部号不同，说明配到了别的部的格子。
+      && cr.main === r.main) {
     // 同形互认确定「是哪一个附录格」；字名取两路证据：
     // 字体匹配很稳（分低、margin 大）时信字体；复杂字字体分不稳时信附录字 OCR。
     const fontConfident = Number(r.score) <= 1.5 && Number(r.margin) >= 0.35;
     const appScoreNum = Number(cr.appScore || 0);
     const sameChar = cr.fontChar && cr.fontChar === cr.appChar;
+    // 附录 OCR 只用来认字，不能顺手改部：只有 OCR 分很高、附录印的部
+    // 和正文格所在部一致、且这个字在旧部首口径下本来就归这一部时，
+    // 才接受附录字。否则退回字体匹配 —— 字形相同的另一个部的字会被
+    // 同形互认配进来（「潼」被读成「唐」0.64 分，结果唐被写进水部；
+    // 「忮」被读成「校」0.98 分，校被写进心部），这类错误比认不出更糟。
+    const appCharOldMain = oldMainOf(cr.appChar);
+    const appOldMainOk = appCharOldMain === r.main ||
+      (appCharOldMain === '阝' && (r.main === '邑' || r.main === '阜'));
+    const appTrusted = appScoreNum >= 0.95 && cr.appMain === r.main && appOldMainOk;
     if (sameChar) {
       cellChar = cr.appChar;
     } else if (fontConfident) {
       cellChar = r.char;
-    } else if (appScoreNum >= 0.5) {
+    } else if (appTrusted) {
       cellChar = cr.appChar;
     } else if (r.char) {
       cellChar = r.char;
     } else {
       cellChar = cr.appChar;
     }
-    cellMain = cr.main;
+    // 部号以正文表的版面段落为准。附录同形格只用来认字：它的部号
+    // （cr.main）是附录格所在的部，可能和正文格不是同一个部；直接拿来
+    // 当本格归部会把「唐」这类字错误地记到「水」部（2026-11 实测）。
+    // 两边部号不一致时，同形互认跨了部，只保留正文表的字形结果。
+    cellMain = r.main;
     cellScore = Number(cr.crossScore);
     source = 'cross';
     crossScore = cellScore;
