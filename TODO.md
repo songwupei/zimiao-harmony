@@ -147,10 +147,10 @@ GF 0012 部首修正与批量查字；市场包已出但**暂缓发布**，等�
 - [x] 批量查字：≥2 个汉字按码点拆字、去重、保序、上限 100
 - [x] `store/listing.md`、`store/新版本特性-1.1.1.md`、`docs/上架提审材料.md`
 - [x] 合并 `gf0012-radicals` 到 `main`
-- [x] `tools/build-release.sh` 出包 + 归档 `releases/1.1.1/`（2026-11-01）：
-      HAP 34,754,379 字节 sha256 `884281fd…`；APP 15,279,246 字节 sha256 `2698c589…`；
-      `BUILD.json` gitCommit `cb98f5a`、gitDirty=false；无 INTERNET 权限
-- [~] 暂缓 AGC 上传：先提取正文归部表（PDF 6–126 页）补全回退字，再重出 1.1.1 并提审
+- [x] 1.1.1 重出包 + 归档 `releases/1.1.1/`（2026-11-03，GF 0012 75.2%）：
+      HAP 34,971,382 字节 sha256 `9f73e94bad…`；APP 15,328,426 字节
+      sha256 `a91bb75b…`；`BUILD.json` gitCommit `9fdef2a`、gitDirty=false；
+      无 INTERNET 权限；旧包 `cb98f5a` 备份 `releases/1.1.1-old-20261101/`
 - [x] 正文表字格切分：121 页 **20,375 格**，201 部连续；整页 OCR 漏的
       106/160/164/173 部用版面部标题位置补洞；大部字数分布（水 1061、艹 975、
       木 967、金 936、手 737、口 714、人 696、虫 554）与规范口径吻合
@@ -167,10 +167,10 @@ GF 0012 部首修正与批量查字；市场包已出但**暂缓发布**，等�
       692 格（净提案 -1），结果存档 `qwen-vl-candidates-pass2.tsv`
 - [x] 内网 Qwen-VL 辅助补覆盖：附录定位 + 小候选，48/48 目检、11/11 金标；
       接口、提示词、验收口径见 [TODO-QWEN-VL.md](TODO-QWEN-VL.md) 0.7
-- [x] GF 0012 数据更新提交：分支 `gf0012-vl-coverage` 8a99a22（默认 75.2%）
-- [ ] 1.1.1 重出包：本机 cwgs 缺 API 26 工具链与 `signature/`，需在构建机
-      取得该分支/合并后的 main 后运行
-      `~/harmony/bin/release.sh zimiao market --note "GF 0012 部首覆盖 75.2%"`
+- [x] GF 0012 数据更新提交：`gf0012-vl-coverage` 8a99a22 → `main` 9fdef2a
+      （已推送 Codeberg）
+- [x] 1.1.1 重出包已在构建机完成（2026-11-03 16:54），产物同步回 cwgs；
+      见上方 `releases/1.1.1/` 记录；旧包备份 `1.1.1-old-20261101/`
 - [ ] AGC 上传 1.1.1 的 `.app` 提审（用 `store/新版本特性-1.1.1.md`）
 - [ ] 真机回归（当前无设备连接；批量查字/部首筛选只做了编译验证）
 - [ ] GF 0012 完整覆盖：正文表匹配后仍缺的默认字回退康熙；`gf0012-main-report.md`
