@@ -4,11 +4,13 @@
 /.preview
 /.cache
 /.omc
+**/.omc/
 /oh_modules
 **/build
 **/.hvigor
 **/.preview
 **/oh_modules
+tools/data/radicals/*.bak-*
 *.hap
 *.app
 signature/
