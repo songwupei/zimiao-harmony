@@ -207,6 +207,7 @@ export struct SettingsPage {
             .margin({ top: 8, bottom: 6 })
 
           Text('默认只开有分笔笔顺的字，保证查到的每个字都能播放笔顺、进入练习。' +
+            '默认字库也包含常用繁体字（如「國」「學」），列表里可以按「字形」筛选；' +
             '扩展字库用来查生僻字，属于可选功能。')
             .fontSize(13)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)

@@ -603,7 +603,16 @@ function main() {
     `简释：本应用原创撰写，先由语言模型起草，再逐条人工审校；\n` +
     `不复制任何字典、词典的释义原文。\n` +
     `组词：用 jieba 中文分词词典（MIT 许可）的词语和词频辅助筛选常用词，\n` +
-    `再经人工删改；发布包只保存最终词条，不包含 jieba 的释义或词频数据。\n`);
+    `再经人工删改；发布包只保存最终词条，不包含 jieba 的释义或词频数据。\n\n` +
+    `七、简繁对照\n` +
+    `来源：Unicode 字符数据库 Unihan ${UCD_VERSION} 的 kTraditionalVariant 与\n` +
+    `kSimplifiedVariant 字段。收录《通用规范汉字表》一至三级字中、Unihan 给出\n` +
+    `繁体对应的字组，由 tools/build-variants.mjs 生成 strokes/variants.json，\n` +
+    `用于列表字形筛选、简繁搜索互通与详情页互链。\n` +
+    `《通用规范汉字表》附件《规范字与繁体字、异体字对照表》尚未全量收录：\n` +
+    `异体字暂不标注；「乾」「著」「於」等本身已收入规范字表的字按规范字显示，\n` +
+    `不标为繁体专用字。\n` +
+    `该部分同样按 Unicode License 分发，全文见同目录 UNICODE-LICENSE.txt。\n`);
 
   const bytes = Buffer.byteLength(fs.readFileSync(OUT, 'utf8'));
   const extABytes = Buffer.byteLength(fs.readFileSync(EXT_A_OUT, 'utf8'));

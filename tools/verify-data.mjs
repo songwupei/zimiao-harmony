@@ -416,6 +416,85 @@ if (!fs.existsSync(poemPath)) {
   console.log(`名句：${poem.count}/3500 字，${totalLines} 句（覆盖 ${(poem.count / 3500 * 100).toFixed(1)}%）`);
 }
 
+// ---- 简繁对照 ----
+// 数据由 tools/build-variants.mjs 生成；这里按设备端口径再对一遍字表与级别，
+// 防止手改 JSON 或管线回退后出现「繁体形不在字库」「规范字未收入表」。
+const variantsPath = path.join(DIR, 'variants.json');
+if (!fs.existsSync(variantsPath)) {
+  fail('variants.json 缺失（字形筛选/简繁搜索/详情互链都依赖它）');
+} else {
+  const variants = JSON.parse(fs.readFileSync(variantsPath, 'utf8'));
+  if (variants.count !== variants.pairs.length) {
+    fail(`variants.count=${variants.count} 与 pairs 长度 ${variants.pairs.length} 不一致`);
+  }
+  const dict2 = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
+  const dictChars = new Set(dict2.chars);
+  const tghzStr = typeof dict2.tghz === 'string' ? dict2.tghz : '';
+  const levelOf = new Map();
+  for (let i = 0; i < dict2.count && i < tghzStr.length; i++) {
+    const level = tghzStr.charCodeAt(i) - 48;
+    if (level >= 1 && level <= 3) levelOf.set(dict2.chars[i], level);
+  }
+  const seenPairs = new Set();
+  const simpSet = new Set();
+  const tradSet = new Set();
+  for (const pair of variants.pairs) {
+    if (!Array.isArray(pair) || pair.length !== 2 ||
+        typeof pair[0] !== 'string' || typeof pair[1] !== 'string') {
+      fail(`variants.pairs 格式异常：${JSON.stringify(pair)}`);
+      continue;
+    }
+    const simp = pair[0];
+    const trad = pair[1];
+    if (simp === trad) fail(`简繁相同的对照：「${simp}」`);
+    if (!dictChars.has(simp)) fail(`规范字「${simp}」不在 dict.json`);
+    if (!dictChars.has(trad)) fail(`繁体形「${trad}」不在 dict.json`);
+    if (!levelOf.has(simp)) fail(`规范字「${simp}」未收入《通用规范汉字表》`);
+    const key = `${simp}\t${trad}`;
+    if (seenPairs.has(key)) fail(`重复的简繁对照：「${simp}→${trad}」`);
+    seenPairs.add(key);
+    simpSet.add(simp);
+    tradSet.add(trad);
+  }
+  const tradOnlyList = variants.traditionalOnly ?? [];
+  const tradOnlySet = new Set();
+  for (const pair of tradOnlyList) {
+    if (!Array.isArray(pair) || pair.length !== 2) {
+      fail(`variants.traditionalOnly 格式异常：${JSON.stringify(pair)}`);
+      continue;
+    }
+    const trad = pair[0];
+    const simp = pair[1];
+    if (!tradSet.has(trad)) fail(`繁体专用字「${trad}」不在 pairs 里`);
+    if (!simpSet.has(simp)) fail(`繁体专用字「${trad}」对应的规范字「${simp}」不在 pairs 里`);
+    if (levelOf.has(trad)) fail(`「${trad}」本身收入规范字表，不应标为繁体专用`);
+    if (simpSet.has(trad)) fail(`「${trad}」也是规范字，不应标为繁体专用`);
+    if (tradOnlySet.has(trad)) fail(`繁体专用字重复：「${trad}」`);
+    tradOnlySet.add(trad);
+  }
+
+  // 金标：常用对照必须存在；本身是规范字的繁体形不得标成繁体专用
+  const GOLD_PAIRS = [
+    ['国', '國'], ['学', '學'], ['发', '發'], ['发', '髮'],
+    ['后', '後'], ['干', '乾'], ['干', '幹'], ['里', '裏'], ['台', '臺'],
+  ];
+  for (const [simp, trad] of GOLD_PAIRS) {
+    if (!seenPairs.has(`${simp}\t${trad}`)) fail(`金标简繁对照缺失：「${simp}→${trad}」`);
+  }
+  const GOLD_TRAD_ONLY = ['國', '學', '後', '裏', '臺'];
+  for (const ch of GOLD_TRAD_ONLY) {
+    if (!tradOnlySet.has(ch)) fail(`金标繁体专用字没标出来：「${ch}」`);
+  }
+  const GOLD_STANDARD = ['乾', '著', '於', '瞭', '覆'];
+  for (const ch of GOLD_STANDARD) {
+    if (tradOnlySet.has(ch)) fail(`「${ch}」本身是规范字，不应标成繁体专用`);
+  }
+  if (seenPairs.has('复\t覆')) fail('「复→覆」是 Unihan 噪声，应在人工剔除表里');
+
+  console.log(`简繁对照：${variants.count} 对 / ${simpSet.size} 规范字 / ` +
+    `${tradSet.size} 繁体形 / ${tradOnlySet.size} 繁体专用`);
+}
+
 console.log(`解析完成：${index.count} 字 / ${totalStrokes} 笔，最长路径 ${maxPath} 字符，耗时 ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 console.log(`分片装载规模：最少 ${minShardChars} 字 / 最多 ${maxShardChars} 字`);
 console.log(failures === 0 ? '全部断言通过' : `${failures} 个断言失败`);

@@ -27,7 +27,7 @@ kRSUnicode（扩展区部首）、kTotalStrokes（笔画数）。
 完整许可文本见同目录 UNICODE-LICENSE.txt。
 
 四、本应用中的改动
-2026-11-04，由 tools/extract-dict.mjs 抽取上述字段，合并为与字表对齐的 JSON 数组：
+2026-11-09，由 tools/extract-dict.mjs 抽取上述字段，合并为与字表对齐的 JSON 数组：
   · strokes/dict.json：CJK 基本区 U+4E00–U+9FA5 共 20902 字，
     后面保留原字库已有的 43 个部首补充/扩展 A 部件字；
   · strokes/dict-ext-a.json：扩展 A 区在基本区之外的 6561 字；
@@ -48,3 +48,13 @@ Unihan、Make Me a Hanzi 与 GF 0012 部分的改动同样按上述许可提供�
 不复制任何字典、词典的释义原文。
 组词：用 jieba 中文分词词典（MIT 许可）的词语和词频辅助筛选常用词，
 再经人工删改；发布包只保存最终词条，不包含 jieba 的释义或词频数据。
+
+七、简繁对照
+来源：Unicode 字符数据库 Unihan 16.0.0 的 kTraditionalVariant 与
+kSimplifiedVariant 字段。收录《通用规范汉字表》一至三级字中、Unihan 给出
+繁体对应的字组，由 tools/build-variants.mjs 生成 strokes/variants.json，
+用于列表字形筛选、简繁搜索互通与详情页互链。
+《通用规范汉字表》附件《规范字与繁体字、异体字对照表》尚未全量收录：
+异体字暂不标注；「乾」「著」「於」等本身已收入规范字表的字按规范字显示，
+不标为繁体专用字。
+该部分同样按 Unicode License 分发，全文见同目录 UNICODE-LICENSE.txt。

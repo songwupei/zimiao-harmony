@@ -1020,7 +1020,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 出	屮	屮	39	main-medium	凵	凵	1	凵
 击	凵	凵	15	verified	凵	凵	0	凵
 凼	凵	凵	15	main-high	凵	凵	0	
-函	囗	囗	145	vl-high	凵	凵	1	凵
+函	凵	凵	145	verified	凵	凵	0	凵
 凾		凵		missing	凵	凵	1	
 凿	业	业	81	main-high	凵	凵	1	凵
 刀	刀	刀	15	main-high	刀	刀	0	
@@ -1373,7 +1373,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 卛		十		missing	十	十	1	
 卜	卜	卜	9	main-high	卜	卜	0	
 卝	卜	卜	9	main-high	卜	卜	0	
-卞	亠	亠	14	main-medium	卜	卜	1	卜
+卞	亠	亠	14	verified	卜	卜	1	卜
 卟	口	口	129	vl-high	口	口	0	
 占	卜	⺊	9	main-high	⺊	卜	0	卜
 卡	卜	卜	9	main-high	卜	卜	0	丨
@@ -9832,7 +9832,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 瑦		玉		missing	玉	王	1	
 瑧	王	玉	45	main-high	玉	王	0	
 瑨		玉		missing	玉	王	1	
-瑩	囗	囗	203	vl-high	玉	王	1	
+瑩	王	玉	203	verified	玉	王	0	
 瑪	王	王	45	main-medium	王	王	0	
 瑫		玉		missing	玉	王	1	
 瑬		玉		missing	玉	王	1	
@@ -11995,7 +11995,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 糙	米	米	213	vl-high	米	米	0	米
 糚		米		missing	米	米	1	
 糛		米		missing	米	米	1	
-糜	麻	麻	125	main-high	米	米	1	米
+糜	麻	麻	125	verified	米	米	1	米
 糝		米		missing	米	米	1	
 糞		米		missing	米	米	1	
 糟	米	米	218	high	米	米	0	米
@@ -12627,7 +12627,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 网	冂	冂	131	vl-high	冂	冂	0	冂
 罒		罒		missing	罒	罒	1	
 罓	罒	罓	91	verified	罓	罒	0	
-罔	囗	囗	142	vl-high	⺳	冖	1	冂
+罔	冂	冂	142	verified	⺳	冖	1	冂
 罕	干	干	17	main-high	干	干	0	冖
 罖		网		missing	网	罒	1	
 罗	罒	罒	83	main-medium	罒	罒	0	罒
@@ -13117,7 +13117,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 脻		肉		missing	肉	肉	1	
 脼		肉		missing	肉	肉	1	
 脽		肉		missing	肉	肉	1	
-脾	月	⺼	70	main-high	⺼	肉	1	月
+脾	月	⺼	70	verified	⺼	肉	1	月
 脿		肉		missing	肉	肉	1	
 腀		肉		missing	肉	肉	1	
 腁		肉		missing	肉	肉	1	
@@ -13317,7 +13317,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 舃		臼		missing	臼	臼	1	
 舄	臼	臼	177	vl-high	臼	臼	0	
 舅	臼	臼	97	main-high	臼	臼	0	臼
-舆	八	八	9	main-medium	车	车	1	臼
+舆	八	八	9	verified	车	车	1	臼
 與	八	八	9	main-high	八	八	0	
 興	八	八	211	conflict	臼	臼	1	
 舉	丿	丿	7	main-high	丿	丿	0	
@@ -16668,7 +16668,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 輚		車		missing	車	车	1	
 輛	车	车	201	vl-medium	車	车	0	
 輜		車		missing	車	车	1	
-輝	小	小	26	main-high	車	车	1	
+輝	小	小	26	verified	車	车	1	
 輞		車		missing	車	车	1	
 輟	车	車	54	main-medium	車	车	0	
 輠		車		missing	車	车	1	
@@ -18336,7 +18336,7 @@ char	main	form	page	confidence	oldRadical	oldMain	changed	proxyMain
 閞		門		missing	門	门	1	
 閟		門		missing	門	门	1	
 閠		門		missing	門	门	1	
-閡	囗	囗	195	vl-high	門	门	1	
+閡	门	門	195	verified	門	门	0	
 関		門		missing	門	门	1	
 閣	门	門	35	main-high	門	门	0	
 閤	门	门	194	vl-medium	門	门	0	

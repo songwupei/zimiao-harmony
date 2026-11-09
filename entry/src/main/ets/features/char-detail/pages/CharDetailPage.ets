@@ -3,6 +3,7 @@ import { AppConstants } from '../../../common/constants/AppConstants';
 import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { LexEntry, LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { PoemLine, PoemLineLoader } from '../../../common/utils/PoemLineLoader';
+import { VariantLoader } from '../../../common/utils/VariantLoader';
 import { Logger } from '../../../common/utils/Logger';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { TianZiGe } from '../../../common/components/TianZiGe';
@@ -72,6 +73,11 @@ export struct CharDetailPage {
   @State hasLexicon: boolean = false;
   /** 与这个字相关的一两句名句；没有匹配时卡片不出现 */
   @State poemLines: PoemLine[] = [];
+  /** 繁体专用字：对应的规范字（字头下显示「繁体字 · 规范字 国」，可点） */
+  @State tradOnly: boolean = false;
+  @State traditionalOf: string = '';
+  /** 规范字的繁体形，可能多个（发 → 發 / 髮） */
+  @State tradForms: string[] = [];
 
   private speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重建（颜色 getter 重新求值；画布由 StrokeCanvas 自己重绘） */
@@ -105,6 +111,18 @@ export struct CharDetailPage {
       this.poemLines = PoemLineLoader.get().get(this.char);
     }).catch((err: Error) => {
       Logger.warn(`读取「${this.char}」名句失败：${err.message}`);
+    });
+    // 简繁对照与笔画也互不依赖：读不到就不显示互链，不影响笔顺
+    VariantLoader.get().ensureLoaded(ctx).then(() => {
+      const variants: VariantLoader = VariantLoader.get();
+      this.tradOnly = variants.isTraditionalOnly(this.char);
+      if (this.tradOnly) {
+        this.traditionalOf = variants.simplifiedForm(this.char);
+      } else {
+        this.tradForms = variants.traditionalForms(this.char);
+      }
+    }).catch((err: Error) => {
+      Logger.warn(`读取「${this.char}」简繁对照失败：${err.message}`);
     });
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     loader.ensureIndex(ctx)
@@ -232,6 +250,65 @@ export struct CharDetailPage {
     return this.radical;
   }
 
+  /**
+   * 简繁互跳。与列表页同一套规矩：宽屏（本页已经分两栏）就地换字，
+   * 窄屏压栈 —— 否则在平板上连着点几个繁体形，返回要按好几次。
+   */
+  private openVariant(ch: string): void {
+    if (ch.length === 0 || ch === this.char) {
+      return;
+    }
+    const names: string[] = this.navStack.getAllPathName();
+    const top: string = names.length > 0 ? names[names.length - 1] : '';
+    if (this.twoPane && top === 'CharDetail') {
+      this.navStack.replacePathByName('CharDetail', new CharRouteParam(ch));
+      return;
+    }
+    this.navStack.pushPathByName('CharDetail', new CharRouteParam(ch));
+  }
+
+  /** 字头下的简繁关系：繁体专用字回链规范字，规范字列出繁体形，都可点 */
+  @Builder
+  variantLine() {
+    if (this.tradOnly && this.traditionalOf.length > 0) {
+      Row() {
+        Text('繁体字')
+          .fontSize(13)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        Text(' · 规范字 ')
+          .fontSize(13)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        Text(this.traditionalOf)
+          .fontSize(20)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(AppConstants.COLOR_VERMILION)
+          .decoration({ type: TextDecorationType.Underline, color: AppConstants.COLOR_VERMILION })
+          .onClick(() => this.openVariant(this.traditionalOf))
+      }
+      .alignItems(VerticalAlign.Center)
+      .width('100%')
+      .margin({ bottom: 8 })
+    } else if (this.tradForms.length > 0) {
+      Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center }) {
+        Text('繁体')
+          .fontSize(13)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .margin({ right: 6 })
+        ForEach(this.tradForms, (form: string) => {
+          Text(form)
+            .fontSize(20)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(AppConstants.COLOR_VERMILION)
+            .decoration({ type: TextDecorationType.Underline, color: AppConstants.COLOR_VERMILION })
+            .margin({ right: 10 })
+            .onClick(() => this.openVariant(form))
+        }, (form: string) => form)
+      }
+      .width('100%')
+      .margin({ bottom: 8 })
+    }
+  }
+
   /** 字头小注：拼音 + 部首 + 规范级别（板面、字义页共用） */
   @Builder
   infoHeader() {
@@ -282,6 +359,8 @@ export struct CharDetailPage {
           .width('100%')
           .margin({ bottom: 8 })
       }
+
+      this.variantLine()
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)

@@ -3,6 +3,7 @@ import { AppConstants } from '../../../common/constants/AppConstants';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { CharMeta, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { LexiconLoader } from '../../../common/utils/LexiconLoader';
+import { VariantLoader } from '../../../common/utils/VariantLoader';
 import { DictSettings, DictTierState } from '../../../common/utils/DictSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
@@ -116,7 +117,9 @@ export struct CharListPage {
   @State filterStrokes: number = 0;
   /** 规范级别：空串不筛；'1' / '2' / '3' 对应三级，'0' = 未收入 */
   @State filterTghz: string = '';
-  /** 筛选面板模式：'radical' | 'stroke' | 'tghz' */
+  /** 字形：空串不筛；'simp' 规范字，'trad' 繁体字 */
+  @State filterVariant: string = '';
+  /** 筛选面板模式：'radical' | 'stroke' | 'tghz' | 'variant' */
   @State pickerMode: string = 'radical';
   @State showPickerSheet: boolean = false;
   @State radicalKeyword: string = '';
@@ -132,6 +135,8 @@ export struct CharListPage {
   private strokeCountMap: Map<number, number> = new Map();
   /** 规范级别各有多少字（'0'–'3'） */
   private tghzCounts: Map<string, number> = new Map();
+  /** 字形各有多少字（'simp' / 'trad'） */
+  private variantCounts: Map<string, number> = new Map();
   /** 必须是 @State：加载完成晚于首帧，普通成员不会触发这一行的重算 */
   @State strokeChoices: number[] = [];
   /** 批量查字：去重后的输入顺序；set 给 matchesKeyword 做 O(1) 判断 */
@@ -192,7 +197,9 @@ export struct CharListPage {
     });
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     const tiers: DictTierState = DictSettings.read(ctx);
-    loader.ensureIndex(ctx)
+    // 简繁数据与字表互不依赖；先读它，保证首次 applyFilter 就能用上搜索互通
+    VariantLoader.get().ensureLoaded(ctx)
+      .then(() => loader.ensureIndex(ctx))
       .then(() => loader.applyTiers(ctx, tiers.tier1, tiers.tier2))
       .then(() => {
         this.reloadVisible();
@@ -221,8 +228,25 @@ export struct CharListPage {
     this.reloadVisible();
   }
 
+  /**
+   * 单字搜索的简繁互通范围（国 ↔ 國）。拼音、多字、空关键字不扩。
+   * 返回空集表示按原来的字面/拼音规则匹配。
+   */
+  private searchFamily(kwRaw: string, han: string[], byPinyin: boolean): Set<string> {
+    const family: Set<string> = new Set<string>();
+    if (byPinyin || kwRaw.length === 0 || han.length !== 1) {
+      return family;
+    }
+    const list: string[] = VariantLoader.get().family(han[0]);
+    for (const ch of list) {
+      family.add(ch);
+    }
+    return family;
+  }
+
   /** 关键字是否命中（与 applyFilter 一致的口径） */
-  private matchesKeyword(ch: string, kwRaw: string, py: string, byPinyin: boolean): boolean {
+  private matchesKeyword(ch: string, kwRaw: string, py: string, byPinyin: boolean,
+    family: Set<string>): boolean {
     if (kwRaw.length === 0) {
       return true;
     }
@@ -239,6 +263,10 @@ export struct CharListPage {
         }
       }
       return false;
+    }
+    // 单字查字：规范字与繁体形互通（「国」也能搜到「國」）
+    if (family.size > 0) {
+      return family.has(ch);
     }
     return ch.indexOf(kwRaw) >= 0;
   }
@@ -299,17 +327,20 @@ export struct CharListPage {
     const kwRaw: string = this.keyword.trim();
     const py: string = normalizeSearch(kwRaw);
     const byPinyin: boolean = isAsciiLetters(kwRaw);
+    const han: string[] = splitHanChars(kwRaw);
+    const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
     const loader: StrokeDataLoader = StrokeDataLoader.get();
 
     const radicalCounter: Map<string, number> = new Map();
     const formCounter: Map<string, Map<string, number>> = new Map();
     const strokeCounter: Map<number, number> = new Map();
     const tghzCounter: Map<string, number> = new Map();
+    const variantCounter: Map<string, number> = new Map();
     let maxStrokes: number = 0;
 
     for (let i = 0; i < this.allChars.length; i++) {
       const ch: string = this.allChars[i];
-      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin)) {
+      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin, family)) {
         continue;
       }
       const meta: CharMeta | undefined = loader.getMeta(ch);
@@ -317,13 +348,15 @@ export struct CharListPage {
       const form: string = meta === undefined ? '' : meta.radical;
       const strokes: number = this.counts[i];
       const level: string = `${loader.getTghzLevel(ch)}`;
+      const variant: string = VariantLoader.get().isTraditionalOnly(ch) ? 'trad' : 'simp';
 
-      // 三组条件各自算 facet：每个面板只受另外两个面板约束
+      // 四组条件各自算 facet：每个面板只受另外三个面板约束
       const passStroke: boolean = this.filterStrokes === 0 || strokes === this.filterStrokes;
       const passRadical: boolean = this.filterRadical.length === 0 || main === this.filterRadical;
       const passTghz: boolean = this.filterTghz.length === 0 || level === this.filterTghz;
+      const passVariant: boolean = this.filterVariant.length === 0 || variant === this.filterVariant;
 
-      if (passStroke && passTghz) {
+      if (passStroke && passTghz && passVariant) {
         if (main.length > 0) {
           radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
           const forms: Map<string, number> = formCounter.get(main) ?? new Map<string, number>();
@@ -333,14 +366,17 @@ export struct CharListPage {
           formCounter.set(main, forms);
         }
       }
-      if (passRadical && passTghz) {
+      if (passRadical && passTghz && passVariant) {
         strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
         if (strokes > maxStrokes) {
           maxStrokes = strokes;
         }
       }
-      if (passRadical && passStroke) {
+      if (passRadical && passStroke && passVariant) {
         tghzCounter.set(level, (tghzCounter.get(level) ?? 0) + 1);
+      }
+      if (passRadical && passStroke && passTghz) {
+        variantCounter.set(variant, (variantCounter.get(variant) ?? 0) + 1);
       }
     }
 
@@ -383,11 +419,12 @@ export struct CharListPage {
     this.strokeCountMap = strokeCounter;
     this.strokeChoices = choices;
     this.tghzCounts = tghzCounter;
+    this.variantCounts = variantCounter;
   }
 
   private hasFilter(): boolean {
     return this.keyword.trim().length > 0 || this.filterRadical.length > 0 ||
-      this.filterStrokes > 0 || this.filterTghz.length > 0;
+      this.filterStrokes > 0 || this.filterTghz.length > 0 || this.filterVariant.length > 0;
   }
 
   private applyFilter(): void {
@@ -398,11 +435,12 @@ export struct CharListPage {
 
     if (batch) {
       this.enterBatch(han);
-      // 批量查字是精确查字：不叠加上一次的部首/笔画/规范筛选，
+      // 批量查字是精确查字：不叠加上一次的部首/笔画/规范/字形筛选，
       // 否则用户粘贴一串字后会被旧条件悄悄吃掉一部分。
       this.filterRadical = '';
       this.filterStrokes = 0;
       this.filterTghz = '';
+      this.filterVariant = '';
       const list: string[] = [];
       const missing: string[] = [];
       for (const ch of this.batchOrder) {
@@ -430,11 +468,12 @@ export struct CharListPage {
     this.leaveBatch();
     const py: string = normalizeSearch(kwRaw);
     const byPinyin: boolean = isAsciiLetters(kwRaw);
+    const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
 
-    // 先联动重算两个选择器，再筛列表
+    // 先联动重算选择器，再筛列表
     this.refreshFacets();
 
-    const list: string[] = [];
+    let list: string[] = [];
     for (let i = 0; i < this.allChars.length; i++) {
       const ch: string = this.allChars[i];
       if (this.filterRadical.length > 0) {
@@ -449,10 +488,32 @@ export struct CharListPage {
       if (this.filterTghz.length > 0 && `${loader.getTghzLevel(ch)}` !== this.filterTghz) {
         continue;
       }
-      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin)) {
+      if (this.filterVariant.length > 0) {
+        const variant: string = VariantLoader.get().isTraditionalOnly(ch) ? 'trad' : 'simp';
+        if (variant !== this.filterVariant) {
+          continue;
+        }
+      }
+      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin, family)) {
         continue;
       }
       list.push(ch);
+    }
+    // 单字简繁互通时把用户实际输入的那个字形排在最前：
+    // 搜「國」时「國」在「国」前面，搜「国」同理。
+    if (!byPinyin && han.length === 1 && list.length > 1) {
+      const exact: string[] = [];
+      const others: string[] = [];
+      for (const ch of list) {
+        if (ch === kwRaw) {
+          exact.push(ch);
+        } else {
+          others.push(ch);
+        }
+      }
+      if (exact.length > 0) {
+        list = exact.concat(others);
+      }
     }
     this.shownCount = list.length;
     this.source.reload(list);
@@ -463,12 +524,22 @@ export struct CharListPage {
     this.filterRadical = '';
     this.filterStrokes = 0;
     this.filterTghz = '';
+    this.filterVariant = '';
     this.applyFilter();
   }
 
   /** 筛选面板里规范级别的四个固定选项 */
   private tghzOptions(): string[] {
     return ['1', '2', '3', '0'];
+  }
+
+  /** 字形筛选的两个固定选项 */
+  private variantOptions(): string[] {
+    return ['simp', 'trad'];
+  }
+
+  private variantName(key: string): string {
+    return key === 'trad' ? '繁体字' : '规范字';
   }
 
   private tghzName(key: string): string {
@@ -541,6 +612,7 @@ export struct CharListPage {
             .border({ width: 1, color: this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
             .borderRadius(8)
             .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .flexShrink(0)
             .margin({ right: 8 })
             .onClick(() => {
               this.radicalKeyword = '';
@@ -556,6 +628,7 @@ export struct CharListPage {
             .border({ width: 1, color: this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
             .borderRadius(8)
             .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .flexShrink(0)
             .margin({ right: 8 })
             .onClick(() => {
               this.pickerMode = 'stroke';
@@ -570,9 +643,25 @@ export struct CharListPage {
             .border({ width: 1, color: this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
             .borderRadius(8)
             .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .flexShrink(0)
             .margin({ right: 8 })
             .onClick(() => {
               this.pickerMode = 'tghz';
+              this.showPickerSheet = true;
+            })
+
+          // 字形：规范字 / 繁体字
+          Text(this.filterVariant.length > 0 ? `字形 ${this.variantName(this.filterVariant)}` : '字形 ▾')
+            .fontSize(13)
+            .fontColor(this.filterVariant.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+            .backgroundColor(this.filterVariant.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+            .border({ width: 1, color: this.filterVariant.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+            .borderRadius(8)
+            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .flexShrink(0)
+            .margin({ right: 8 })
+            .onClick(() => {
+              this.pickerMode = 'variant';
               this.showPickerSheet = true;
             })
 
@@ -581,6 +670,7 @@ export struct CharListPage {
               .fontSize(13)
               .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
               .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+              .flexShrink(0)
               .onClick(() => this.clearFilters())
           }
         }
@@ -791,7 +881,7 @@ export struct CharListPage {
         .scrollBar(BarState.Off)
         .layoutWeight(1)
         .width('100%')
-      } else {
+      } else if (this.pickerMode === 'tghz') {
         // 规范级别：四个固定选项，显示当前其他筛选下各有多少字
         Grid() {
           ForEach(this.tghzOptions(), (key: string) => {
@@ -828,6 +918,43 @@ export struct CharListPage {
         .rowsGap(12)
         .height(200)
         .width('100%')
+      } else {
+        // 字形：规范字 / 繁体字，显示当前其他筛选下各有多少字
+        Grid() {
+          ForEach(this.variantOptions(), (key: string) => {
+            GridItem() {
+              Column() {
+                Text(this.variantName(key))
+                  .fontSize(17)
+                  .fontWeight(this.filterVariant === key ? FontWeight.Medium : FontWeight.Normal)
+                  .fontColor(this.filterVariant === key ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
+                Text(`${this.variantCounts.get(key) ?? 0} 字`)
+                  .fontSize(11)
+                  .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                  .margin({ top: 4 })
+              }
+              .width('100%')
+              .height(84)
+              .justifyContent(FlexAlign.Center)
+              .backgroundColor(this.filterVariant === key ? AppConstants.COLOR_CARD_BG : AppConstants.COLOR_PAGE_BG)
+              .borderRadius(10)
+              .border({
+                width: 1,
+                color: this.filterVariant === key ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+              })
+              .onClick(() => {
+                this.filterVariant = this.filterVariant === key ? '' : key;
+                this.showPickerSheet = false;
+                this.applyFilter();
+              })
+            }
+          }, (key: string) => key)
+        }
+        .columnsTemplate('repeat(2, 1fr)')
+        .columnsGap(12)
+        .rowsGap(12)
+        .height(120)
+        .width('100%')
       }
     }
     .width('100%')
@@ -863,16 +990,28 @@ export struct CharListPage {
 
   @Builder
   charCell(ch: string) {
-    Column() {
-      Text(ch)
-        // 字号跟着格子走：手机仍是 30，宽屏按同比例放大（上限 34）
-        .fontSize(LayoutMath.listFontSize(this.listAvail()))
-        .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-        .maxLines(1)
+    // 用 Stack 是为了右上角的「繁」角标：它不参与格子居中，也不改格子边长
+    Stack({ alignContent: Alignment.TopEnd }) {
+      Column() {
+        Text(ch)
+          // 字号跟着格子走：手机仍是 30，宽屏按同比例放大（上限 34）
+          .fontSize(LayoutMath.listFontSize(this.listAvail()))
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .maxLines(1)
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+
+      if (VariantLoader.get().isTraditionalOnly(ch)) {
+        Text('繁')
+          .fontSize(9)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .margin({ top: 3, right: 4 })
+      }
     }
     .width('100%')
     .aspectRatio(1)
-    .justifyContent(FlexAlign.Center)
     .backgroundColor(AppConstants.COLOR_CARD_BG)
     .border({ width: { right: 1, bottom: 1 }, color: AppConstants.COLOR_HAIRLINE })
     .onClick(() => {

@@ -1,7 +1,8 @@
 # 字苗 · 汉字笔顺学习（HarmonyOS）
 
-给用常用字表学写字的场景做的 ArkTS 应用：汉字列表（搜索 / 拼音 / 部首 / 笔画 / 规范级别筛选）→
-详情（田字格 + 逐笔动画）→ 手写练习（描红校验）。安装包内置 70,226 字，
+给用常用字表学写字的场景做的 ArkTS 应用：汉字列表（搜索 / 拼音 / 部首 / 笔画 /
+规范级别 / 规范字·繁体字筛选，简繁互通）→ 详情（田字格 + 逐笔动画 + 简繁互链）→
+手写练习（描红校验）。安装包内置 70,226 字，
 按「设置 → 字库范围」分三档打开：
 
 - 默认 **9,574 字**：全部有分笔笔顺几何，查字、笔顺动画、练习打分都能用；
@@ -32,6 +33,7 @@ entry/src/main/ets/
 │   ├── utils/StrokeScorer.ets          # 练习评分 v2：结构硬门（端点/覆盖/涂画/方向）+ 软分
 │   ├── utils/StrokeDataLoader.ets      # 分档字表 + rawfile 分片加载 + LRU 缓存
 │   ├── utils/LexiconLoader.ets         # 一级字简释/组词（读 rawfile/lexicon）
+│   ├── utils/VariantLoader.ets         # 简繁对照（读 rawfile/strokes/variants.json）
 │   ├── utils/DictSettings.ets          # 字库范围开关（preferences 持久化）
 │   ├── utils/LayoutMath.ets            # 排版几何纯函数（列数/字号/板面边长/双栏判据）
 │   ├── utils/Breakpoints.ets           # 窗口断点广播（window API → AppStorage）
@@ -52,6 +54,7 @@ entry/src/main/resources/rawfile/
 ├── strokes/dict-ext-a.json             # 扩展 A 区：6,561 字（仅元数据）
 ├── strokes/dict-ext-b.json             # 扩展 B 区：42,720 字（仅元数据）
 ├── strokes/dict-manifest.json          # 各档字数清单（设置页显示用）
+├── strokes/variants.json               # 简繁对照（约 2,600 组；列表筛选/搜索/互链）
 ├── strokes/index.json                  # 管线中间产物：9574 字 + 笔画数（extract-dict 输入）
 ├── strokes/meta.json                   # 管线中间产物：拼音 + GF0012 部首（同上）
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据（9574 字）
@@ -61,6 +64,7 @@ tools/
 ├── data/lexicon/                       # 简释/组词 TSV（说明与样例见该目录 README）
 ├── data/radicals/                      # GF 0012 归部表、附形覆盖、复核报告（见该目录 README）
 ├── build-lexicon.mjs                   # 校验 TSV → rawfile/lexicon/level1.json
+├── build-variants.mjs                  # Unihan → rawfile/strokes/variants.json（带 --check）
 ├── data/tghz-level-1.txt               # 通用规范汉字表一级字（3,500，出处见 data/README.md）
 ├── data/tghz-level-2.txt               # 通用规范汉字表二级字（3,000）
 ├── extract-strokes.mjs                 # 笔画数据管线：hanzi-writer-data → rawfile
@@ -140,6 +144,8 @@ node tools/extract-strokes.mjs               # 自动下载（缓存到 tools/.c
 node tools/extract-strokes.mjs --source DIR  # 或指定已解包目录
 node tools/extract-meta.mjs                  # 拼音/部首（同上，自动下载或 --source FILE）
 node tools/extract-dict.mjs                  # 字表：基础区 + 扩展 A/B + 规范级别 → rawfile
+node tools/build-variants.mjs                # 简繁对照：Unihan → rawfile/strokes/variants.json
+node tools/build-variants.mjs --check        # 只校验，不写盘（出包前跑）
 ```
 
 `extract-dict.mjs` 必须在后两个脚本之后跑：它沿用现有 9,574 字的 MMAH 元数据
@@ -172,6 +178,7 @@ node tools/preview-render.mjs   # 产物在 tools/.cache/preview/*.png
 
 ```bash
 node tools/verify-data.mjs   # 基础/扩展字表与 manifest 对账；9574 字按设备端公式取数、11 万条路径全解析
+node tools/build-variants.mjs --check  # 简繁对照与 Unihan 数据源对账
 node tools/test-scorer.mjs   # 评分器：贴准/抖动/写歪/写一半/乱涂/来回涂/绕圈/点画 共 32 项断言
 node tools/test-scorer.mjs --all  # 另跑全量回归：9574 字 / 112617 笔完美描摹不得误拒（约 5 秒）
 ```
