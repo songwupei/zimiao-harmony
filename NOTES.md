@@ -257,7 +257,7 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
 - 待办（AGC/主体侧）：建应用、发布证书 + 发布 Profile、邀请测试一轮、
   「字苗」商标查询（9/41/42 类）、（若商店要求）应用备案。
 
-## 三之三、首启隐私门槛（2026-10-09，1.0.0 打回的整改）
+## 三之三、首启隐私门槛（2026-10-09，已于 2026-11-10 由平台托管取代）
 
 - **打回意见**：指南 7.5——"首次启动、注册登录界面均未明确提示用户阅读隐私政策"。
   字苗**无注册、无登录**，要满足的是"首次启动弹窗"这一支（回复话术见
@@ -276,6 +276,17 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
   **两份副本一起改**：`rawfile/licenses/PRIVACY-POLICY.txt`（主）+
   `~/harmony/apps/zimiao/store/privacy.md`（网页版，改完重发 pages）。
 - 关于页版本号改为 `bundleManager.getBundleInfoForSelfSync` 动态读（原写死 1.0.0）。
+
+## 三之四、改用平台隐私声明托管（2026-11-10，1.2.1）
+
+- **审核意见**：应用已接入华为标准化隐私声明托管服务，但应用自身仍构建首启
+  隐私门槛，首次打开会连续出现两个隐私弹窗。
+- **处理**：删除 `PrivacyGate.ets` 与 `PrivacyConsent.ets`，`pages/Index`
+  直接进入主界面；首启同意完全交给平台托管服务，应用不再读取或保存同意状态。
+- **保留**：「关于 → 隐私政策」继续读取随包的
+  `rawfile/licenses/PRIVACY-POLICY.txt`，用户随时可查看完整政策。
+- **隐私政策**：版本升至 `2026-11-10`；应用内与网页版同步把「同意记录」
+  改为由平台托管服务处理、应用本身不读取不保存。
 
 ## 四、待办
 

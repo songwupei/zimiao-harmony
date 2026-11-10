@@ -104,6 +104,8 @@ source ~/harmony/env.sh
 - **市场文案**（往 AppGallery 表单里贴的那份）：`~/harmony/apps/zimiao/store/listing.md`
 - 隐私政策：
   - 应用内「关于 → 隐私政策」读的是 `rawfile/licenses/PRIVACY-POLICY.txt`
+  - 首次启动的隐私同意由华为标准化隐私声明托管服务负责，应用内不再另弹
+    自建隐私门槛
   - 网页版 <https://songwupei.codeberg.page/zimiao-harmony/privacy/>，
     由 `~/harmony/bin/build-pages.sh zimiao` 从 `store/privacy.md` 生成
   - **两处内容必须一致**；网页版比应用内多一节「第三方数据来源」，

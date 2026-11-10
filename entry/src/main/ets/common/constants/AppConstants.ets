@@ -163,11 +163,9 @@ export class AppConstants {
    */
   static readonly CONTENT_MAX_WIDTH: number = 560;
 
-  // ---- 正文行宽（关于 / 隐私 / 首启门槛）----
+  // ---- 正文行宽（关于 / 隐私）----
   /** 许可全文两万多字符，1400vp 宽的一行没法读 */
   static readonly TEXT_MAX_WIDTH: number = 720;
-  /** 首启门槛卡片比正文窄一些，像一张卡纸 */
-  static readonly GATE_CARD_MAX_WIDTH: number = 520;
 
   // ---- 动画 ----
   /** 帧间隔（毫秒），约 60fps */
