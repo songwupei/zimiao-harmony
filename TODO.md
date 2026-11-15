@@ -5,8 +5,8 @@
 
 **更新时间**：2026-11-15
 **状态**：**1.0.2 已上线；1.2.1 待重提；1.3.0（查字记录 / 导出 / 备份 / 主题）
-已实现，编译、离线测试、设备回归（平板模拟器）、大屏截图、`store-check` 与出包归档均通过，
-待重出包、线上隐私页与 AGC 提审。**
+已实现，编译、离线测试、设备回归（平板 + 手机模拟器）、双槽截图、`store-check`
+与出包归档均通过，待线上隐私页与 AGC 提审。**
 1.0.1 见第〇节，1.0.2 见第一节，1.0.3 见一之五，1.1.0 见一之六，1.1.1 见一之八，
 1.2.0 见一之九，1.2.1 见一之十，1.3.0 见一之十一。
 
@@ -298,10 +298,10 @@
       设置/字义；旧图在 `store/screenshots/superseded/1.3.0-旧手机/`）
 - [ ] 网页隐私政策重发：`~/harmony/bin/build-pages.sh zimiao`，确认线上版本
       `2026-11-15`；`store-check.sh zimiao`
-- [x] 出包 `~/harmony/bin/release.sh zimiao market`，归档 `releases/1.3.0/`
-      （2026-11-15，git `8528fc5`；`.hap` sha256 `3c5ccd31…`、`.app` sha256
-      `93797632…`；`store-check` 无硬伤）
-- [ ] AGC 提审（更新说明用 `store/新版本特性-1.3.0.md`；先补设备回归与截图）
+- [x] 出包 `~/harmony/bin/release.sh zimiao market --force`，归档 `releases/1.3.0/`
+      （2026-11-15，git `9c5a4bf`；`.hap` sha256 `a515c8d0…`、`.app` sha256
+      `fef46e58…`；`store-check` 无硬伤）
+- [ ] AGC 提审（更新说明用 `store/新版本特性-1.3.0.md`；设备回归与截图已补）
 
 ---
 
