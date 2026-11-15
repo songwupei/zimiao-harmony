@@ -455,6 +455,8 @@ export struct HistoryPage {
       this.headerAction('清空', this.rows.length > 0 && !this.busy && !this.loading, 'clear')
     }
     .width('100%')
+    // 平板分栏后右栏可能很宽；一行字和元信息拉太开不好读，和列表页同宽居中
+    .constraintSize({ maxWidth: AppConstants.LIST_MAX_WIDTH })
     .padding({ top: 8, bottom: 10 })
     .border({ width: { bottom: 1 }, color: AppConstants.COLOR_HAIRLINE })
   }
@@ -584,6 +586,7 @@ export struct HistoryPage {
             }, (group: HistoryGroup) => group.key)
           }
           .width('100%')
+          .constraintSize({ maxWidth: AppConstants.LIST_MAX_WIDTH })
           .layoutWeight(1)
           .scrollBar(BarState.Off)
         }
