@@ -9,6 +9,7 @@ import { TracePage } from '../features/trace/pages/TracePage';
 import { AboutPage } from '../features/about/pages/AboutPage';
 import { PrivacyPage } from '../features/about/pages/PrivacyPage';
 import { SettingsPage } from '../features/settings/pages/SettingsPage';
+import { HistoryPage } from '../features/history/pages/HistoryPage';
 
 /**
  * 分栏时右栏的空态：栈空就显示这句，不是一片空白。
@@ -40,6 +41,7 @@ function guidePlaceholder() {
  *   Practice   — 手写练习（逐笔打分）
  *   Trace      — 整字描红（没有分笔笔顺数据的扩展字）
  *   Settings   — 设置（字库范围开关）
+ *   History    — 查字记录（回看 / 清空 / 导出 / 导入）
  *   About      — 关于 / 开源许可
  *
  * 宽屏（折叠屏展开 / 平板）：Navigation 用 Split，字表常驻左栏、详情在右栏。
@@ -88,6 +90,8 @@ struct Index {
       TracePage({ char: (param as CharRouteParam).char })
     } else if (name === 'Settings') {
       SettingsPage()
+    } else if (name === 'History') {
+      HistoryPage()
     } else if (name === 'About') {
       AboutPage()
     } else if (name === 'Privacy') {

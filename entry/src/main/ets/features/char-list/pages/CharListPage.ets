@@ -9,6 +9,7 @@ import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
 import { AboutRouteParam } from '../../about/pages/AboutPage';
 import { SettingsRouteParam } from '../../settings/pages/SettingsPage';
+import { HistoryRouteParam } from '../../history/pages/HistoryPage';
 
 /** Grid 的懒加载数据源 */
 class CharListSource implements IDataSource {
@@ -427,6 +428,14 @@ export struct CharListPage {
       this.filterStrokes > 0 || this.filterTghz.length > 0 || this.filterVariant.length > 0;
   }
 
+  /** 底栏左边的计数：批量结果和筛选后说「找到」，否则说总字数 */
+  private footerCountText(): string {
+    if (this.isBatchMode() || this.hasFilter()) {
+      return `找到 ${this.shownCount} 字`;
+    }
+    return `共 ${this.totalCount} 字`;
+  }
+
   private applyFilter(): void {
     const kwRaw: string = this.keyword.trim();
     const han: string[] = splitHanChars(kwRaw);
@@ -704,49 +713,61 @@ export struct CharListPage {
         .layoutWeight(1)
         .width('100%')
         .justifyContent(FlexAlign.Center)
-      } else if (this.shownCount === 0) {
-        // 空结果：给一句指路的，不摆空网格
-        Column() {
-          Text(this.isBatchMode() ? '这些字都没有收录' : '没找到这个字')
-            .fontSize(16)
-            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-          Text(this.isBatchMode() ? '检查一下有没有打错，或到设置里打开扩展字库' :
-            '换个拼音拼法，或把部首、笔画的条件去掉再试')
-            .fontSize(13)
-            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-            .margin({ top: 8 })
-            .textAlign(TextAlign.Center)
-        }
-        .layoutWeight(1)
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
       } else {
-        // 字帖页：无间隙的方格表，发丝线分隔，逐格排字
-        Grid() {
-          LazyForEach(this.source, (item: string) => {
-            GridItem() {
-              this.charCell(item)
-            }
-          }, (item: string) => item)
+        if (this.shownCount === 0) {
+          // 空结果：给一句指路的，不摆空网格
+          Column() {
+            Text(this.isBatchMode() ? '这些字都没有收录' : '没找到这个字')
+              .fontSize(16)
+              .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+            Text(this.isBatchMode() ? '检查一下有没有打错，或到设置里打开扩展字库' :
+              '换个拼音拼法，或把部首、笔画的条件去掉再试')
+              .fontSize(13)
+              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+              .margin({ top: 8 })
+              .textAlign(TextAlign.Center)
+          }
+          .layoutWeight(1)
+          .width('100%')
+          .justifyContent(FlexAlign.Center)
+        } else {
+          // 字帖页：无间隙的方格表，发丝线分隔，逐格排字
+          Grid() {
+            LazyForEach(this.source, (item: string) => {
+              GridItem() {
+                this.charCell(item)
+              }
+            }, (item: string) => item)
+          }
+          // 列数按**量到的**盒子宽算：手机 6 列，折叠屏展开/平板更多列，
+          // 但格子边长封顶（超了就居中留白，不摊成巨格）
+          .columnsTemplate(LayoutMath.gridTemplate(this.listAvail()))
+          .columnsGap(0)
+          .rowsGap(0)
+          .border({ width: { left: 1, top: 1 }, color: AppConstants.COLOR_HAIRLINE })
+          .scrollBar(BarState.Off)
+          .layoutWeight(1)
+          .width(this.listW())
         }
-        // 列数按**量到的**盒子宽算：手机 6 列，折叠屏展开/平板更多列，
-        // 但格子边长封顶（超了就居中留白，不摊成巨格）
-        .columnsTemplate(LayoutMath.gridTemplate(this.listAvail()))
-        .columnsGap(0)
-        .rowsGap(0)
-        .border({ width: { left: 1, top: 1 }, color: AppConstants.COLOR_HAIRLINE })
-        .scrollBar(BarState.Off)
-        .layoutWeight(1)
-        .width(this.listW())
 
+        // 底栏**常显**：搜不到字时也要能进记录 / 设置 / 关于，
+        // 不能把入口跟着空结果一起藏掉
         Row() {
-          Text(this.hasFilter() ? `找到 ${this.shownCount} 字` : `共 ${this.totalCount} 字`)
+          Text(this.footerCountText())
             .fontSize(12)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
             .layoutWeight(1)
             .textAlign(TextAlign.Center)
 
-          // 设置（字库范围）/ 关于入口
+          Text('记录')
+            .fontSize(12)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .padding(6)
+            .onClick(() => {
+              this.navStack.pushPathByName('History', new HistoryRouteParam());
+            })
+
+          // 设置（字库范围 / 主题 / 记录开关）
           Text('设置')
             .fontSize(12)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)

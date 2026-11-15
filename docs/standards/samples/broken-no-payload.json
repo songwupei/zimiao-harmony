@@ -1,0 +1,11 @@
+{
+  "magic": "songwupei-backup",
+  "envelope": 1,
+  "app": "zimiao",
+  "appName": "字苗",
+  "appVersion": "1.3.0",
+  "exportedAt": "2026-11-15T05:33:02.123Z",
+  "device": "emulator",
+  "payloadKind": "zimiao.history",
+  "payloadVersion": 1
+}

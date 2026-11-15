@@ -12,6 +12,10 @@
 扩展字库默认关闭，保证默认状态下每个字都能「满分使用」。视觉是「练字本」方向，
 见 NOTES.md 设计系统一节。
 
+1.3.0 起还有两块本地功能：**查字记录**（看过的字自动记在本机，按天分组回看，
+可导出 CSV / TXT 报表，或按 STD-001 导出 JSON 备份并导入恢复）和**主题切换**
+（跟随系统 / 浅色 / 深色，选固定模式后不再随系统变化）。两者都不联网、不申请权限。
+
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
   展开态按窗口尺寸走响应式布局）
@@ -35,6 +39,11 @@ entry/src/main/ets/
 │   ├── utils/LexiconLoader.ets         # 一级字简释/组词（读 rawfile/lexicon）
 │   ├── utils/VariantLoader.ets         # 简繁对照（读 rawfile/strokes/variants.json）
 │   ├── utils/DictSettings.ets          # 字库范围开关（preferences 持久化）
+│   ├── utils/ThemeSettings.ets         # 主题三档（preferences + setColorMode）
+│   ├── utils/HistorySettings.ets       # 记录查字历史开关（默认开）
+│   ├── utils/LookupHistory.ets         # 查字记录纯逻辑：合并/上限/CSV/TXT/STD-001 编解码
+│   ├── utils/HistoryStore.ets          # 记录落盘（filesDir JSON、原子写、坏档留档）
+│   ├── utils/HistoryExport.ets         # 导出/导入：系统选择器 + URI 读写
 │   ├── utils/LayoutMath.ets            # 排版几何纯函数（列数/字号/板面边长/双栏判据）
 │   ├── utils/Breakpoints.ets           # 窗口断点广播（window API → AppStorage）
 │   └── components/
@@ -45,7 +54,8 @@ entry/src/main/ets/
     ├── char-detail/pages/CharDetailPage.ets
     ├── practice/pages/PracticePage.ets # 手写练习：淡灰底图 + 整字/单笔提交校验
     ├── trace/pages/TracePage.ets       # 整字描红：无分笔数据的扩展字，照着灰字描
-    ├── settings/pages/SettingsPage.ets # 字库范围：9,574 / 27,506 / 70,226 三档
+    ├── settings/pages/SettingsPage.ets # 主题 / 字库范围 / 记录开关
+    ├── history/pages/HistoryPage.ets   # 查字记录：分组 / 删除 / 清空 / 导出 / 导入
     └── about/pages/
         ├── AboutPage.ets               # 关于 / 数据来源 / 许可全文
         └── PrivacyPage.ets             # 隐私政策（文本与商店提审同源）
@@ -75,6 +85,7 @@ tools/
 ├── preview-render.mjs                  # 离线渲染预览（SVG → PNG，装真机前自检几何）
 ├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
 ├── test-layout.mjs                     # 排版几何断言（12 种真机形态 / 坐标往返闭合）
+├── test-history.mjs                    # 查字记录 / 报表 / STD-001 备份逐档断言
 ├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
 ├── build-and-sign.sh                   # 编译 + 签名（+ 装机，自用/调试线）
 └── build-release.sh                    # 发布构建（发布证书优先，含发布不变式自查）
@@ -102,6 +113,8 @@ source ~/harmony/env.sh
 
 - 提审材料（介绍文案/隐私要点/内容分级/截图清单/提审清单）：`docs/上架提审材料.md`
 - **市场文案**（往 AppGallery 表单里贴的那份）：`~/harmony/apps/zimiao/store/listing.md`
+- 备份格式贯标声明（STD-001）：`docs/standards/implementation.md`；验收样例在
+  `docs/standards/samples/`，离线断言 `node tools/test-history.mjs`
 - 隐私政策：
   - 应用内「关于 → 隐私政策」读的是 `rawfile/licenses/PRIVACY-POLICY.txt`
   - 首次启动的隐私同意由华为标准化隐私声明托管服务负责，应用内不再另弹
@@ -110,6 +123,8 @@ source ~/harmony/env.sh
     由 `~/harmony/bin/build-pages.sh zimiao` 从 `store/privacy.md` 生成
   - **两处内容必须一致**；网页版比应用内多一节「第三方数据来源」，
     应用内「关于」页有同样的信息
+  - 查字记录（汉字、查看时间、次数）与主题/字库设置只存在本机；记录可在
+    「查字记录」页清空或导出，导出位置由用户在系统面板选择，不上传
 - 发布签名：AGC 的发布证书 + 发布 Profile 放到 `signature/zimiao-release.{cer,p7b}`
   后 `build-release.sh` 自动启用
 - 出包和归档走工作区的统一入口：

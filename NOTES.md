@@ -15,9 +15,17 @@
 
 **深色模式**：同一套语义反相（`Theme.ets`）——纸变砚色 `#17171A`、墨变骨白 `#E9E6E0`
 （像粉笔字）、朱砂提亮 `#DE5A3C`、格绿压暗。颜色全部走 `AppConstants.COLOR_*`
-（getter 委托 Theme），EntryAbility 在 `onCreate`/`onConfigurationUpdate` 读系统
-colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
+（getter 委托 Theme），`AppStorage.setOrCreate('colorModeTick')` 通知各页面与画布
 `@StorageProp + @Watch` 重建/重绘；启动窗口深色值在 `resources/dark/element/color.json`。
+
+1.3.0 起主题有**用户选择**（`ThemeSettings`：跟随系统 / 浅色 / 深色，默认跟随）。
+强制模式走 `UIAbilityContext.setColorMode()`（API 18+）——它改的是应用级配置，
+底部 sheet、AlertDialog、TextInput、Toast 这些系统组件才会跟着换；只换 Theme
+调色板会出现「页面黑了、弹层还是白的」。`EntryAbility` 在 `loadContent` 之前把
+模式定下来，`onConfigurationUpdate` 按 `darkForMode(用户选择, 系统值)` 求值，
+所以固定模式不会被系统变化撬走。系统栏图标颜色是窗口属性，单独用
+`setWindowSystemBarProperties` 的 `statusBarContentColor` / `navigationBarContentColor`
+设；不设就会在「强制深色 + 系统浅色」时黑底黑图标。
 
 - 列表是**字帖页**：无间隙方格 + 发丝线，不是卡片网格；搜索框是一条书写下划线
 - 练习页是**描红本**：底图淡灰，当前目标笔给淡朱底（预告这笔会用朱砂写），
@@ -287,6 +295,53 @@ colorMode 并 `AppStorage.setOrCreate('colorModeTick')`，各页面与画布
   `rawfile/licenses/PRIVACY-POLICY.txt`，用户随时可查看完整政策。
 - **隐私政策**：版本升至 `2026-11-10`；应用内与网页版同步把「同意记录」
   改为由平台托管服务处理、应用本身不读取不保存。
+
+## 三之五、查字记录 / 导出 / 主题（2026-11-15，1.3.0）
+
+### 数据层
+
+- **为什么不用 preferences**：`preferences.MAX_VALUE_LENGTH = 8192` 字符，
+  500 条记录会顶满（现有设置只存两个 bool 正是因为这个约束）。改用
+  `filesDir/lookup-history.json`（内部 `{v, records, keep}`，约 25KB），
+  临时文件 + rename 原子写，串行化 + 合并突发写盘。
+- 读坏了（JSON 坏 / `v > 1`）改名 `*.bad-<ts>` 留档，从空开始；坏文件不会
+  被下一次写盘悄悄覆盖。
+- 记录钩子在 `CharDetailPage.aboutToAppear` 的数据加载成功处（字不存在、
+  加载失败不记）；`HistorySettings` 开关默认开，关掉只停止新增，已有记录不删。
+- 上限 500 条；同字只留一条，再看 `count + 1`、提到最前。
+- 导入合并：同字 `at = max`、`count = max`，所以同一份备份重导幂等；
+  两台设备的次数不累加（用户 2026-11-15 定的口径）。
+
+### STD-001 备份
+
+- `payloadKind = zimiao.history`，`payloadVersion = 1`；payload 只装
+  `{ records: [{ char, at, count }] }`，不装主题/字库开关。
+- `at` 用 epoch 毫秒（R5 登记），`exportedAt` 用 ISO UTC；`appVersion` 从
+  `bundleManager` 读、`device` 从 `deviceInfo.productModel` 读，失败给空串。
+- R8 四档文案在 `LookupHistory.parseBackup()`；整份校验，任何一条坏就拒绝，
+  不半量导入。R10 的未知字段存本机文件的 `keep` 段（payload 级 + 记录级），
+  导出时先铺未知键再压认识键，清空记录时一起清。
+- 样例在 `docs/standards/samples/`（12 份），`node tools/test-history.mjs`
+  逐份断言；贯标声明 `docs/standards/implementation.md` 已改「符合」。
+- 报表（CSV/TXT）不是备份：文件名 `字苗-查字记录-*.csv/.txt`，不套 R1；
+  备份文件名 `字苗-备份-YYYY-MM-DD.json`。CSV 带 UTF-8 BOM，Excel/WPS 直开。
+
+### 主题
+
+- `ThemeSettings` 存三档；设置页三段控件；切换时先 `setColorMode`，固定浅/深
+  立刻 `applyPalette`，跟随系统交给 `onConfigurationUpdate`。
+- `EntryAbility` 在 `loadContent` 前定模式，避免首帧闪；系统栏图标色单独设
+  （`statusBarContentColor` / `navigationBarContentColor`）。
+- `PrivacyPage` 补了 `colorModeTick`（之前系统切深浅时它不刷新）。
+- 已知：启动图走 `resources/dark` 限定符，强制深色而系统浅色时会闪一下白，
+  时间很短，不处理。
+
+### 验证
+
+- `node tools/test-history.mjs` 全过（含 12 份样例逐档文案、R10 往返）；
+  `./tools/build-and-sign.sh` 编译 + 签名通过。
+- 模拟器 `hr611` 启动失败：`KVM device not found`，本机无 `/dev/kvm`，
+  `hdc list targets` 为空；设备侧 UI（选择器保存/导入、系统栏、首帧）待有设备补。
 
 ## 四、待办
 

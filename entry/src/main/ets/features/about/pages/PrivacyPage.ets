@@ -11,6 +11,13 @@ import { Logger } from '../../../common/utils/Logger';
 export struct PrivacyPage {
   @State policy: string = '';
   @State loaded: boolean = false;
+  /** 深浅模式切换时重建（颜色 getter 重新求值） */
+  @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @State themeVersion: number = 0;
+
+  private onThemeChanged(): void {
+    this.themeVersion++;
+  }
 
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();

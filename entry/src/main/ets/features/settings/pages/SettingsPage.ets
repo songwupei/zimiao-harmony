@@ -2,7 +2,10 @@ import { common } from '@kit.AbilityKit';
 import { AppConstants } from '../../../common/constants/AppConstants';
 import { DictSettings, DictTierState } from '../../../common/utils/DictSettings';
 import { DictCounts, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
+import { HistorySettings } from '../../../common/utils/HistorySettings';
+import { ThemeMode, ThemeSettings } from '../../../common/utils/ThemeSettings';
 import { Logger } from '../../../common/utils/Logger';
+import { HistoryRouteParam } from '../../history/pages/HistoryPage';
 
 /** 路由参数：设置页不接参数，保留类是为了与 About/CharDetail 的路由写法一致 */
 export class SettingsRouteParam {
@@ -21,6 +24,7 @@ export class SettingsRouteParam {
  */
 @Component
 export struct SettingsPage {
+  @Consume('navStack') navStack: NavPathStack;
   @State tier1: boolean = false;
   @State tier2: boolean = false;
   @State loading: boolean = true;
@@ -31,6 +35,14 @@ export struct SettingsPage {
   @State extACount: number = 0;
   @State extBCount: number = 0;
   @State errorText: string = '';
+  /** 主题：跟随系统 / 浅色 / 深色 */
+  @State themeMode: string = ThemeMode.SYSTEM;
+  @State themeApplying: boolean = false;
+  @State themeError: string = '';
+  /** 记录查字历史开关（默认开；关掉只停止新增，不删已有） */
+  @State historyEnabled: boolean = true;
+  @State historyApplying: boolean = false;
+  @State historyError: string = '';
   /** 深浅模式切换时重建（颜色 getter 重新求值） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
   @State themeVersion: number = 0;
@@ -50,6 +62,8 @@ export struct SettingsPage {
       return;
     }
     const ctx: common.Context = this.ctx;
+    this.themeMode = ThemeSettings.read(ctx);
+    this.historyEnabled = HistorySettings.read(ctx);
     const state: DictTierState = DictSettings.read(ctx);
     this.tier1 = state.tier1;
     this.tier2 = state.tier2;
@@ -196,15 +210,207 @@ export struct SettingsPage {
     .padding({ top: 16, bottom: 16 })
   }
 
+  /**
+   * 换主题：先切应用配置（系统组件跟着变），再换调色板、落盘。
+   * 固定浅/深立刻重绘；跟随系统交给 EntryAbility 的 onConfigurationUpdate。
+   */
+  private async changeTheme(mode: string): Promise<void> {
+    const ctx: common.Context | undefined = this.ctx;
+    if (ctx === undefined || this.themeApplying || mode === this.themeMode) {
+      return;
+    }
+    const prev: string = this.themeMode;
+    this.themeMode = mode;
+    this.themeApplying = true;
+    this.themeError = '';
+    try {
+      ThemeSettings.applyColorMode(ctx, mode);
+      if (mode === ThemeMode.SYSTEM) {
+        // setColorMode(NOT_SET) 之后配置通常已同步更新；没更新的情况由
+        // EntryAbility.onConfigurationUpdate 兜底
+        ThemeSettings.applyPalette(ThemeSettings.systemDark(ctx));
+      } else {
+        ThemeSettings.applyPalette(mode === ThemeMode.DARK);
+      }
+      await ThemeSettings.save(ctx, mode);
+    } catch (err) {
+      Logger.error(`切换主题失败：${(err as Error).message}`);
+      this.themeMode = prev;
+      this.themeError = '主题没有保存成功，已恢复原来的设置';
+      try {
+        ThemeSettings.applyColorMode(ctx, prev);
+        if (prev === ThemeMode.SYSTEM) {
+          ThemeSettings.applyPalette(ThemeSettings.systemDark(ctx));
+        } else {
+          ThemeSettings.applyPalette(prev === ThemeMode.DARK);
+        }
+      } catch (revertErr) {
+        Logger.error(`回退主题失败：${(revertErr as Error).message}`);
+      }
+    } finally {
+      this.themeApplying = false;
+    }
+  }
+
+  private async changeHistory(isOn: boolean): Promise<void> {
+    const ctx: common.Context | undefined = this.ctx;
+    if (ctx === undefined || this.historyApplying) {
+      return;
+    }
+    const prev: boolean = this.historyEnabled;
+    this.historyEnabled = isOn;
+    this.historyApplying = true;
+    this.historyError = '';
+    try {
+      await HistorySettings.save(ctx, isOn);
+    } catch (err) {
+      Logger.error(`保存查字记录开关失败：${(err as Error).message}`);
+      this.historyEnabled = prev;
+      this.historyError = '记录开关没有保存成功，已恢复原来的设置';
+    } finally {
+      this.historyApplying = false;
+    }
+  }
+
+  @Builder
+  themeOption(label: string, mode: string) {
+    Text(label)
+      .fontSize(14)
+      .fontWeight(this.themeMode === mode ? FontWeight.Medium : FontWeight.Normal)
+      .fontColor(this.themeMode === mode ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+      .textAlign(TextAlign.Center)
+      .height(34)
+      .lineHeight(34)
+      .layoutWeight(1)
+      .borderRadius(8)
+      .backgroundColor(this.themeMode === mode ? AppConstants.COLOR_INK : Color.Transparent)
+      .onClick(() => {
+        this.changeTheme(mode);
+      })
+  }
+
+  @Builder
+  themeSection() {
+    Text('主题')
+      .fontSize(20)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+      .margin({ top: 8, bottom: 6 })
+
+    Text('默认跟随系统。选浅色或深色后，应用不再随系统切换。')
+      .fontSize(13)
+      .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+      .lineHeight(21)
+      .margin({ bottom: 12 })
+
+    Row() {
+      this.themeOption('跟随系统', ThemeMode.SYSTEM)
+      this.themeOption('浅色', ThemeMode.LIGHT)
+      this.themeOption('深色', ThemeMode.DARK)
+    }
+    .width('100%')
+    .padding(3)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(10)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+
+    if (this.themeError.length > 0) {
+      Text(this.themeError)
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_VERMILION)
+        .width('100%')
+        .margin({ top: 8 })
+    }
+  }
+
+  @Builder
+  historySection() {
+    Divider()
+      .color(AppConstants.COLOR_HAIRLINE)
+      .margin({ top: 8, bottom: 22 })
+
+    Text('查字记录')
+      .fontSize(20)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+      .margin({ bottom: 6 })
+
+    Text('查过的字会自动记在本机，方便回看。关掉只停止新增，已有记录不删。')
+      .fontSize(13)
+      .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+      .lineHeight(21)
+      .margin({ bottom: 12 })
+
+    Column() {
+      Row() {
+        Column() {
+          Text('记录查字历史')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          Text('只保存在本机；可随时在「查字记录」里清空或导出。')
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .lineHeight(20)
+            .margin({ top: 4 })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+
+        Toggle({ type: ToggleType.Switch, isOn: this.historyEnabled })
+          .selectedColor(AppConstants.COLOR_INK)
+          .enabled(!this.historyApplying)
+          .margin({ left: 12 })
+          .onChange((isOn: boolean) => {
+            this.changeHistory(isOn);
+          })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+      .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+
+      Divider().color(AppConstants.COLOR_HAIRLINE)
+
+      Row() {
+        Text('查看查字记录')
+          .fontSize(15)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .layoutWeight(1)
+        Text('›')
+          .fontSize(20)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 14, bottom: 14 })
+      .onClick(() => {
+        this.navStack.pushPathByName('History', new HistoryRouteParam());
+      })
+    }
+    .width('100%')
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(12)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+
+    if (this.historyError.length > 0) {
+      Text(this.historyError)
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_VERMILION)
+        .width('100%')
+        .margin({ top: 8 })
+    }
+  }
+
   build() {
     NavDestination() {
       Scroll() {
         Column() {
+          this.themeSection()
+
           Text('字库范围')
             .fontSize(20)
             .fontWeight(FontWeight.Medium)
             .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-            .margin({ top: 8, bottom: 6 })
+            .margin({ top: 28, bottom: 6 })
 
           Text('默认只开有分笔笔顺的字，保证查到的每个字都能播放笔顺、进入练习。' +
             '默认字库也包含常用繁体字（如「國」「學」），列表里可以按「字形」筛选；' +
@@ -286,7 +492,10 @@ export struct SettingsPage {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
-          .margin({ top: 22, bottom: 24 })
+          .margin({ top: 22, bottom: 8 })
+
+          this.historySection()
+          Blank().height(24)
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)

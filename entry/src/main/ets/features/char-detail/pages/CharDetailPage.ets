@@ -4,6 +4,7 @@ import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/util
 import { LexEntry, LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { PoemLine, PoemLineLoader } from '../../../common/utils/PoemLineLoader';
 import { VariantLoader } from '../../../common/utils/VariantLoader';
+import { HistoryStore } from '../../../common/utils/HistoryStore';
 import { Logger } from '../../../common/utils/Logger';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { TianZiGe } from '../../../common/components/TianZiGe';
@@ -134,6 +135,11 @@ export struct CharDetailPage {
           this.failed = true;
           return;
         }
+        // 字确实存在才记：失败的、字表外的字不进查字记录。
+        // 不 await —— 记录写盘失败不该拖慢或打断查字本身。
+        HistoryStore.get().record(ctx, this.char).catch((err: Error) => {
+          Logger.warn(`记录查字失败：${err.message}`);
+        });
         if (meta !== undefined) {
           this.pinyin = meta.pinyin;
           this.radical = meta.radical;
