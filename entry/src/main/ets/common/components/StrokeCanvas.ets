@@ -2,6 +2,7 @@ import { AppConstants } from '../constants/AppConstants';
 import { CharStrokeData } from '../utils/StrokeDataLoader';
 import { PathCmd, PathParser } from '../utils/PathParser';
 import { GlyphTransform } from '../utils/GlyphTransform';
+import { AnimTiming } from '../utils/AnimTiming';
 
 /**
  * 笔顺绘制画布：两层 Canvas——底层画已完成的笔画，顶层只画正在书写的那一笔。
@@ -23,7 +24,7 @@ export struct StrokeCanvas {
   @Prop @Watch('onDrawnChanged') drawnStrokes: number = 0;
   @Prop @Watch('onStopToken') stopToken: number = 0;
   @Prop @Watch('onPlayToken') playToken: number = 0;
-  @Prop speed: number = AppConstants.DEFAULT_SPEED;
+  @Prop @Watch('onSpeedChanged') speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重绘（值本身没用，只看变化） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
 
@@ -154,9 +155,7 @@ export struct StrokeCanvas {
     this.progress = 0;
     this.animStartMs = Date.now();
     const len: number = this.medianLens[from];
-    const base: number = Math.min(AppConstants.ANIM_MAX_MS,
-      Math.max(AppConstants.ANIM_MIN_MS, len * AppConstants.ANIM_MS_PER_UNIT));
-    this.animDurMs = base / Math.max(0.25, this.speed);
+    this.animDurMs = AnimTiming.strokeDuration(len, this.speed);
     this.onStrokeStart(from);
     this.redrawAnimLayer(0);
     this.timerId = setInterval(() => {
@@ -181,6 +180,18 @@ export struct StrokeCanvas {
         this.redrawAnimLayer(t);
       }
     }, AppConstants.FRAME_INTERVAL_MS);
+  }
+
+  /**
+   * 播放中切配速：当前这一笔按新速度从头重播，chaining 保持，后面的笔继续。
+   * 不在动画中（静态笔画/暂停）时什么都不做，下一次播放自然用新速度。
+   */
+  private onSpeedChanged(): void {
+    if (this.animIndex < 0 || !this.animReady) {
+      return;
+    }
+    const idx: number = this.animIndex;
+    this.startAnimation(idx);
   }
 
   private stopAnim(): void {

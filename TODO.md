@@ -6,7 +6,7 @@
 **更新时间**：2026-11-15
 **状态**：**1.0.2 已上线；1.2.1 待重提；1.3.0（查字记录 / 导出 / 备份 / 主题）
 已实现，编译、离线测试、设备回归（平板模拟器）、大屏截图、`store-check` 与出包归档均通过，
-待手机槽截图、线上隐私页与 AGC 提审。**
+待重出包、线上隐私页与 AGC 提审。**
 1.0.1 见第〇节，1.0.2 见第一节，1.0.3 见一之五，1.1.0 见一之六，1.1.1 见一之八，
 1.2.0 见一之九，1.2.1 见一之十，1.3.0 见一之十一。
 
@@ -274,10 +274,15 @@
 - [x] STD-001 备份导出/导入：`payloadKind=zimiao.history`、`payloadVersion=1`、
       R8 四档文案、R10 未知字段（payload 级 + 记录级）、整份校验不半量导入
 - [x] `docs/standards/samples/` 12 份样例；`docs/standards/implementation.md`
-      状态改「符合」（设备侧 UI 验证登记为待补）
+      状态改「符合」（设备侧已实测）
 - [x] 主题：`ThemeSettings`（preferences）、设置页三段控件、
       `UIAbilityContext.setColorMode`（API 18+）、状态栏图标色、
       `PrivacyPage` 补 `colorModeTick`
+- [x] 配速：`PlaybackSettings`（preferences）、详情页 0.5/1/1.5/2 四段、
+      `StrokeCanvas` 播放中 `@Watch` 重启动当前笔、练习页示范同步、
+      `AnimTiming` 纯函数 + `tools/test-anim.mjs`
+- [x] 简繁互查提示：单字搜索框下「简 国 ⇄ 繁 國」，点对字形进详情；
+      只对单字、非拼音、确有对字形时显示
 - [x] 隐私政策升至 `2026-11-15`（应用内 + 网页版同源），商店文案/提审材料同步
 - [x] `versionName` 1.3.0 / `versionCode` 1003000
 - [x] `./tools/build-and-sign.sh` 编译 + 签名通过
@@ -285,9 +290,12 @@
       遮住 `/dev/kvm`，用完整权限启动，见 `NOTES.md` 三之六）：查字记录/重启持久化、
       导出 CSV·TXT·JSON、12 份样例逐份导入、R8 文案、R10 往返、记录开关/删除/清空、
       主题深/浅/跟随、宽屏分栏全过
+- [x] 手机模拟器 `lian_test`（2026-11-15）：简繁提示正反向、点 chip 进详情；
+      配速 0.5×/2×、2× 重启保持、2× 播完 8 笔；练习页「一」一笔通过
 - [x] 1.3.0 大屏截图 4 张（平板模拟器，1920×1280；旧图在
       `store/screenshots/superseded/1.3.0-旧大屏/`）
-- [ ] 手机槽 6 张截图（仍为 1.2.1 旧图，底栏/设置页已变，需手机重拍）
+- [x] 1.3.0 手机截图 6 张（`lian_test`，1080×1920：列表/详情配速/练习/记录/
+      设置/字义；旧图在 `store/screenshots/superseded/1.3.0-旧手机/`）
 - [ ] 网页隐私政策重发：`~/harmony/bin/build-pages.sh zimiao`，确认线上版本
       `2026-11-15`；`store-check.sh zimiao`
 - [x] 出包 `~/harmony/bin/release.sh zimiao market`，归档 `releases/1.3.0/`

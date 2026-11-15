@@ -5,6 +5,7 @@ import { LexEntry, LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { PoemLine, PoemLineLoader } from '../../../common/utils/PoemLineLoader';
 import { VariantLoader } from '../../../common/utils/VariantLoader';
 import { HistoryStore } from '../../../common/utils/HistoryStore';
+import { PlaybackSettings } from '../../../common/utils/PlaybackSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { TianZiGe } from '../../../common/components/TianZiGe';
@@ -80,7 +81,7 @@ export struct CharDetailPage {
   /** 规范字的繁体形，可能多个（发 → 發 / 髮） */
   @State tradForms: string[] = [];
 
-  private speed: number = AppConstants.DEFAULT_SPEED;
+  @State speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重建（颜色 getter 重新求值；画布由 StrokeCanvas 自己重绘） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
   @State themeVersion: number = 0;
@@ -96,6 +97,8 @@ export struct CharDetailPage {
       this.failed = true;
       return;
     }
+    // 配速是同步小设置，先读出来；读不到按 1×，不影响下面的数据加载
+    this.speed = PlaybackSettings.read(ctx);
     // 字义与笔画互不依赖：字义读不到就少一个分段，不拖慢笔画
     LexiconLoader.get().ensureLoaded(ctx).then(() => {
       const entry: LexEntry | undefined = LexiconLoader.get().get(this.char);
@@ -565,7 +568,55 @@ export struct CharDetailPage {
     .align(Alignment.Top)
   }
 
-  /** 笔画控制（上一笔/下一笔、播放/重置、开始练习） */
+  /** 配速：0.5× / 1× / 1.5× / 2×，存本机；播放中改会重播当前笔 */
+  private changeSpeed(value: number): void {
+    if (value === this.speed) {
+      return;
+    }
+    this.speed = value;
+    const ctx: common.Context | undefined = this.getUIContext().getHostContext();
+    if (ctx === undefined) {
+      return;
+    }
+    PlaybackSettings.save(ctx, value).catch((err: Error) => {
+      Logger.warn(`保存配速失败：${err.message}`);
+    });
+  }
+
+  @Builder
+  speedRow() {
+    Row() {
+      Text('配速')
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ right: 8 })
+
+      ForEach(AppConstants.ANIM_SPEED_LEVELS, (value: number) => {
+        Text(`${value}×`)
+          .fontSize(13)
+          .fontColor(this.speed === value ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+          .textAlign(TextAlign.Center)
+          .height(32)
+          .lineHeight(32)
+          .layoutWeight(1)
+          .borderRadius(8)
+          .backgroundColor(this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .border({
+            width: 1,
+            color: this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+          })
+          .margin({ left: 6 })
+          .onClick(() => {
+            this.changeSpeed(value);
+          })
+      }, (value: number) => `${value}`)
+    }
+    .width('100%')
+    .padding({ left: 8, right: 8 })
+    .margin({ bottom: 12 })
+  }
+
+  /** 笔画控制（上一笔/下一笔、配速、播放/重置、开始练习） */
   @Builder
   strokeControls() {
     if (this.noStrokes) {
@@ -640,6 +691,8 @@ export struct CharDetailPage {
       .justifyContent(FlexAlign.SpaceBetween)
       .padding({ left: 8, right: 8 })
       .margin({ bottom: 16 })
+
+      this.speedRow()
 
       // 操作按钮：主动作用墨色，红色只留给“正在写的那一笔”
       Row() {

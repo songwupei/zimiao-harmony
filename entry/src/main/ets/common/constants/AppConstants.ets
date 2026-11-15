@@ -185,4 +185,9 @@ export class AppConstants {
   static readonly ANIM_SETTLE_MS: number = 10;
   /** 默认播放速度倍率 */
   static readonly DEFAULT_SPEED: number = 1;
+  /** 配速档位：详情页四段控件；默认 1× */
+  static readonly ANIM_SPEED_LEVELS: number[] = [0.5, 1, 1.5, 2];
+  /** 配速换算后的时长上下限：2× 短笔别一闪而过，0.5× 长笔别拖太久 */
+  static readonly ANIM_SCALED_MIN_MS: number = 200;
+  static readonly ANIM_SCALED_MAX_MS: number = 2400;
 }

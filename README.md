@@ -12,9 +12,12 @@
 扩展字库默认关闭，保证默认状态下每个字都能「满分使用」。视觉是「练字本」方向，
 见 NOTES.md 设计系统一节。
 
-1.3.0 起还有两块本地功能：**查字记录**（看过的字自动记在本机，按天分组回看，
-可导出 CSV / TXT 报表，或按 STD-001 导出 JSON 备份并导入恢复）和**主题切换**
-（跟随系统 / 浅色 / 深色，选固定模式后不再随系统变化）。两者都不联网、不申请权限。
+1.3.0 起还有三块本地功能：**查字记录**（看过的字自动记在本机，按天分组回看，
+可导出 CSV / TXT 报表，或按 STD-001 导出 JSON 备份并导入恢复）、**主题切换**
+（跟随系统 / 浅色 / 深色，选固定模式后不再随系统变化）和**笔顺配速**
+（详情页 0.5× / 1× / 1.5× / 2×，选择记住，练习页「看示范」同步）。
+单字搜索时，搜索框下会直接提示对字形（简 国 ⇄ 繁 國），点一下进详情。
+这些功能都不联网、不申请权限。
 
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
@@ -40,6 +43,8 @@ entry/src/main/ets/
 │   ├── utils/VariantLoader.ets         # 简繁对照（读 rawfile/strokes/variants.json）
 │   ├── utils/DictSettings.ets          # 字库范围开关（preferences 持久化）
 │   ├── utils/ThemeSettings.ets         # 主题三档（preferences + setColorMode）
+│   ├── utils/PlaybackSettings.ets      # 笔顺配速（0.5×–2×，preferences）
+│   ├── utils/AnimTiming.ets            # 笔顺时长纯函数（基础 350–1100ms → 配速 → 200–2400ms）
 │   ├── utils/HistorySettings.ets       # 记录查字历史开关（默认开）
 │   ├── utils/LookupHistory.ets         # 查字记录纯逻辑：合并/上限/CSV/TXT/STD-001 编解码
 │   ├── utils/HistoryStore.ets          # 记录落盘（filesDir JSON、原子写、坏档留档）
@@ -86,6 +91,7 @@ tools/
 ├── test-scorer.mjs                     # 评分器断言测试（复用真实实现与真实中线数据）
 ├── test-layout.mjs                     # 排版几何断言（12 种真机形态 / 坐标往返闭合）
 ├── test-history.mjs                    # 查字记录 / 报表 / STD-001 备份逐档断言
+├── test-anim.mjs                       # 配速时长断言（四档 + 上下限 + 退化输入）
 ├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
 ├── build-and-sign.sh                   # 编译 + 签名（+ 装机，自用/调试线）
 └── build-release.sh                    # 发布构建（发布证书优先，含发布不变式自查）
@@ -123,7 +129,7 @@ source ~/harmony/env.sh
     由 `~/harmony/bin/build-pages.sh zimiao` 从 `store/privacy.md` 生成
   - **两处内容必须一致**；网页版比应用内多一节「第三方数据来源」，
     应用内「关于」页有同样的信息
-  - 查字记录（汉字、查看时间、次数）与主题/字库设置只存在本机；记录可在
+  - 查字记录（汉字、查看时间、次数）与主题、配速、字库设置只存在本机；记录可在
     「查字记录」页清空或导出，导出位置由用户在系统面板选择，不上传
 - 发布签名：AGC 的发布证书 + 发布 Profile 放到 `signature/zimiao-release.{cer,p7b}`
   后 `build-release.sh` 自动启用

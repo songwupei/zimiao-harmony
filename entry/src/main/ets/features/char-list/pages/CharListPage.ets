@@ -110,6 +110,8 @@ export struct CharListPage {
   @Consume('navStack') navStack: NavPathStack;
   @State loading: boolean = true;
   @State keyword: string = '';
+  /** 单字简繁提示：family[0] 是输入字形，后面是对字形；空表示不显示 */
+  @State variantFamily: string[] = [];
   @State totalCount: number = 0;
   @State shownCount: number = 0;
 
@@ -441,6 +443,14 @@ export struct CharListPage {
     const han: string[] = splitHanChars(kwRaw);
     const batch: boolean = han.length >= 2;
     const loader: StrokeDataLoader = StrokeDataLoader.get();
+    // 单字简繁提示：只在非批量、非拼音、确实有对字形时出现
+    this.variantFamily = [];
+    if (!batch && !isAsciiLetters(kwRaw) && han.length === 1) {
+      const family: string[] = VariantLoader.get().family(han[0]);
+      if (family.length > 1) {
+        this.variantFamily = family;
+      }
+    }
 
     if (batch) {
       this.enterBatch(han);
@@ -592,6 +602,68 @@ export struct CharListPage {
     return '未收入';
   }
 
+  private variantInputLabel(): string {
+    return VariantLoader.get().isTraditionalOnly(this.variantFamily[0]) ? '繁' : '简';
+  }
+
+  private variantCounterLabel(): string {
+    return VariantLoader.get().isTraditionalOnly(this.variantFamily[0]) ? '简' : '繁';
+  }
+
+  @Builder
+  variantChip(ch: string, label: string, clickable: boolean) {
+    Row() {
+      Text(label)
+        .fontSize(9)
+        .fontColor(clickable ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ right: 3 })
+      Text(ch)
+        .fontSize(18)
+        .fontColor(clickable ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
+    }
+    .padding({ left: 7, right: 7, top: 2, bottom: 2 })
+    .borderRadius(6)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .border({
+      width: 1,
+      color: clickable ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_HAIRLINE
+    })
+    .margin({ right: 6 })
+    .onClick(() => {
+      if (clickable) {
+        this.openDetail(ch);
+      }
+    })
+  }
+
+  /**
+   * 单字简繁提示：输入「国」时在搜索框下摆出「简 国 ⇄ 繁 國」，
+   * 点对字形直接进详情。数据来自 VariantLoader，不新增加载。
+   */
+  @Builder
+  variantHint() {
+    Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center }) {
+      Text('简繁')
+        .fontSize(11)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ right: 6 })
+
+      this.variantChip(this.variantFamily[0], this.variantInputLabel(), false)
+
+      Text('⇄')
+        .fontSize(12)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .margin({ right: 6 })
+
+      ForEach(this.variantFamily.slice(1), (ch: string) => {
+        this.variantChip(ch, this.variantCounterLabel(), true)
+      }, (ch: string) => ch)
+    }
+    .width('100%')
+    .constraintSize({ maxWidth: this.listW() })
+    .padding({ left: 2, right: 2, bottom: 6 })
+  }
+
   build() {
     Column() {
       // 搜索：一条写下划线的“书写行”，不是胶囊搜索框
@@ -609,6 +681,10 @@ export struct CharListPage {
         })
         .cancelButton({ style: CancelButtonStyle.INPUT })
         .border({ width: { bottom: 1.5 }, color: AppConstants.COLOR_HAIRLINE })
+
+      if (!this.isBatchMode() && this.variantFamily.length > 1) {
+        this.variantHint()
+      }
 
       if (!this.isBatchMode()) {
       // 筛选条：部首 + 笔画数（横向滚动）

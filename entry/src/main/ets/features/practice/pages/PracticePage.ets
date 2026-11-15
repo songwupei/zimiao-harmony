@@ -6,6 +6,7 @@ import { PathCmd, PathParser } from '../../../common/utils/PathParser';
 import { GlyphTransform } from '../../../common/utils/GlyphTransform';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { ScoreResult, StrokeScorer } from '../../../common/utils/StrokeScorer';
+import { PlaybackSettings } from '../../../common/utils/PlaybackSettings';
 import { TianZiGe } from '../../../common/components/TianZiGe';
 
 /**
@@ -88,6 +89,8 @@ export struct PracticePage {
   private demoDelayId: number = -1;
   private demoStart: number = 0;
   private demoDuration: number = 800;
+  /** 全局配速，示范圆点跟着缩放 */
+  private speed: number = 1;
   private demoIndex: number = -1;
   /** 示范圆点的字形坐标；空数组表示当前没有示范 */
   private demoPoint: number[] = [];
@@ -114,6 +117,7 @@ export struct PracticePage {
       this.failed = true;
       return;
     }
+    this.speed = PlaybackSettings.read(ctx);
     StrokeDataLoader.get().loadChar(ctx, this.char)
       .then((d: CharStrokeData | undefined) => {
         if (d === undefined) {
@@ -464,7 +468,9 @@ export struct PracticePage {
     const len: number = StrokeScorer.medianLength(median);
     this.demoIndex = index;
     this.demoStart = Date.now();
-    this.demoDuration = Math.max(600, Math.min(1500, len * 1.8));
+    const base: number = Math.max(600, Math.min(1500, len * 1.8));
+    this.demoDuration = Math.round(Math.max(AppConstants.ANIM_SCALED_MIN_MS,
+      Math.min(AppConstants.ANIM_SCALED_MAX_MS, base / Math.max(0.25, this.speed))));
     this.demoRunning = true;
     this.demoTimerId = setInterval(() => {
       const t: number = (Date.now() - this.demoStart) / this.demoDuration;
