@@ -48,6 +48,18 @@ export class ThemeSettings {
     return ThemeSettings.mode;
   }
 
+  /**
+   * 在 `setColorMode` 之前把缓存改成新值。
+   *
+   * `setColorMode` 可能**同步**触发 `EntryAbility.onConfigurationUpdate`，
+   * 那里用 `cached()` 决定 palette 和系统栏颜色；如果等 save 之后才更新，
+   * 回调会读到旧模式，出现「页面变浅了、状态栏还是黑底白图标」。
+   */
+  static setCached(mode: string): void {
+    ThemeSettings.mode = ThemeSettings.normalize(mode);
+    ThemeSettings.loaded = true;
+  }
+
   static normalize(mode: string): string {
     if (mode === ThemeMode.LIGHT || mode === ThemeMode.DARK) {
       return mode;

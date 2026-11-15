@@ -224,6 +224,9 @@ export struct SettingsPage {
     this.themeApplying = true;
     this.themeError = '';
     try {
+      // 先更新 cached：setColorMode 可能同步触发 onConfigurationUpdate，
+      // 那边读 cached() 决定系统栏颜色，不能等 save 之后
+      ThemeSettings.setCached(mode);
       ThemeSettings.applyColorMode(ctx, mode);
       if (mode === ThemeMode.SYSTEM) {
         // setColorMode(NOT_SET) 之后配置通常已同步更新；没更新的情况由
@@ -237,6 +240,7 @@ export struct SettingsPage {
       Logger.error(`切换主题失败：${(err as Error).message}`);
       this.themeMode = prev;
       this.themeError = '主题没有保存成功，已恢复原来的设置';
+      ThemeSettings.setCached(prev);
       try {
         ThemeSettings.applyColorMode(ctx, prev);
         if (prev === ThemeMode.SYSTEM) {
