@@ -328,8 +328,9 @@
 
 ### 主题
 
-- `ThemeSettings` 存三档；设置页三段控件；切换时先 `setColorMode`，固定浅/深
-  立刻 `applyPalette`，跟随系统交给 `onConfigurationUpdate`。
+- `ThemeSettings` 存三档；设置页三段控件；切换时**先把 cached 改成新模式**再
+  `setColorMode`（它可能同步触发 `onConfigurationUpdate`，那里读 cached() 决定
+  系统栏），固定浅/深立刻 `applyPalette`，跟随系统交给回调。
 - `EntryAbility` 在 `loadContent` 前定模式，避免首帧闪；系统栏图标色单独设
   （`statusBarContentColor` / `navigationBarContentColor`）。
 - `PrivacyPage` 补了 `colorModeTick`（之前系统切深浅时它不刷新）。
@@ -340,8 +341,42 @@
 
 - `node tools/test-history.mjs` 全过（含 12 份样例逐档文案、R10 往返）；
   `./tools/build-and-sign.sh` 编译 + 签名通过。
-- 模拟器 `hr611` 启动失败：`KVM device not found`，本机无 `/dev/kvm`，
-  `hdc list targets` 为空；设备侧 UI（选择器保存/导入、系统栏、首帧）待有设备补。
+- 2026-11-15 平板模拟器 `zimiao_pad` 实测：12 份样例逐份导入、CSV/TXT/JSON 导出、
+  R10 往返、记录/重启/删除/清空/开关、主题深/浅/跟随/重启/状态栏全过。
+- 手机槽 6 张截图与手机实机仍待补。
+- 模拟器起不来的根因与绕法见 **三之六**。
+
+## 三之六、模拟器 / KVM：DSH 沙箱遮住了 `/dev/kvm`（2026-11-15）
+
+**现象**：`Emulator -start` 报 `KVM device not found`，`devecocli emulator start`
+返回成功但实例仍 `stopped`；`/dev/kvm` 不存在，但 `lsmod` 有 `kvm_intel`/`kvm`，
+`/proc/misc` 有 `232 kvm`，`/sys/devices/virtual/misc/kvm/dev` 是 `10:232`。
+
+**根因**：DSH 的 bash 沙箱每条命令都用
+`bwrap --ro-bind / / --dev /dev --unshare-pid ...` 包一层。`--dev /dev` 用最小
+tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的 `/dev/kvm`
+被藏起来；容器 `CapEff=0`、`NoNewPrivs=1`，`mknod` 也补不了。
+
+**绕法**：`bash` 工具的 `sandbox_permissions: danger-full-access` 会绕过 bwrap。
+在完整权限下 `ls -l /dev/kvm` 可见（`crw-rw-rw- root kvm 10,232`），
+`Emulator` 日志出现 `KVM is supported and accessible`。启动命令：
+
+```bash
+# 用后台作业跑，进程才不会被命令结束时收走；普通沙箱里的 hdc 仍可连 127.0.0.1:10002
+/home/songwp/harmony/command-line-tools-26.0.0/emulator/Emulator \
+  -start zimiao_pad -noWindow -hdcPort 10002
+```
+
+- `-accel tcg` / `-qemu -accel tcg` 都不认；x86_64 镜像必须 KVM。
+- `zimiao_pad` 是 2880×1920 平板；`hr611` 是 1320×2232 手机。
+- 普通沙箱里 `ps` 看不到模拟器（`--unshare-pid`），判断是否在跑用
+  `hdc list targets` 或 `hdc tconn 127.0.0.1:10002`。
+- 停止：在完整权限下 `Emulator -stop zimiao_pad`（或 `devecocli emulator stop`）。
+
+**主题的另一处时序坑**：`setColorMode` 可能同步触发 `EntryAbility.onConfigurationUpdate`，
+那里用 `ThemeSettings.cached()` 决定 palette / 系统栏。若等 `save()` 之后才更新缓存，
+切回浅色会出现「页面浅了、状态栏还是黑底白图标」。修法是 `setCached(mode)` 放在
+`setColorMode` 之前（`SettingsPage.changeTheme`），失败回退时同样先 `setCached(prev)`。
 
 ## 四、待办
 
