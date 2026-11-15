@@ -236,6 +236,25 @@ const badAt = JSON.parse(backupText);
 badAt.payload.records[0].at = 'yesterday';
 ok('时间类型不对', H.parseBackup(JSON.stringify(badAt)).message.includes('时间不对'));
 
+const fracEnv = JSON.parse(backupText);
+fracEnv.envelope = 1.5;
+ok('信封版本不是整数',
+  H.parseBackup(JSON.stringify(fracEnv)).message.includes('信封版本号不对'));
+
+const fracPv = JSON.parse(backupText);
+fracPv.payloadVersion = 1.5;
+ok('格式版本不是整数',
+  H.parseBackup(JSON.stringify(fracPv)).message.includes('格式版本号不对'));
+
+const multiChar = JSON.parse(backupText);
+multiChar.payload.records[0].char = '永苗';
+ok('记录不是一个汉字',
+  H.parseBackup(JSON.stringify(multiChar)).message.includes('不是一个汉字'));
+
+const extB = JSON.parse(backupText);
+extB.payload.records[0].char = '𠀀';
+eq('扩展 B 单字仍可读', H.parseBackup(JSON.stringify(extB)).ok, true);
+
 const badCount = JSON.parse(backupText);
 badCount.payload.records[0].count = 0;
 ok('次数非法', H.parseBackup(JSON.stringify(badCount)).message.includes('次数不对'));
@@ -280,6 +299,10 @@ eq('本机文件可读', fileParsed.records.length, 2);
 eq('本机文件按最近排序', chars(fileParsed.records), '苗永');
 eq('坏文件按空处理', H.parseHistoryFile('nope').records.length, 0);
 eq('未来版本不猜着读', H.parseHistoryFile('{"v":2,"records":[]}').records.length, 0);
+eq('内部文件里的多字记录跳过',
+  H.parseHistoryFile('{"v":1,"records":[{"char":"永苗","at":1,"count":1}]}').records.length, 0);
+eq('内部文件里的非整数次数跳过',
+  H.parseHistoryFile('{"v":1,"records":[{"char":"永","at":1,"count":1.5}]}').records.length, 0);
 
 const pruneKeep = new H.BackupKeep();
 pruneKeep.records.set('永', { note: 'x' });

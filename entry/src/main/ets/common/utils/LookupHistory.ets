@@ -537,7 +537,8 @@ export function recordsFromJson(raw: Object | undefined): LookupRecord[] {
     const ch: string = strOf(m['char']);
     const at: number = numOf(m['at']);
     const count: number = numOf(m['count']);
-    if (ch.length > 0 && at > 0 && count >= 1) {
+    if (isSingleChar(ch) && at > 0 && Math.floor(at) === at &&
+      count >= 1 && Math.floor(count) === count) {
       out.push(new LookupRecord(ch, at, count));
     }
   }
@@ -714,8 +715,8 @@ export function parseBackup(text: string): ParseResult {
   }
 
   const envelope: number = numOf(top['envelope']);
-  if (!(envelope >= 1)) {
-    return fail('备份文件不完整或已损坏（信封缺少版本号）');
+  if (!(envelope >= 1) || Math.floor(envelope) !== envelope) {
+    return fail('备份文件不完整或已损坏（信封版本号不对）');
   }
   if (envelope > HistoryConst.ENVELOPE) {
     return fail(`备份文件来自更新版本的「${HistoryConst.APP_NAME}」` +
@@ -731,8 +732,8 @@ export function parseBackup(text: string): ParseResult {
   }
 
   const pv: number = numOf(top['payloadVersion']);
-  if (!(pv >= 1)) {
-    return fail('备份文件不完整或已损坏（信封缺少格式版本号）');
+  if (!(pv >= 1) || Math.floor(pv) !== pv) {
+    return fail('备份文件不完整或已损坏（格式版本号不对）');
   }
   if (pv > HistoryConst.PAYLOAD_VERSION) {
     return fail(`备份文件来自更新版本的「${HistoryConst.APP_NAME}」` +
@@ -770,6 +771,9 @@ export function parseBackup(text: string): ParseResult {
     if (ch.length === 0) {
       return fail(`备份文件不完整或已损坏（第 ${i + 1} 条记录缺少汉字）`);
     }
+    if (!isSingleChar(ch)) {
+      return fail(`备份文件不完整或已损坏（第 ${i + 1} 条记录不是一个汉字）`);
+    }
     const at: number = numOf(m['at']);
     if (!(at > 0) || Math.floor(at) !== at) {
       return fail(`备份文件不完整或已损坏（第 ${i + 1} 条记录的时间不对）`);
@@ -802,6 +806,18 @@ export function parseBackup(text: string): ParseResult {
 
 function isPlainObject(v: Object | undefined): boolean {
   return v !== undefined && v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** 一个汉字：BMP 占 1 个 UTF-16 单元，扩展 B 及以后是代理对（2 个） */
+function isSingleChar(s: string): boolean {
+  if (s.length === 0) {
+    return false;
+  }
+  const cp: number | undefined = s.codePointAt(0);
+  if (cp === undefined) {
+    return false;
+  }
+  return cp > 0xffff ? s.length === 2 : s.length === 1;
 }
 
 function strOf(v: Object | undefined): string {
