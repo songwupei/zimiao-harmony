@@ -430,8 +430,9 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
   收起「字苗」；`onReachStart` 恢复。
 - 测试：`test-variant.mjs`（10 用例 × 2 地区 + 重复/回退/计数）通过；
   `test-history` / `test-layout` / `test-scorer` 通过；debug 构建通过。
-- 1.4.0：versionCode 1004000；已出包（git `66a6166`，`.hap` `9ce3bcfd…`、
-  `.app` `4470111f…`；`store-check` 无硬伤）；设备实测/截图待手机回来或模拟器修好。
+- 1.4.0：versionCode 1004000；已出包（git `f1b1c52`，`.hap` `20df05b2…`、
+  `.app` `b0e31ee7…`；`store-check` 无硬伤）；浏览/笔画/部首三模式与滚动
+  收起「字苗」已进包；设备实测/截图待手机回来或模拟器修好。
 - 数据仍是 05-data 2026-11-15 评审版：17 个繁体、46 组异体、424 个别名、
   282 个释义未收口；`variants-region` 的 review 条目不显示繁/正体。
 
