@@ -323,7 +323,7 @@ applicationId `com.songwupei.zimiao.android`，产物 `字苗-<版本>.android.a
 - [x] 自适应图标（`mipmap-anydpi-v26`）
 - [x] 导出 CSV/JSON 落盘、清空后导入恢复（模拟器实测）
 - [ ] 练习页平板双栏
-- [ ] 与鸿蒙版备份互导实测
+- [x] 鸿蒙备份样例导入（example-self R10 保留、重复导入幂等、foreign-lian 拒绝）；反向待鸿蒙设备
 - [ ] release keystore
 
 当前测试包：`android/dist/字苗-1.4.0.android.apk`（debug 签名，可卓易通安装）。
