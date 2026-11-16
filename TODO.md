@@ -319,9 +319,12 @@ applicationId `com.songwupei.zimiao.android`，产物 `字苗-<版本>.android.a
 - [x] 整字描红、查字记录与 CSV/TXT/STD-001 JSON 导入导出、设置、关于/隐私浮窗
 - [x] Android 12 模拟器回归：三档字数、`三` 动画、练习一笔通过、描红、记录、深色、台湾角标
 - [x] `StrokeScorerTest` 9 项断言通过
-- [ ] 平板/横屏列表分栏、练习双栏
-- [ ] 自适应图标、release keystore
-- [ ] 导出/导入完整落盘回归（与鸿蒙备份互导）
+- [x] 平板/横屏列表分栏（左 300dp 字表 + 右详情/空态，1080dp 模拟器实测）
+- [x] 自适应图标（`mipmap-anydpi-v26`）
+- [x] 导出 CSV/JSON 落盘、清空后导入恢复（模拟器实测）
+- [ ] 练习页平板双栏
+- [ ] 与鸿蒙版备份互导实测
+- [ ] release keystore
 
 当前测试包：`android/dist/字苗-1.4.0.android.apk`（debug 签名，可卓易通安装）。
 
