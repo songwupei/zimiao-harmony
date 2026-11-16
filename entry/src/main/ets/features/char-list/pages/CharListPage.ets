@@ -704,9 +704,14 @@ export struct CharListPage {
         if (view !== undefined) {
           if (this.hasForm(view.primary, ch)) {
             out.push('trad');
+          } else if (ch !== view.standard && this.hasForm(view.other, ch)) {
+            out.push('other');
           }
           if (this.hasForm(view.cnVariants, ch)) {
             out.push('variant');
+          }
+          if (ch === view.standard) {
+            out.push('simp');
           }
         }
       }
@@ -735,11 +740,11 @@ export struct CharListPage {
     if (roles.indexOf('trad') >= 0) {
       return region === 'tw' ? '正' : '繁';
     }
+    if (roles.indexOf('other') >= 0) {
+      return region === 'tw' ? '陆' : '台';
+    }
     if (roles.indexOf('variant') >= 0) {
       return '异';
-    }
-    if (roles.indexOf('tw') >= 0) {
-      return '台';
     }
     return '';
   }
