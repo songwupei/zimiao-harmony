@@ -399,6 +399,18 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
 切回浅色会出现「页面浅了、状态栏还是黑底白图标」。修法是 `setCached(mode)` 放在
 `setColorMode` 之前（`SettingsPage.changeTheme`），失败回退时同样先 `setCached(prev)`。
 
+## 三之七、1.4.0 简繁分层（设计，2026-11-16）
+
+- 决策：加「字形标准」地区设置（大陆/台湾）；完整 CN/TW/异体分层；1.4.0 等评审。
+- 关键：`variants-official.json` 三份导出没有 `tw_standard`/`conflict_type`，
+  这两列在 `hanzi.db`；1.4.0 必须新增 `variants-region.json`，不能只接三份文件。
+- 设计/数据合同/测试：`docs/data/1.4.0-简繁分层.md`；
+  原始规格归档：`docs/data/APP-INTEGRATION.md`。
+- 数据 gate：17 个繁体待复核、46 组异体缺口、424 个别名、282 个释义缺口；
+  收口前不改 App、不动 1.3.0 包。
+- 核心范围：8,105 规范字的关系层 + 99 个 `tw_only`；34,994 繁体字库 /
+  29,824 台湾异体另立项目；字体不随包。
+
 ## 四、待办
 
 - [ ] 练习页改版后的真机视觉复查（绿格 + 加深的目标笔/起笔点 + 落墨过渡 + 示范圆点）

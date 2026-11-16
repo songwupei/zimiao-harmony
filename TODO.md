@@ -305,6 +305,24 @@
 
 ---
 
+## 一之六、1.4.0：简繁分层与地区设置（2026-11-16 设计稿）
+
+**状态**：只归档规格 + 设计，**未改 App**；等 `05-data` 评审收口后开工。
+规格：`docs/data/APP-INTEGRATION.md`；设计/数据合同：`docs/data/1.4.0-简繁分层.md`。
+
+- [ ] 数据评审收口：17 个繁体待复核、46 组异体缺口、424 个别名、
+      282 个释义缺口；核心 3,103/3,120 的 17 个缺口记录在案
+- [ ] 从 `hanzi.db` 导出 `variants-region.json`（cnTrad/cnVariants/cnAliases/
+      twStandard/twShared/conflict/status），带 generated/source/hash
+- [ ] `VariantIndex`（`searchMap` 用 multimap：鍾 → 钟/锺）+ `RegionSettings`
+      （大陆/台湾，默认跟随系统地区，可手动覆盖）
+- [ ] 列表「繁/正/异/常」角标与字形筛选；搜索框提示；详情页「字形」卡
+- [ ] `tools/test-variant.mjs`（10 用例 × 2 地区 + 坏文件回退）；设备回归/截图
+- [ ] 1.4.0 出包
+
+**1.4.0 不做**：繁体释义（1.4.x，CC BY-ND + MOE 署名）、edukai 字体
+（CC BY-ND、不能子集化、覆盖 37.4%）、34,994 繁体字库 / 29,824 台湾异体。
+
 ## 一、1.0.2：工具链升级 + 折叠屏/平板适配（2026-10-12 起）
 
 **目标**：让折叠屏展开态与平板都得到「为它设计过」的布局，并且能装在平板上。
