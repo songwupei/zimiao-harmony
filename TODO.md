@@ -307,7 +307,8 @@
 
 ## 一之六、1.4.0：简繁分层与地区设置（2026-11-16 设计稿）
 
-**状态**：只归档规格 + 设计，**未改 App**；等 `05-data` 评审收口后开工。
+**状态**：1.4.0 已落地（2026-11-16），debug 构建/离线测试通过；
+待设备实测、1.4.0 截图与出包。数据仍是 05-data 评审版。
 **已定**：地区只控字形标注；选项 `自动 / 大陆 / 台湾`；默认跟随系统 + 手动覆盖；
 香港/澳门 1.4.0 不做（无香港字形表，`Region` 枚举预留）；
 34,994 繁体字库 + 29,824 台湾异体移入 1.4.0（角色叠加，不新增笔顺）。
@@ -315,18 +316,19 @@
 
 - [ ] 数据评审收口：17 个繁体待复核、46 组异体缺口、424 个别名、
       282 个释义缺口；核心 3,103/3,120 的 17 个缺口记录在案
-- [ ] 从 `hanzi.db` 导出 `variants-region.json`（cnTrad/cnVariants/cnAliases/
+- [x] 从 `hanzi.db` 导出 `variants-region.json`（cnTrad/cnVariants/cnAliases/
       twStandard/twShared/conflict/status），带 generated/source/hash
-- [ ] `VariantIndex`（`searchMap` 用 multimap：鍾 → 钟/锺）+ `RegionSettings`
+- [x] `VariantIndex`（`searchMap` 用 multimap：鍾 → 钟/锺）+ `RegionSettings`
       （自动/大陆/台湾，默认跟随系统地区，可手动覆盖；香港/澳门预留）
-- [ ] `traditional-library.json`（34,994 角色/字符集/映射；29,824 台湾异体；
+- [x] `traditional-library.json`（34,994 角色/字符集/映射；29,824 台湾异体；
       3,297 tw-unmapped；99 tw_only），叠在 70,226 字库上；原型 1.38MB
-- [ ] 50 个 70,226 外字符：`〓` 排除；兼容字 NFKC；Ext C/D/E 用
+- [x] 50 个 70,226 外字符：`〓` 排除；兼容字 NFKC；Ext C/D/E 用
       `traditional` 的拼音/笔画/部首补 supplement
-- [ ] 列表「繁/正/异/常」角标与字形筛选（繁体/异体/台湾异体）+「繁体字库」预设；
+- [x] 列表「繁/正/异/常」角标与字形筛选（繁体/异体/台湾异体）；
       搜索框提示；详情页「字形」卡；无分笔字走现有「共 N 画」状态
-- [ ] `tools/test-variant.mjs`（10 用例 × 2 地区 + 坏文件回退）；设备回归/截图
-- [ ] 1.4.0 出包
+- [x] `tools/test-variant.mjs`（10 用例 × 2 地区 + 坏文件回退）通过
+- [ ] 设备实测/截图（手机回来后，或模拟器修好）
+- [ ] 1.4.0 出包（release）
 
 **1.4.0 不做**：繁体释义（1.4.x，CC BY-ND + MOE 署名）、edukai 字体
 （CC BY-ND、不能子集化、覆盖 37.4%）。34,994 / 29,824 已并入 1.4.0 角色层。

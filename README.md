@@ -19,6 +19,11 @@
 单字搜索时，搜索框下会直接提示对字形（简 国 ⇄ 繁 國），点一下进详情。
 这些功能都不联网、不申请权限。
 
+1.4.0 把简繁对照扩成**完整繁体字库**：34,994 个繁体/异体字（29,824 个台湾异体、
+3,297 个无大陆规范字映射、99 个 tw-only、49 个 70,226 外 supplement），
+按「字形标准：跟随系统 / 大陆 / 台湾」标注；详情有字形卡，列表可按
+繁/正/异/台和「规范字 / 繁体 / 异体 / 台湾异体」筛选。字形标准只存本机。
+
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
   展开态按窗口尺寸走响应式布局）
@@ -44,6 +49,11 @@ entry/src/main/ets/
 │   ├── utils/DictSettings.ets          # 字库范围开关（preferences 持久化）
 │   ├── utils/ThemeSettings.ets         # 主题三档（preferences + setColorMode）
 │   ├── utils/PlaybackSettings.ets      # 笔顺配速（0.5×–2×，preferences）
+│   ├── utils/RegionSettings.ets        # 字形标准（auto/cn/tw，preferences + tick）
+│   ├── utils/VariantIndex.ets          # 简繁关系纯索引（7,507 条，multimap）
+│   ├── utils/TraditionalIndex.ets      # 34,994 繁体/异体角色层纯索引
+│   ├── utils/VariantStore.ets          # 读 rawfile 的两份 1.4.0 数据
+│   ├── utils/VariantLoader.ets         # 旧 variants.json 回退
 │   ├── utils/AnimTiming.ets            # 笔顺时长纯函数（基础 350–1100ms → 配速 → 200–2400ms）
 │   ├── utils/HistorySettings.ets       # 记录查字历史开关（默认开）
 │   ├── utils/LookupHistory.ets         # 查字记录纯逻辑：合并/上限/CSV/TXT/STD-001 编解码
@@ -92,6 +102,8 @@ tools/
 ├── test-layout.mjs                     # 排版几何断言（12 种真机形态 / 坐标往返闭合）
 ├── test-history.mjs                    # 查字记录 / 报表 / STD-001 备份逐档断言
 ├── test-anim.mjs                       # 配速时长断言（四档 + 上下限 + 退化输入）
+├── test-variant.mjs                    # 简繁分层 / 繁体字库 / 回退断言
+├── build-variant-data.py               # 05-data → rawfile 的 1.4.0 数据导出
 ├── verify-data.mjs                     # 全量数据端到端校验（设备端取数公式 + 全路径解析）
 ├── build-and-sign.sh                   # 编译 + 签名（+ 装机，自用/调试线）
 └── build-release.sh                    # 发布构建（发布证书优先，含发布不变式自查）
@@ -129,7 +141,7 @@ source ~/harmony/env.sh
     由 `~/harmony/bin/build-pages.sh zimiao` 从 `store/privacy.md` 生成
   - **两处内容必须一致**；网页版比应用内多一节「第三方数据来源」，
     应用内「关于」页有同样的信息
-  - 查字记录（汉字、查看时间、次数）与主题、配速、字库设置只存在本机；记录可在
+  - 查字记录（汉字、查看时间、次数）与主题、配速、字形标准、字库设置只存在本机；记录可在
     「查字记录」页清空或导出，导出位置由用户在系统面板选择，不上传
 - 发布签名：AGC 的发布证书 + 发布 Profile 放到 `signature/zimiao-release.{cer,p7b}`
   后 `build-release.sh` 自动启用

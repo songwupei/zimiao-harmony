@@ -4,6 +4,7 @@ import { DictSettings, DictTierState } from '../../../common/utils/DictSettings'
 import { DictCounts, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { HistorySettings } from '../../../common/utils/HistorySettings';
 import { ThemeMode, ThemeSettings } from '../../../common/utils/ThemeSettings';
+import { RegionMode, RegionSettings } from '../../../common/utils/RegionSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { HistoryRouteParam } from '../../history/pages/HistoryPage';
 
@@ -39,6 +40,10 @@ export struct SettingsPage {
   @State themeMode: string = ThemeMode.SYSTEM;
   @State themeApplying: boolean = false;
   @State themeError: string = '';
+  /** 字形标准：auto / cn / tw（只影响繁/正体标注） */
+  @State regionMode: string = RegionMode.AUTO;
+  @State regionApplying: boolean = false;
+  @State regionError: string = '';
   /** 记录查字历史开关（默认开；关掉只停止新增，不删已有） */
   @State historyEnabled: boolean = true;
   @State historyApplying: boolean = false;
@@ -63,6 +68,7 @@ export struct SettingsPage {
     }
     const ctx: common.Context = this.ctx;
     this.themeMode = ThemeSettings.read(ctx);
+    this.regionMode = RegionSettings.read(ctx);
     this.historyEnabled = HistorySettings.read(ctx);
     const state: DictTierState = DictSettings.read(ctx);
     this.tier1 = state.tier1;
@@ -256,6 +262,26 @@ export struct SettingsPage {
     }
   }
 
+  private async changeRegion(mode: string): Promise<void> {
+    const ctx: common.Context | undefined = this.ctx;
+    if (ctx === undefined || this.regionApplying || mode === this.regionMode) {
+      return;
+    }
+    const prev: string = this.regionMode;
+    this.regionMode = mode;
+    this.regionApplying = true;
+    this.regionError = '';
+    try {
+      await RegionSettings.save(ctx, mode);
+    } catch (err) {
+      Logger.error(`保存字形标准失败：${(err as Error).message}`);
+      this.regionMode = prev;
+      this.regionError = '字形标准没有保存成功，已恢复原来的设置';
+    } finally {
+      this.regionApplying = false;
+    }
+  }
+
   private async changeHistory(isOn: boolean): Promise<void> {
     const ctx: common.Context | undefined = this.ctx;
     if (ctx === undefined || this.historyApplying) {
@@ -320,6 +346,65 @@ export struct SettingsPage {
 
     if (this.themeError.length > 0) {
       Text(this.themeError)
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_VERMILION)
+        .width('100%')
+        .margin({ top: 8 })
+    }
+  }
+
+  @Builder
+  regionOption(label: string, mode: string) {
+    Text(label)
+      .fontSize(14)
+      .fontWeight(this.regionMode === mode ? FontWeight.Medium : FontWeight.Normal)
+      .fontColor(this.regionMode === mode ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+      .textAlign(TextAlign.Center)
+      .height(34)
+      .lineHeight(34)
+      .layoutWeight(1)
+      .backgroundColor(this.regionMode === mode ? AppConstants.COLOR_INK : Color.Transparent)
+      .borderRadius(8)
+      .onClick(() => {
+        this.changeRegion(mode);
+      })
+  }
+
+  @Builder
+  regionSection() {
+    Text('字形标准')
+      .fontSize(20)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+      .margin({ top: 24, bottom: 6 })
+
+    Text('默认跟随系统地区。只影响「繁 / 正体」的标注，搜索两边都认；界面语言不变。')
+      .fontSize(13)
+      .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+      .lineHeight(21)
+      .margin({ bottom: 12 })
+
+    Row() {
+      this.regionOption('跟随系统', RegionMode.AUTO)
+      this.regionOption('大陆', RegionMode.CN)
+      this.regionOption('台湾', RegionMode.TW)
+    }
+    .width('100%')
+    .padding(3)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(10)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+
+    if (this.regionMode === RegionMode.AUTO) {
+      Text(`当前跟随系统：${RegionSettings.regionLabel(RegionSettings.regionForMode(RegionMode.AUTO))}`)
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .width('100%')
+        .margin({ top: 8 })
+    }
+
+    if (this.regionError.length > 0) {
+      Text(this.regionError)
         .fontSize(13)
         .fontColor(AppConstants.COLOR_VERMILION)
         .width('100%')
@@ -409,6 +494,8 @@ export struct SettingsPage {
       Scroll() {
         Column() {
           this.themeSection()
+
+          this.regionSection()
 
           Text('字库范围')
             .fontSize(20)

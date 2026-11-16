@@ -417,6 +417,20 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
 - 原型（`docs/data/prototype/`）：34,994；29,824；3,297；99；2,523 有释义；
   紧凑角色层 1.38MB；34,944 在 70,226 内，50 个在外（1 个 〓 + 49 个兼容/Ext C/D/E）。
 
+## 三之八、1.4.0 落地（2026-11-16）
+
+- 数据：`variants-region.json` 7,507 条（3,177 官方附件1 + 4,330 只有台湾标准形）；
+  `traditional-library.json` 34,994（29,823 台湾异体，DB 29,824 含 `〓`；
+  3,297 无大陆映射；99 tw-only；50 个 70,226 外字符，49 supplement，`〓` 跳过）；
+  rawfile 合计约 2.8MB。
+- 代码：`VariantIndex` / `TraditionalIndex` / `RegionSettings` / `VariantStore`；
+  列表繁/正/异/台角标、字形筛选、提示；详情字形卡；设置「字形标准」。
+- 测试：`test-variant.mjs`（10 用例 × 2 地区 + 重复/回退/计数）通过；
+  `test-history` / `test-layout` / `test-scorer` 通过；debug 构建通过。
+- 1.4.0：versionCode 1004000；设备实测/截图待手机回来或模拟器修好。
+- 数据仍是 05-data 2026-11-15 评审版：17 个繁体、46 组异体、424 个别名、
+  282 个释义未收口；`variants-region` 的 review 条目不显示繁/正体。
+
 ## 四、待办
 
 - [ ] 练习页改版后的真机视觉复查（绿格 + 加深的目标笔/起笔点 + 落墨过渡 + 示范圆点）

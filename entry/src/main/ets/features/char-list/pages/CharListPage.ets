@@ -4,6 +4,9 @@ import { LayoutMath } from '../../../common/utils/LayoutMath';
 import { CharMeta, StrokeDataLoader } from '../../../common/utils/StrokeDataLoader';
 import { LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { VariantLoader } from '../../../common/utils/VariantLoader';
+import { VariantStore } from '../../../common/utils/VariantStore';
+import { VariantChip, VariantForm } from '../../../common/utils/VariantIndex';
+import { RegionSettings } from '../../../common/utils/RegionSettings';
 import { DictSettings, DictTierState } from '../../../common/utils/DictSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
@@ -110,8 +113,10 @@ export struct CharListPage {
   @Consume('navStack') navStack: NavPathStack;
   @State loading: boolean = true;
   @State keyword: string = '';
-  /** 单字简繁提示：family[0] 是输入字形，后面是对字形；空表示不显示 */
+  /** 单字简繁提示（旧数据回退）：family[0] 是输入字形 */
   @State variantFamily: string[] = [];
+  /** 1.4.0 简繁提示：带 简/繁/正/异/常/台/陆 标签 */
+  @State variantChips: VariantChip[] = [];
   @State totalCount: number = 0;
   @State shownCount: number = 0;
 
@@ -157,6 +162,7 @@ export struct CharListPage {
   private source: CharListSource = new CharListSource();
   /** 深浅模式切换时重建（颜色 getter 重新求值） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @StorageProp('variantRegionTick') @Watch('onRegionChanged') variantRegionTick: number = 0;
   @State themeVersion: number = 0;
   /** 窗口够不够宽屏 —— Breakpoints 从 mediaquery 广播过来（判据见 AppConstants.BP_WIDE_VP） */
   @StorageProp('layoutWide') layoutWide: boolean = false;
@@ -186,6 +192,10 @@ export struct CharListPage {
     this.themeVersion++;
   }
 
+  private onRegionChanged(): void {
+    this.applyFilter();
+  }
+
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();
     if (ctx === undefined) {
@@ -202,6 +212,7 @@ export struct CharListPage {
     const tiers: DictTierState = DictSettings.read(ctx);
     // 简繁数据与字表互不依赖；先读它，保证首次 applyFilter 就能用上搜索互通
     VariantLoader.get().ensureLoaded(ctx)
+      .then(() => VariantStore.get().ensureLoaded(ctx))
       .then(() => loader.ensureIndex(ctx))
       .then(() => loader.applyTiers(ctx, tiers.tier1, tiers.tier2))
       .then(() => {
@@ -219,8 +230,49 @@ export struct CharListPage {
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     this.allChars = loader.getCharList();
     this.counts = loader.getStrokeCounts();
+    const store: VariantStore = VariantStore.get();
+    if (store.hasNewData()) {
+      const trad = store.getTraditional();
+      if (trad !== undefined) {
+        const supplement: string[] = trad.supplementChars();
+        for (const ch of supplement) {
+          if (this.allChars.indexOf(ch) < 0) {
+            this.allChars.push(ch);
+            const meta = trad.metaOf(ch);
+            this.counts.push(meta === undefined ? 0 : meta.strokeCount);
+          }
+        }
+      }
+    }
     this.totalCount = this.allChars.length;
     this.applyFilter();
+  }
+
+  /** 70,226 之外的 49 个繁体字用 supplement 元数据兜底 */
+  private metaOf(ch: string): CharMeta | undefined {
+    const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(ch);
+    if (meta !== undefined) {
+      return meta;
+    }
+    const store: VariantStore = VariantStore.get();
+    if (!store.hasNewData()) {
+      return undefined;
+    }
+    const trad = store.getTraditional();
+    if (trad === undefined) {
+      return undefined;
+    }
+    const s = trad.metaOf(ch);
+    if (s === undefined) {
+      return undefined;
+    }
+    return {
+      pinyin: s.pinyin,
+      pinyinSearch: s.pinyin.toLowerCase(),
+      radical: s.radical,
+      radicalMain: s.radical,
+      radicalStandard: false,
+    };
   }
 
   /** 设置页切换字库范围后重建（加载期间先不动，启动流程会取最新表） */
@@ -239,6 +291,17 @@ export struct CharListPage {
     const family: Set<string> = new Set<string>();
     if (byPinyin || kwRaw.length === 0 || han.length !== 1) {
       return family;
+    }
+    const store: VariantStore = VariantStore.get();
+    if (store.hasNewData()) {
+      const index = store.getIndex();
+      if (index !== undefined) {
+        const list: string[] = index.familyOf(han[0], RegionSettings.cachedRegion());
+        for (const ch of list) {
+          family.add(ch);
+        }
+        return family;
+      }
     }
     const list: string[] = VariantLoader.get().family(han[0]);
     for (const ch of list) {
@@ -346,18 +409,18 @@ export struct CharListPage {
       if (!this.matchesKeyword(ch, kwRaw, py, byPinyin, family)) {
         continue;
       }
-      const meta: CharMeta | undefined = loader.getMeta(ch);
+      const meta: CharMeta | undefined = this.metaOf(ch);
       const main: string = radicalMainOf(meta);
       const form: string = meta === undefined ? '' : meta.radical;
       const strokes: number = this.counts[i];
       const level: string = `${loader.getTghzLevel(ch)}`;
-      const variant: string = VariantLoader.get().isTraditionalOnly(ch) ? 'trad' : 'simp';
+      const roles: string[] = this.variantRoles(ch);
 
       // 四组条件各自算 facet：每个面板只受另外三个面板约束
       const passStroke: boolean = this.filterStrokes === 0 || strokes === this.filterStrokes;
       const passRadical: boolean = this.filterRadical.length === 0 || main === this.filterRadical;
       const passTghz: boolean = this.filterTghz.length === 0 || level === this.filterTghz;
-      const passVariant: boolean = this.filterVariant.length === 0 || variant === this.filterVariant;
+      const passVariant: boolean = this.filterVariant.length === 0 || roles.indexOf(this.filterVariant) >= 0;
 
       if (passStroke && passTghz && passVariant) {
         if (main.length > 0) {
@@ -379,7 +442,9 @@ export struct CharListPage {
         tghzCounter.set(level, (tghzCounter.get(level) ?? 0) + 1);
       }
       if (passRadical && passStroke && passTghz) {
-        variantCounter.set(variant, (variantCounter.get(variant) ?? 0) + 1);
+        for (const role of roles) {
+          variantCounter.set(role, (variantCounter.get(role) ?? 0) + 1);
+        }
       }
     }
 
@@ -445,10 +510,19 @@ export struct CharListPage {
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     // 单字简繁提示：只在非批量、非拼音、确实有对字形时出现
     this.variantFamily = [];
+    this.variantChips = [];
     if (!batch && !isAsciiLetters(kwRaw) && han.length === 1) {
-      const family: string[] = VariantLoader.get().family(han[0]);
-      if (family.length > 1) {
-        this.variantFamily = family;
+      const store: VariantStore = VariantStore.get();
+      if (store.hasNewData()) {
+        const index = store.getIndex();
+        if (index !== undefined) {
+          this.variantChips = index.chips(han[0], RegionSettings.cachedRegion());
+        }
+      } else {
+        const family: string[] = VariantLoader.get().family(han[0]);
+        if (family.length > 1) {
+          this.variantFamily = family;
+        }
       }
     }
 
@@ -496,7 +570,7 @@ export struct CharListPage {
     for (let i = 0; i < this.allChars.length; i++) {
       const ch: string = this.allChars[i];
       if (this.filterRadical.length > 0) {
-        const meta: CharMeta | undefined = loader.getMeta(ch);
+        const meta: CharMeta | undefined = this.metaOf(ch);
         if (radicalMainOf(meta) !== this.filterRadical) {
           continue;
         }
@@ -507,11 +581,8 @@ export struct CharListPage {
       if (this.filterTghz.length > 0 && `${loader.getTghzLevel(ch)}` !== this.filterTghz) {
         continue;
       }
-      if (this.filterVariant.length > 0) {
-        const variant: string = VariantLoader.get().isTraditionalOnly(ch) ? 'trad' : 'simp';
-        if (variant !== this.filterVariant) {
-          continue;
-        }
+      if (this.filterVariant.length > 0 && !this.matchesVariant(ch, this.filterVariant)) {
+        continue;
       }
       if (!this.matchesKeyword(ch, kwRaw, py, byPinyin, family)) {
         continue;
@@ -552,13 +623,84 @@ export struct CharListPage {
     return ['1', '2', '3', '0'];
   }
 
-  /** 字形筛选的两个固定选项 */
+  /** 字形筛选：规范字 / 繁体字 / 异体 / 台湾异体 */
   private variantOptions(): string[] {
-    return ['simp', 'trad'];
+    return ['simp', 'trad', 'variant', 'tw'];
   }
 
   private variantName(key: string): string {
-    return key === 'trad' ? '繁体字' : '规范字';
+    if (key === 'trad') {
+      return '繁体字';
+    }
+    if (key === 'variant') {
+      return '异体';
+    }
+    if (key === 'tw') {
+      return '台湾异体';
+    }
+    return '规范字';
+  }
+
+  private hasForm(forms: VariantForm[], ch: string): boolean {
+    for (const form of forms) {
+      if (form.char === ch) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** 当前地区下这个字的字形角色，可多个（如 眾 同时是异体/台湾异体） */
+  private variantRoles(ch: string): string[] {
+    const out: string[] = [];
+    const store: VariantStore = VariantStore.get();
+    if (store.hasNewData()) {
+      const index = store.getIndex();
+      const trad = store.getTraditional();
+      const region: string = RegionSettings.cachedRegion();
+      if (index !== undefined) {
+        const view = index.view(ch, region);
+        if (view !== undefined) {
+          if (this.hasForm(view.primary, ch)) {
+            out.push('trad');
+          }
+          if (this.hasForm(view.cnVariants, ch)) {
+            out.push('variant');
+          }
+        }
+      }
+      if (trad !== undefined && trad.isTwVariant(ch)) {
+        out.push('tw');
+      }
+    } else {
+      out.push(VariantLoader.get().isTraditionalOnly(ch) ? 'trad' : 'simp');
+    }
+    if (out.length === 0) {
+      out.push('simp');
+    }
+    return out;
+  }
+
+  private matchesVariant(ch: string, key: string): boolean {
+    if (key.length === 0) {
+      return true;
+    }
+    return this.variantRoles(ch).indexOf(key) >= 0;
+  }
+
+  private badgeText(ch: string): string {
+    const roles: string[] = this.variantRoles(ch);
+    const region: string = RegionSettings.cachedRegion();
+    if (roles.indexOf('trad') >= 0) {
+      return region === 'tw' ? '正' : '繁';
+    }
+    if (roles.indexOf('variant') >= 0) {
+      return '异';
+    }
+    if (roles.indexOf('tw') >= 0) {
+      return '台';
+    }
+    return '';
   }
 
   private tghzName(key: string): string {
@@ -648,16 +790,25 @@ export struct CharListPage {
         .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
         .margin({ right: 6 })
 
-      this.variantChip(this.variantFamily[0], this.variantInputLabel(), false)
-
-      Text('⇄')
-        .fontSize(12)
-        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-        .margin({ right: 6 })
-
-      ForEach(this.variantFamily.slice(1), (ch: string) => {
-        this.variantChip(ch, this.variantCounterLabel(), true)
-      }, (ch: string) => ch)
+      if (this.variantChips.length > 1) {
+        this.variantChip(this.variantChips[0].char, this.variantChips[0].label, false)
+        Text('⇄')
+          .fontSize(12)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .margin({ right: 6 })
+        ForEach(this.variantChips.slice(1), (chip: VariantChip) => {
+          this.variantChip(chip.char, chip.label, true)
+        }, (chip: VariantChip) => chip.char)
+      } else {
+        this.variantChip(this.variantFamily[0], this.variantInputLabel(), false)
+        Text('⇄')
+          .fontSize(12)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .margin({ right: 6 })
+        ForEach(this.variantFamily.slice(1), (ch: string) => {
+          this.variantChip(ch, this.variantCounterLabel(), true)
+        }, (ch: string) => ch)
+      }
     }
     .width('100%')
     .constraintSize({ maxWidth: this.listW() })
@@ -682,7 +833,7 @@ export struct CharListPage {
         .cancelButton({ style: CancelButtonStyle.INPUT })
         .border({ width: { bottom: 1.5 }, color: AppConstants.COLOR_HAIRLINE })
 
-      if (!this.isBatchMode() && this.variantFamily.length > 1) {
+      if (!this.isBatchMode() && (this.variantChips.length > 1 || this.variantFamily.length > 1)) {
         this.variantHint()
       }
 
@@ -1100,8 +1251,8 @@ export struct CharListPage {
       .height('100%')
       .justifyContent(FlexAlign.Center)
 
-      if (VariantLoader.get().isTraditionalOnly(ch)) {
-        Text('繁')
+      if (this.badgeText(ch).length > 0) {
+        Text(this.badgeText(ch))
           .fontSize(9)
           .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
           .margin({ top: 3, right: 4 })

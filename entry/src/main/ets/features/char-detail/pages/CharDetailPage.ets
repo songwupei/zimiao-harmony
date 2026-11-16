@@ -4,6 +4,9 @@ import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/util
 import { LexEntry, LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { PoemLine, PoemLineLoader } from '../../../common/utils/PoemLineLoader';
 import { VariantLoader } from '../../../common/utils/VariantLoader';
+import { VariantChip } from '../../../common/utils/VariantIndex';
+import { VariantStore } from '../../../common/utils/VariantStore';
+import { RegionSettings } from '../../../common/utils/RegionSettings';
 import { HistoryStore } from '../../../common/utils/HistoryStore';
 import { PlaybackSettings } from '../../../common/utils/PlaybackSettings';
 import { Logger } from '../../../common/utils/Logger';
@@ -80,14 +83,81 @@ export struct CharDetailPage {
   @State traditionalOf: string = '';
   /** 规范字的繁体形，可能多个（发 → 發 / 髮） */
   @State tradForms: string[] = [];
+  /** 1.4.0 字形卡：当前地区的主字形/另一地区/异体/别名 */
+  @State variantChips: VariantChip[] = [];
+  @State variantNew: boolean = false;
+  @State variantConflict: string = '';
+  @State variantTwShared: boolean = false;
+  @State twVariantMember: boolean = false;
+  @State twOnlyNoStandard: boolean = false;
 
   @State speed: number = AppConstants.DEFAULT_SPEED;
   /** 深浅模式切换时重建（颜色 getter 重新求值；画布由 StrokeCanvas 自己重绘） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
+  @StorageProp('variantRegionTick') @Watch('onRegionChanged') variantRegionTick: number = 0;
   @State themeVersion: number = 0;
 
   private onThemeChanged(): void {
     this.themeVersion++;
+  }
+
+  private onRegionChanged(): void {
+    this.refreshVariant();
+  }
+
+  /** 从 1.4.0 索引重算字形卡；旧数据回退时保持 tradOnly/tradForms */
+  private refreshVariant(): void {
+    const store: VariantStore = VariantStore.get();
+    const index = store.getIndex();
+    const traditional = store.getTraditional();
+    const region: string = RegionSettings.cachedRegion();
+    this.variantChips = [];
+    this.variantNew = false;
+    this.variantConflict = '';
+    this.variantTwShared = false;
+    this.twVariantMember = false;
+    this.twOnlyNoStandard = false;
+    if (store.hasNewData() && index !== undefined) {
+      const chips: VariantChip[] = index.chips(this.char, region);
+      if (chips.length > 0) {
+        this.variantNew = true;
+        this.variantChips = chips;
+      }
+      const view = index.view(this.char, region);
+      if (view !== undefined) {
+        this.variantConflict = view.conflict;
+        this.variantTwShared = view.twShared;
+      }
+    }
+    if (traditional !== undefined) {
+      const item = traditional.get(this.char);
+      if (item !== undefined) {
+        this.twVariantMember = item.twVariantMember;
+        this.twOnlyNoStandard = item.simplifiedCn.length === 0 && item.twRoles.length > 0;
+      }
+    }
+  }
+
+  private conflictText(): string {
+    if (this.variantConflict === 'glyph_diff') {
+      return '两岸字形不同';
+    }
+    if (this.variantConflict === 'classification_diff') {
+      return '两岸分类不同';
+    }
+    if (this.variantConflict === 'trad_variant_diff') {
+      return '繁体/异体归类不同';
+    }
+    if (this.variantConflict === 'partial') {
+      return '部分对应';
+    }
+    if (this.variantConflict === 'tw_only') {
+      return '仅台湾标准字';
+    }
+    if (this.variantConflict === 'cn_only') {
+      return '仅大陆规范字';
+    }
+    return '';
   }
 
   aboutToAppear(): void {
@@ -128,11 +198,37 @@ export struct CharDetailPage {
     }).catch((err: Error) => {
       Logger.warn(`读取「${this.char}」简繁对照失败：${err.message}`);
     });
+    // 1.4.0：新索引优先；失败时上面的旧 VariantLoader 仍然兜底
+    VariantStore.get().ensureLoaded(ctx).then(() => {
+      this.refreshVariant();
+    }).catch((err: Error) => {
+      Logger.warn(`读取 1.4.0 简繁数据失败：${err.message}`);
+    });
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     loader.ensureIndex(ctx)
       .then(async () => {
+        await VariantStore.get().ensureLoaded(ctx);
         const meta: CharMeta | undefined = loader.getMeta(this.char);
         if (meta === undefined && !loader.hasStrokeData(this.char)) {
+          const store: VariantStore = VariantStore.get();
+          const trad = store.getTraditional();
+          const supplement = trad === undefined ? undefined : trad.metaOf(this.char);
+          if (supplement !== undefined) {
+            // 70,226 外的 49 个繁体/异体：只有元数据，没有分笔几何
+            this.pinyin = supplement.pinyin;
+            this.radical = supplement.radical;
+            this.radicalMain = supplement.radical;
+            this.radicalStandard = false;
+            this.strokeCount = supplement.strokeCount;
+            this.tghzLevel = 0;
+            this.glyphRisk = true;
+            this.noStrokes = true;
+            this.loaded = true;
+            HistoryStore.get().record(ctx, this.char).catch((err: Error) => {
+              Logger.warn(`记录查字失败：${err.message}`);
+            });
+            return;
+          }
           // 字表外的字（扩展 B 等）：不是「暂无分笔数据」，是根本没有这个字
           Logger.warn(`字表里没有「${this.char}」`);
           this.failed = true;
@@ -277,6 +373,91 @@ export struct CharDetailPage {
   }
 
   /** 字头下的简繁关系：繁体专用字回链规范字，规范字列出繁体形，都可点 */
+  @Builder
+  variantCard() {
+    if (this.variantNew) {
+      Column() {
+        Row() {
+          Text('字形')
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          Text(` · ${RegionSettings.regionLabel(RegionSettings.cachedRegion())}`)
+            .fontSize(11)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .layoutWeight(1)
+          if (this.variantTwShared) {
+            Text('两岸通用')
+              .fontSize(11)
+              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          }
+        }
+        .width('100%')
+        .margin({ bottom: 4 })
+
+        Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center }) {
+          ForEach(this.variantChips, (chip: VariantChip, index: number) => {
+            Row() {
+              Text(chip.label)
+                .fontSize(9)
+                .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                .margin({ right: 3 })
+              Text(chip.char)
+                .fontSize(20)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(chip.char === this.char ? AppConstants.COLOR_TEXT_PRIMARY : AppConstants.COLOR_VERMILION)
+            }
+            .padding({ left: 8, right: 8, top: 2, bottom: 2 })
+            .margin({ right: 8, bottom: 4 })
+            .borderRadius(6)
+            .backgroundColor(AppConstants.COLOR_CARD_BG)
+            .border({
+              width: 1,
+              color: chip.char === this.char ? AppConstants.COLOR_HAIRLINE : AppConstants.COLOR_VERMILION
+            })
+            .onClick(() => {
+              if (chip.char !== this.char) {
+                this.openVariant(chip.char);
+              }
+            })
+          }, (chip: VariantChip, index: number) => `${chip.char}-${index}`)
+        }
+        .width('100%')
+
+        if (this.conflictText().length > 0) {
+          Text(this.conflictText())
+            .fontSize(11)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .width('100%')
+            .margin({ top: 2 })
+        }
+        if (this.twVariantMember) {
+          Text('台湾《异体字字典》收录')
+            .fontSize(11)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .width('100%')
+            .margin({ top: 2 })
+        }
+        if (this.twOnlyNoStandard) {
+          Text('台湾标准字，无大陆规范字对应')
+            .fontSize(11)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .width('100%')
+            .margin({ top: 2 })
+        }
+      }
+      .width('100%')
+      .margin({ bottom: 8 })
+    } else if (this.twVariantMember || this.twOnlyNoStandard) {
+      Text(this.twOnlyNoStandard ? '台湾标准字，无大陆规范字对应' : '台湾《异体字字典》收录')
+        .fontSize(13)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        .width('100%')
+        .margin({ bottom: 8 })
+    } else {
+      this.variantCard()
+    }
+  }
+
   @Builder
   variantLine() {
     if (this.tradOnly && this.traditionalOf.length > 0) {
