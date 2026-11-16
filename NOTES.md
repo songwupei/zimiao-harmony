@@ -401,7 +401,10 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
 
 ## 三之七、1.4.0 简繁分层（设计，2026-11-16）
 
-- 决策：加「字形标准」地区设置（大陆/台湾）；完整 CN/TW/异体分层；1.4.0 等评审。
+- 决策：加「字形标准」地区设置，**只控字形标注**；选项 `自动 / 大陆 / 台湾`；
+  默认跟随系统 + 手动覆盖；完整 CN/TW/异体分层；1.4.0 等评审。
+- 香港/澳门 1.4.0 不做：DB 只有台湾标准层 + HKSCS 字符集，没有香港字形表；
+  `Region` 枚举预留 `hk/mo`。
 - 关键：`variants-official.json` 三份导出没有 `tw_standard`/`conflict_type`，
   这两列在 `hanzi.db`；1.4.0 必须新增 `variants-region.json`，不能只接三份文件。
 - 设计/数据合同/测试：`docs/data/1.4.0-简繁分层.md`；
