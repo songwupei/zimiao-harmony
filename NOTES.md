@@ -425,6 +425,9 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
   rawfile 合计约 2.8MB。
 - 代码：`VariantIndex` / `TraditionalIndex` / `RegionSettings` / `VariantStore`；
   列表繁/正/异/台角标、字形筛选、提示；详情字形卡；设置「字形标准」。
+- 浏览/笔画/部首三模式：笔画/部首横向索引；`Grid.onScroll` 触发
+  `AppStorage('listTitleCollapsed')`，`Index` 的 Navigation `.hideTitleBar`
+  收起「字苗」；`onReachStart` 恢复。
 - 测试：`test-variant.mjs`（10 用例 × 2 地区 + 重复/回退/计数）通过；
   `test-history` / `test-layout` / `test-scorer` 通过；debug 构建通过。
 - 1.4.0：versionCode 1004000；已出包（git `66a6166`，`.hap` `9ce3bcfd…`、
