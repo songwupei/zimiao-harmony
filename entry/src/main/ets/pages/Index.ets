@@ -56,6 +56,8 @@ struct Index {
   @State themeVersion: number = 0;
   /** 窗口够不够宽屏 —— Breakpoints 广播（阈值见 AppConstants.BP_WIDE_VP） */
   @StorageProp('layoutWide') layoutWide: boolean = false;
+  /** 列表滚动时收起「字苗」标题栏；回顶/上滑恢复 */
+  @StorageProp('listTitleCollapsed') listTitleCollapsed: boolean = false;
   /** 右栏空态（Split 时栈空显示它）。深浅模式切换要重建，否则颜色停在旧主题 */
   private placeholder: ComponentContent<Object> | undefined = undefined;
 
@@ -107,6 +109,7 @@ struct Index {
     // 不用 Mini：Mini 标题栏自带返回按钮，根页面会多出一个没用的返回箭头。
     // 「关于」入口在列表页底部（menus 不给图标会渲染成空圆）。
     .titleMode(NavigationTitleMode.Full)
+    .hideTitleBar(this.listTitleCollapsed)
     // 显式跟着**我们的断点**走，不用 NavigationMode.Auto：Auto 的判据是
     // 「窗口宽 > navBarWidth + minContentWidth」，和 BP_WIDE_VP 不等价，
     // 会出现「Navigation 以为在 Stack、我们的布局以为在宽屏」的分裂状态。

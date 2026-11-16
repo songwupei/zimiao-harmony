@@ -117,6 +117,8 @@ export struct CharListPage {
   @State variantFamily: string[] = [];
   /** 1.4.0 简繁提示：带 简/繁/正/异/常/台/陆 标签 */
   @State variantChips: VariantChip[] = [];
+  /** 浏览模式：browse / stroke / radical */
+  @State browseMode: string = 'browse';
   @State totalCount: number = 0;
   @State shownCount: number = 0;
 
@@ -135,7 +137,7 @@ export struct CharListPage {
   private allChars: string[] = [];
   private counts: number[] = [];
   /** 主部首（按字数降序）与其字数 */
-  private radicalList: string[] = [];
+  @State radicalList: string[] = [];
   private radicalCounts: Map<string, number> = new Map();
   /** 主部首 → 展示标签，如 水（氵）、手（扌） */
   private mainLabels: Map<string, string> = new Map();
@@ -193,6 +195,45 @@ export struct CharListPage {
   }
 
   private onRegionChanged(): void {
+    this.applyFilter();
+  }
+
+  /** 滚动时收起导航栏「字苗」；回顶或上滑恢复 */
+  private onListScroll(yOffset: number): void {
+    if (yOffset > 1) {
+      if (!(AppStorage.get<boolean>('listTitleCollapsed') ?? false)) {
+        AppStorage.setOrCreate('listTitleCollapsed', true);
+      }
+    } else if (yOffset < -1) {
+      if (AppStorage.get<boolean>('listTitleCollapsed') ?? false) {
+        AppStorage.setOrCreate('listTitleCollapsed', false);
+      }
+    }
+  }
+
+  private onListReachStart(): void {
+    AppStorage.setOrCreate('listTitleCollapsed', false);
+  }
+
+  private switchMode(mode: string): void {
+    if (this.browseMode === mode) {
+      return;
+    }
+    this.browseMode = mode;
+    if (mode === 'browse') {
+      this.filterRadical = '';
+      this.filterStrokes = 0;
+    } else if (mode === 'stroke') {
+      this.filterRadical = '';
+      if (this.filterStrokes === 0 && this.strokeChoices.length > 0) {
+        this.filterStrokes = this.strokeChoices[0];
+      }
+    } else {
+      this.filterStrokes = 0;
+      if (this.filterRadical.length === 0 && this.radicalList.length > 0) {
+        this.filterRadical = this.radicalList[0];
+      }
+    }
     this.applyFilter();
   }
 
@@ -753,6 +794,113 @@ export struct CharListPage {
   }
 
   @Builder
+  modeTab(label: string, mode: string) {
+    Text(label)
+      .fontSize(13)
+      .fontWeight(this.browseMode === mode ? FontWeight.Medium : FontWeight.Normal)
+      .fontColor(this.browseMode === mode ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+      .textAlign(TextAlign.Center)
+      .height(32)
+      .lineHeight(32)
+      .layoutWeight(1)
+      .backgroundColor(this.browseMode === mode ? AppConstants.COLOR_INK : Color.Transparent)
+      .borderRadius(8)
+      .onClick(() => {
+        this.switchMode(mode);
+      })
+  }
+
+  @Builder
+  modeTabs() {
+    Row() {
+      this.modeTab('浏览', 'browse')
+      this.modeTab('笔画', 'stroke')
+      this.modeTab('部首', 'radical')
+    }
+    .width('100%')
+    .constraintSize({ maxWidth: this.listW() })
+    .padding(3)
+    .backgroundColor(AppConstants.COLOR_CARD_BG)
+    .borderRadius(10)
+    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+    .margin({ bottom: 8 })
+  }
+
+  @Builder
+  strokeRail() {
+    Scroll() {
+      Row() {
+        ForEach(this.strokeChoices, (n: number) => {
+          Row() {
+            Text(`${n} 画`)
+              .fontSize(13)
+              .fontColor(this.filterStrokes === n ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+            Text(`${this.strokeCountMap.get(n) ?? 0}`)
+              .fontSize(10)
+              .fontColor(this.filterStrokes === n ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+              .margin({ left: 4 })
+          }
+          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+          .margin({ right: 8 })
+          .backgroundColor(this.filterStrokes === n ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .borderRadius(8)
+          .border({
+            width: 1,
+            color: this.filterStrokes === n ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+          })
+          .onClick(() => {
+            this.filterStrokes = n;
+            this.applyFilter();
+          })
+        }, (n: number) => `${n}`)
+      }
+      .padding({ right: 12 })
+    }
+    .scrollable(ScrollDirection.Horizontal)
+    .scrollBar(BarState.Off)
+    .width('100%')
+    .constraintSize({ maxWidth: this.listW() })
+    .margin({ bottom: 8 })
+  }
+
+  @Builder
+  radicalRail() {
+    Scroll() {
+      Row() {
+        ForEach(this.radicalList, (main: string) => {
+          Row() {
+            Text(this.radicalLabel(main))
+              .fontSize(13)
+              .fontColor(this.filterRadical === main ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+            Text(`${this.radicalCounts.get(main) ?? 0}`)
+              .fontSize(10)
+              .fontColor(this.filterRadical === main ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+              .margin({ left: 4 })
+          }
+          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+          .margin({ right: 8 })
+          .backgroundColor(this.filterRadical === main ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .borderRadius(8)
+          .border({
+            width: 1,
+            color: this.filterRadical === main ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+          })
+          .onClick(() => {
+            this.filterRadical = main;
+            this.applyFilter();
+          })
+        }, (main: string) => main)
+      }
+      .padding({ right: 12 })
+    }
+    .scrollable(ScrollDirection.Horizontal)
+    .scrollBar(BarState.Off)
+    .width('100%')
+    .constraintSize({ maxWidth: this.listW() })
+    .margin({ bottom: 8 })
+  }
+
+  @Builder
   variantChip(ch: string, label: string, clickable: boolean) {
     Row() {
       Text(label)
@@ -838,9 +986,19 @@ export struct CharListPage {
       }
 
       if (!this.isBatchMode()) {
+        this.modeTabs()
+        if (this.browseMode === 'stroke') {
+          this.strokeRail()
+        } else if (this.browseMode === 'radical') {
+          this.radicalRail()
+        }
+      }
+
+      if (!this.isBatchMode()) {
       // 筛选条：部首 + 笔画数（横向滚动）
       Scroll() {
         Row() {
+          if (this.browseMode === 'browse') {
           Text(this.filterRadical.length > 0 ? `部首 ${this.radicalLabel(this.filterRadical)}` : '部首 ▾')
             .fontSize(13)
             .fontColor(this.filterRadical.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
@@ -870,6 +1028,7 @@ export struct CharListPage {
               this.pickerMode = 'stroke';
               this.showPickerSheet = true;
             })
+          }
 
           // 规范级别：一级/二级/三级/未收入
           Text(this.filterTghz.length > 0 ? `规范 ${this.tghzShortName(this.filterTghz)}` : '规范级别 ▾')
@@ -973,6 +1132,12 @@ export struct CharListPage {
           .rowsGap(0)
           .border({ width: { left: 1, top: 1 }, color: AppConstants.COLOR_HAIRLINE })
           .scrollBar(BarState.Off)
+          .onScroll((xOffset: number, yOffset: number) => {
+            this.onListScroll(yOffset);
+          })
+          .onReachStart(() => {
+            this.onListReachStart();
+          })
           .layoutWeight(1)
           .width(this.listW())
         }
