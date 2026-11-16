@@ -1,0 +1,134 @@
+[
+ {
+  "char": "冊",
+  "codepoint": "U+518A",
+  "pinyin": "cè",
+  "bopomofo": "",
+  "strokeCount": 5,
+  "radical": "肉",
+  "cnRoles": [
+   "variant"
+  ],
+  "twRoles": [
+   "standard-common"
+  ],
+  "twVariantMember": 1,
+  "charsets": [
+   "big5-2003-common",
+   "big5-2003-full",
+   "big5e-2002"
+  ],
+  "simplifiedCn": [
+   "册"
+  ],
+  "simplifiedTw": [
+   "册"
+  ],
+  "hasGloss": 0
+ },
+ {
+  "char": "為",
+  "codepoint": "U+70BA",
+  "pinyin": "wèi",
+  "bopomofo": "ㄨㄟˊ/ㄨㄟˋ",
+  "strokeCount": 12,
+  "radical": "爪",
+  "cnRoles": [
+   "alias"
+  ],
+  "twRoles": [
+   "standard-common"
+  ],
+  "twVariantMember": 1,
+  "charsets": [
+   "big5-2003-common",
+   "big5-2003-full",
+   "big5e-2002"
+  ],
+  "simplifiedCn": [
+   "为"
+  ],
+  "simplifiedTw": [
+   "为"
+  ],
+  "hasGloss": 1
+ },
+ {
+  "char": "爲",
+  "codepoint": "U+7232",
+  "pinyin": "wèi",
+  "bopomofo": "",
+  "strokeCount": 12,
+  "radical": "爪",
+  "cnRoles": [
+   "trad"
+  ],
+  "twRoles": [],
+  "twVariantMember": 0,
+  "charsets": [
+   "big5e-2002",
+   "gbz-40637-2021"
+  ],
+  "simplifiedCn": [
+   "为"
+  ],
+  "simplifiedTw": [],
+  "hasGloss": 1
+ },
+ {
+  "char": "眾",
+  "codepoint": "U+773E",
+  "pinyin": "zhòng",
+  "bopomofo": "",
+  "strokeCount": 11,
+  "radical": "目",
+  "cnRoles": [
+   "variant"
+  ],
+  "twRoles": [
+   "standard-common"
+  ],
+  "twVariantMember": 1,
+  "charsets": [
+   "big5-2003-common",
+   "big5-2003-full",
+   "big5e-2002"
+  ],
+  "simplifiedCn": [
+   "众"
+  ],
+  "simplifiedTw": [
+   "众"
+  ],
+  "hasGloss": 0
+ },
+ {
+  "char": "祇",
+  "codepoint": "U+7947",
+  "pinyin": "qí",
+  "bopomofo": "ㄑㄧˊ/ㄓ",
+  "strokeCount": 8,
+  "radical": "礻",
+  "cnRoles": [
+   "trad"
+  ],
+  "twRoles": [
+   "standard-common"
+  ],
+  "twVariantMember": 1,
+  "charsets": [
+   "big5-2003-common",
+   "big5-2003-full",
+   "big5e-2002",
+   "gbz-40637-2021"
+  ],
+  "simplifiedCn": [
+   "只"
+  ],
+  "simplifiedTw": [
+   "只",
+   "祇"
+  ],
+  "hasGloss": 1
+ }
+]
