@@ -584,17 +584,19 @@ export struct CharDetailPage {
         .margin({ bottom: 10 })
       Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Center }) {
         ForEach(this.words, (word: string) => {
-          Text(word)
-            .fontSize(16)
-            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-            .height(34)
-            .lineHeight(34)
-            .textAlign(TextAlign.Center)
-            .padding({ left: 12, right: 12 })
-            .margin({ right: 8, bottom: 8 })
-            .borderRadius(8)
-            .backgroundColor(AppConstants.COLOR_PAGE_BG)
-            .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+          Row() {
+            Text(word)
+              .fontSize(16)
+              .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+              .textAlign(TextAlign.Center)
+          }
+          .height(34)
+          .alignItems(VerticalAlign.Center)
+          .padding({ left: 12, right: 12 })
+          .margin({ right: 8, bottom: 8 })
+          .borderRadius(8)
+          .backgroundColor(AppConstants.COLOR_PAGE_BG)
+          .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
         }, (word: string) => word)
       }
       .width('100%')
@@ -663,11 +665,10 @@ export struct CharDetailPage {
             .fontColor(this.tab === 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
             .textAlign(TextAlign.Center)
             .width('100%')
-            .height(34)
-            .lineHeight(34)
         }
         .layoutWeight(1)
         .height(34)
+        .alignItems(VerticalAlign.Center)
         .borderRadius(8)
         .backgroundColor(this.tab === 0 ? AppConstants.COLOR_INK : Color.Transparent)
         .onClick(() => this.switchTab(0))
@@ -679,11 +680,10 @@ export struct CharDetailPage {
             .fontColor(this.tab === 1 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
             .textAlign(TextAlign.Center)
             .width('100%')
-            .height(34)
-            .lineHeight(34)
         }
         .layoutWeight(1)
         .height(34)
+        .alignItems(VerticalAlign.Center)
         .borderRadius(8)
         .backgroundColor(this.tab === 1 ? AppConstants.COLOR_INK : Color.Transparent)
         .onClick(() => this.switchTab(1))
@@ -781,27 +781,25 @@ export struct CharDetailPage {
         .margin({ right: 8 })
 
       ForEach(AppConstants.ANIM_SPEED_LEVELS, (value: number) => {
-        Row() {
-          Text(`${value}×`)
-            .fontSize(13)
-            .fontColor(this.speed === value ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            .textAlign(TextAlign.Center)
-            .width('100%')
-            .height(32)
-            .lineHeight(32)
-        }
-        .layoutWeight(1)
-        .height(32)
-        .borderRadius(8)
-        .backgroundColor(this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-        .border({
-          width: 1,
-          color: this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
-        })
-        .margin({ left: 6 })
-        .onClick(() => {
-          this.changeSpeed(value);
-        })
+        // 用 Button 而不是 Text：Button 的文字水平/垂直都天然居中，
+        // Text 在权重分配的容器里会按内容宽布局，textAlign 不生效。
+        Button(`${value}×`)
+          .type(ButtonType.Normal)
+          .fontSize(13)
+          .fontColor(this.speed === value ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+          .height(32)
+          .layoutWeight(1)
+          .padding(0)
+          .borderRadius(8)
+          .backgroundColor(this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .border({
+            width: 1,
+            color: this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+          })
+          .margin({ left: 6 })
+          .onClick(() => {
+            this.changeSpeed(value);
+          })
       }, (value: number) => `${value}`)
     }
     .width('100%')
