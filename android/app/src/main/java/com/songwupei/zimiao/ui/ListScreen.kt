@@ -58,6 +58,8 @@ data class Facets(
     val radicalCounts: Map<String, Int> = emptyMap(),
     val tghzCounts: Map<String, Int> = emptyMap(),
     val variantCounts: Map<String, Int> = emptyMap(),
+    val strokeCounts: Map<Int, Int> = emptyMap(),
+    val strokeChoices: List<Int> = emptyList(),
 )
 
 data class ListUi(
@@ -86,6 +88,7 @@ fun ListScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
     var filterTghz by remember { mutableStateOf("") }
     var filterVariant by remember { mutableStateOf("") }
     var sheetMode by remember { mutableStateOf("") }
+    var jumpStroke by remember { mutableStateOf<Int?>(null) }
     var radicalKeyword by remember { mutableStateOf("") }
     var showSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -170,6 +173,11 @@ fun ListScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     item {
+                        FilterChip("笔画 ▾", false) {
+                            sheetMode = "stroke"; showSheet = true
+                        }
+                    }
+                    item {
                         FilterChip(
                             if (filterRadical.isEmpty()) "部首 ▾" else "部首 ${base.labels[filterRadical] ?: filterRadical}",
                             filterRadical.isNotEmpty(),
@@ -220,7 +228,10 @@ fun ListScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                         fontSize = 15.sp, color = p.textSecondary,
                         modifier = Modifier.align(Alignment.Center),
                     )
-                    else -> SectionList(ui.sections, listState, vm) { vm.openDetail(it) }
+                    else -> SectionList(
+                        ui.sections, listState, vm, jumpStroke,
+                        onJumpDone = { jumpStroke = null },
+                    ) { vm.openDetail(it) }
                 }
             }
         }
@@ -251,6 +262,7 @@ fun ListScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                 onPickRadical = { filterRadical = it; showSheet = false },
                 onPickTghz = { filterTghz = it; showSheet = false },
                 onPickVariant = { filterVariant = it; showSheet = false },
+                onPickStroke = { jumpStroke = it; showSheet = false },
             )
         }
     }
@@ -364,6 +376,7 @@ private fun computeList(
     val radicalCounter = HashMap<String, Int>()
     val tghzCounter = HashMap<String, Int>()
     val variantCounter = HashMap<String, Int>()
+    val strokeCounter = HashMap<Int, Int>()
 
     val filtered = ArrayList<String>()
     for (ch in base.sorted) {
@@ -384,6 +397,10 @@ private fun computeList(
         }
         if (passRadical && passTghz && passKeyword) {
             for (role in roles) variantCounter[role] = (variantCounter[role] ?: 0) + 1
+        }
+        if (passRadical && passTghz && passVariant && passKeyword) {
+            val s = strokeOf(vm, ch)
+            strokeCounter[s] = (strokeCounter[s] ?: 0) + 1
         }
         if (passRadical && passTghz && passVariant && passKeyword) filtered.add(ch)
     }
@@ -433,7 +450,10 @@ private fun computeList(
     return ListUi(
         sections = sections,
         chips = chips,
-        facets = Facets(radicals, radicalCounter, tghzCounter, variantCounter),
+        facets = Facets(
+            radicals, radicalCounter, tghzCounter, variantCounter,
+            strokeCounter, strokeCounter.keys.sorted(),
+        ),
         total = base.sorted.size,
         shown = filtered.size,
     )
@@ -546,6 +566,8 @@ private fun SectionList(
     sections: List<StrokeSection>,
     state: androidx.compose.foundation.lazy.LazyListState,
     vm: AppViewModel,
+    jumpStroke: Int?,
+    onJumpDone: () -> Unit,
     onClick: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -555,6 +577,19 @@ private fun SectionList(
         val cell = minOf(avail.value / columns, 68f).dp
         val font = (cell.value * 30f / 56f).coerceIn(20f, 34f).sp
         val gridWidth = cell * columns.toFloat()
+
+        // 笔画定位：算出该段在 LazyColumn 里的 item 下标再滚过去
+        androidx.compose.runtime.LaunchedEffect(jumpStroke, sections, columns) {
+            val targetStroke = jumpStroke ?: return@LaunchedEffect
+            var index = 0
+            var target = -1
+            for (sec in sections) {
+                if (sec.stroke == targetStroke) { target = index; break }
+                index += 1 + (sec.chars.size + columns - 1) / columns
+            }
+            if (target >= 0) state.animateScrollToItem(target)
+            onJumpDone()
+        }
 
         LazyColumn(
             state = state,
@@ -670,11 +705,13 @@ private fun SheetContent(
     onPickRadical: (String) -> Unit,
     onPickTghz: (String) -> Unit,
     onPickVariant: (String) -> Unit,
+    onPickStroke: (Int) -> Unit,
 ) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Text(
             when (mode) {
+                "stroke" -> "按笔画定位"
                 "radical" -> "按部首"
                 "tghz" -> "按规范级别"
                 else -> "按字形"
@@ -706,6 +743,13 @@ private fun SheetContent(
         }
         LazyColumn(Modifier.fillMaxWidth().height(420.dp)) {
             when (mode) {
+                "stroke" -> items(facets.strokeChoices) { n ->
+                    SheetRow(
+                        title = "${cnNumber(n)}画",
+                        count = facets.strokeCounts[n] ?: 0,
+                        selected = false,
+                    ) { onPickStroke(n) }
+                }
                 "radical" -> items(filteredRadicals) { main ->
                     SheetRow(
                         title = labels[main] ?: main,
