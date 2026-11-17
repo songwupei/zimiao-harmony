@@ -305,6 +305,37 @@
 
 ---
 
+## 一之十二、1.4.1 双端出包（2026-11-17）
+
+**口径**：1.4.0 未上传（线上仍 1.0.2）。1.4.1 是列表改版 + 详情页收口，鸿蒙与
+安卓首次同号：鸿蒙 versionCode **1004001**、安卓 **1004101**（applicationId 不同，
+可并存）。数据未变（`dataVersion` 2026-11-16）。归档：鸿蒙在 `releases/1.4.1/`
+根目录，安卓在 `releases/1.4.1/android/`。
+
+- [x] 版本：`AppScope/app.json5` 1.4.1/1004001；安卓 build.gradle.kts 1.4.1/1004101；
+      `shared/version.json` 两端同号并指向 1.4.1 产物（commit `07ff047`）
+- [x] 鸿蒙市场包（发布证书/Profile，`bin/release.sh zimiao market --force`，
+      git `07ff047`、dirty=false）：
+      `字苗-1.4.1.hap` 37,802,564 B sha256 `77be7c11…`；
+      `字苗-1.4.1.app` 15,726,836 B sha256 `64dedd81…`；无 INTERNET 权限
+- [x] 安卓 release（`android/build.sh release`，git `fd4f8bb`）：
+      `字苗-1.4.1.android.apk` 20,804,548 B sha256 `e1748442…`；
+      debug keystore 签名；仅 AndroidX 的 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+- [x] 商店文案：`store/listing.md` 版本 1.4.1 + 1.4.1 更新段；
+      `store/新版本特性-1.4.1.md`（一句话/增量/累计/简洁四版）
+- [x] 离线校验：`check-android-sync --release`（两端版本+数据 370 文件一致）、
+      `verify-data` / `test-scorer` / `test-layout` / `test-variant` /
+      `test-anim` / `test-history` 全过；`store-check` 无硬伤
+- [x] 构建脚本适配只读 `$HOME`：`android/build.sh` 支持
+      `ZIMIAO_GRADLE_USER_HOME` / `ZIMIAO_ANDROID_USER_HOME`（沙箱里缓存整份拷到
+      `apps/zimiao/.gradle-home`、`.android-home`）
+- [ ] AGC 提审：线上 1.0.2 → 1.4.1，更新说明用**累计版**
+      （`store/新版本特性-1.4.1.md`），上传 `releases/1.4.1/字苗-1.4.1.app`
+- [ ] 设备回归：鸿蒙真机装 1.4.1，复验分段列表滚动定位、详情页顶部练习/描红入口
+- [ ] 安卓手感：vsync 动画与整理后的详情页在真机确认（模拟器已过）
+
+---
+
 ## Android 分支（2026-11-16）—— 可装测试包
 
 **口径**：鸿蒙 1.4.0 平移成 Android 版（Kotlin + Jetpack Compose），
