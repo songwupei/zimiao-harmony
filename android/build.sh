@@ -37,8 +37,10 @@ node "$ROOT/tools/check-android-sync.mjs"
 
 export ANDROID_HOME="$SDK"
 # 固定到用户目录：debug keystore 不随仓库搬家而重新生成（签名稳定）
-export ANDROID_USER_HOME="$HOME/.android"
-export GRADLE_USER_HOME="$TOOLS/.gradle-home"
+# 只读 $HOME 的沙箱/CI 可以用 ZIMIAO_ANDROID_USER_HOME、ZIMIAO_GRADLE_USER_HOME
+# 指到可写目录（缓存整份拷过去即可，路径布局不变）。
+export ANDROID_USER_HOME="${ZIMIAO_ANDROID_USER_HOME:-$HOME/.android}"
+export GRADLE_USER_HOME="${ZIMIAO_GRADLE_USER_HOME:-$TOOLS/.gradle-home}"
 export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
 
 MODE="${1:-debug}"
