@@ -1,6 +1,6 @@
 # 字苗 · Android 版
 
-鸿蒙 1.4.0 的 Android 移植（Kotlin + Jetpack Compose）。与鸿蒙版：
+鸿蒙 1.4.1 的 Android 移植（Kotlin + Jetpack Compose）。与鸿蒙版：
 
 - 应用名：字苗
 - **applicationId**：`com.songwupei.zimiao.android`（可与鸿蒙版并存）
@@ -12,20 +12,30 @@
 ```bash
 cd ~/harmony/apps/zimiao/source/android
 ./build.sh debug      # 或 release
-# 产物：dist/字苗-1.4.0.android.apk（debug 签名）
+# 产物：dist/字苗-1.4.1.android.apk（release 也用 debug 签名）
 ```
 
 工具链复用咿呀毅芽那套（`~/harmony/apps/yiyayiya/.android-sdk`、`.gradle-dist`、
 `.gradle-home`），不额外下载 SDK/Gradle。要求 JDK 17。
 
+`$HOME` 只读的沙箱/CI 里，先把缓存整份拷到可写目录，再用两个环境变量指过去
+（默认行为不变）：
+
+```bash
+cp -a ~/harmony/apps/yiyayiya/.gradle-home ~/harmony/apps/zimiao/.gradle-home
+cp -a ~/.android ~/harmony/apps/zimiao/.android-home
+ZIMIAO_GRADLE_USER_HOME=~/harmony/apps/zimiao/.gradle-home \
+ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
+```
+
 本工程已并入鸿蒙仓库（单仓双端）：`source/android/`，与 `entry/` 同一个 git。
 
-## 已实现（对齐鸿蒙 1.4.0）
+## 已实现（对齐鸿蒙 1.4.1）
 
 | 模块 | 说明 |
 |---|---|
 | 字库 | 三档 9,574 / 27,506 / 70,226；70,226 外 49 个繁体补字（列表共 70,275）；分片 LRU |
-| 列表 | 汉字 / 拼音 / 批量查字；浏览 / 笔画 / 部首三模式；部首·笔画·规范级别·字形四类筛选（faceted）；繁/正/异/台角标；滚动收起「字苗」；简繁提示 |
+| 列表 | 汉字 / 拼音 / 批量查字；1–48 画分段长列表（段头吸顶、段内按部首聚集、顶部笔画定位）；部首·笔画·规范级别·字形四类筛选（faceted）；繁/正/异/台角标；滚动收起「字苗」；简繁提示 |
 | 详情 | 田字格 + 逐笔动画（0.5×–2×，上一笔/下一笔/播放/重置）；字形卡；字义/组词/名句；无分笔字的整字描红态 |
 | 练习 | 整字或逐笔提交、v2 结构评分（`StrokeScorer` 逐行移植）、回退、看示范、涂画提示 |
 | 描红 | 整字淡淡垫底 + 墨迹，清除重来 |
