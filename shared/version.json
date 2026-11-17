@@ -7,8 +7,8 @@
       "artifact": "releases/1.4.0/字苗-1.4.0.app"
     },
     "android": {
-      "versionCode": 1004100,
-      "build": 0,
+      "versionCode": 1004101,
+      "build": 1,
       "artifact": "android/dist/字苗-1.4.0.android.apk",
       "versionName": "1.4.1"
     }

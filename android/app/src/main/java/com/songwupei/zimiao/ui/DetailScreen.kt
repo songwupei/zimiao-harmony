@@ -260,6 +260,7 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
                                     onPlay = ::play, onReset = ::reset,
                                     onSpeed = { speed = it; vm.updateSpeed(it) },
                                 )
+                                PracticeButton(onClick = { vm.openPractice(char) })
                                 if (hasExtras) Meaning(vm, char, gloss, words, poems, chips, variantSummary, variantNote)
                             }
                         }
@@ -300,6 +301,7 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
                                         onPlay = ::play, onReset = ::reset,
                                         onSpeed = { speed = it; vm.updateSpeed(it) },
                                     )
+                                    PracticeButton(onClick = { vm.openPractice(char) })
                                     if (noStrokes) {
                                         Text(
                                             "共 $strokeCount 画，暂无分笔笔顺；可以点右上角「描红」照着写。",
@@ -476,6 +478,22 @@ private fun Controls(
     }
 }
 
+/** 底部主入口：和鸿蒙一致，练习按钮常驻在笔顺控制下方 */
+@Composable
+private fun PracticeButton(onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Box(
+        Modifier.fillMaxWidth()
+            .padding(top = 4.dp, bottom = 12.dp)
+            .border(1.5.dp, p.ink, RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 13.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("开始练习", fontSize = 16.sp, color = p.ink)
+    }
+}
+
 @Composable
 private fun ActionText(label: String, enabled: Boolean, onClick: () -> Unit) {
     val p = LocalPalette.current
@@ -502,7 +520,8 @@ private fun Meaning(
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(bottom = 24.dp)) {
         if (chips.size > 1 || variantSummary.isNotEmpty() || variantNote.isNotEmpty()) {
-            Section("字形")
+            val regionName = if (vm.region == "tw") "台湾" else "大陆"
+            Section("字形 · $regionName")
             ZCard {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     chips.forEach { chip ->

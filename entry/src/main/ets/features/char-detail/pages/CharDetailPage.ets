@@ -546,6 +546,15 @@ export struct CharDetailPage {
           .margin({ bottom: 8 })
       }
 
+      // 画数：与安卓信息行对齐，字义页也能直接看到
+      if (this.total() > 0) {
+        Text(`${this.total()} 画`)
+          .fontSize(13)
+          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .width('100%')
+          .margin({ bottom: 8 })
+      }
+
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -650,6 +659,29 @@ export struct CharDetailPage {
     .borderRadius(12)
     .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
     .margin({ bottom: 12 })
+  }
+
+  /** 顶栏右侧：练习 / 描红（与安卓一致） */
+  @Builder
+  headerMenus() {
+    Row() {
+      Text('练习')
+        .fontSize(14)
+        .fontColor(AppConstants.COLOR_VERMILION)
+        .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+        .onClick(() => {
+          this.navStack.pushPathByName('Practice', new CharRouteParam(this.char));
+        })
+      if (this.loaded) {
+        Text('描红')
+          .fontSize(14)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+          .onClick(() => {
+            this.navStack.pushPathByName('Trace', new CharRouteParam(this.char));
+          })
+      }
+    }
   }
 
   /** 手机端「笔顺 / 字义」分段开关 */
@@ -1072,6 +1104,7 @@ export struct CharDetailPage {
       .height('100%')
     }
     .title(this.char)
+    .menus(this.headerMenus())
     .backgroundColor(AppConstants.COLOR_PAGE_BG)
   }
 }
