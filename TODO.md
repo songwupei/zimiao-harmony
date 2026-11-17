@@ -319,6 +319,9 @@ applicationId `com.songwupei.zimiao.android`，产物 `字苗-<版本>.android.a
 - [x] 整字描红、查字记录与 CSV/TXT/STD-001 JSON 导入导出、设置、关于/隐私浮窗
 - [x] Android 12 模拟器回归：三档字数、`三` 动画、练习一笔通过、描红、记录、深色、台湾角标
 - [x] `StrokeScorerTest` 9 项断言通过
+- [x] 单仓双端：`android/` 并入本仓库；`shared/version.json`、`shared/feature-matrix.md`、`shared/data.sha256`；`tools/check-android-sync.mjs` 构建前校验
+- [x] 列表改版：去掉浏览/笔画/部首三模式，改 1–48 画分段长列表（吸顶段头、段内部首聚集、部首只做筛选面板）
+- [x] 动画：vsync 帧时钟（withFrameNanos + 兜底）+ 复用路径缓冲
 - [x] 平板/横屏列表分栏（左 300dp 字表 + 右详情/空态，1080dp 模拟器实测）
 - [x] 自适应图标（`mipmap-anydpi-v26`）
 - [x] 导出 CSV/JSON 落盘、清空后导入恢复（模拟器实测）
