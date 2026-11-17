@@ -63,7 +63,8 @@ const avName = /versionName\s*=\s*"([^"]+)"/.exec(gradle)?.[1];
 const avCode = Number(/versionCode\s*=\s*(\d+)/.exec(gradle)?.[1]);
 
 if (hvName !== version.versionName) bad(`鸿蒙 versionName=${hvName}，shared=${version.versionName}`);
-if (avName !== version.versionName) bad(`Android versionName=${avName}，shared=${version.versionName}`);
+const androidVersionName = version.platforms.android.versionName || version.versionName;
+if (avName !== androidVersionName) bad(`Android versionName=${avName}，期望=${androidVersionName}`);
 if (args.has('--release')) {
   if (hvCode !== version.platforms.harmony.versionCode) {
     bad(`鸿蒙 versionCode=${hvCode}，shared=${version.platforms.harmony.versionCode}`);
@@ -109,4 +110,4 @@ if (failed > 0) {
   console.error(`同步校验失败：${failed} 项`);
   process.exit(1);
 }
-console.log(`✓ 版本：${version.versionName}（鸿蒙 ${hvCode} / Android ${avCode}）`);
+console.log(`✓ 版本：鸿蒙 ${version.versionName}/${hvCode} · Android ${androidVersionName}/${avCode}`);
