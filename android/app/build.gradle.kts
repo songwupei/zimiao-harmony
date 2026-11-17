@@ -14,7 +14,7 @@ android {
         applicationId = "com.songwupei.zimiao.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1004023
+        versionCode = 1004026
         versionName = "1.4.0"
     }
 

@@ -70,10 +70,9 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
     var words by remember(char) { mutableStateOf<List<String>>(emptyList()) }
     var poems by remember(char) { mutableStateOf<List<PoemLine>>(emptyList()) }
     var chips by remember(char) { mutableStateOf<List<VariantChip>>(emptyList()) }
-    var conflict by remember(char) { mutableStateOf("") }
-    var twShared by remember(char) { mutableStateOf(false) }
-    var twVariantMember by remember(char) { mutableStateOf(false) }
     var twOnlyNoStandard by remember(char) { mutableStateOf(false) }
+    var variantSummary by remember(char) { mutableStateOf("") }
+    var variantNote by remember(char) { mutableStateOf("") }
     var tradOnly by remember(char) { mutableStateOf(false) }
     var traditionalOf by remember(char) { mutableStateOf("") }
     var tradForms by remember(char) { mutableStateOf<List<String>>(emptyList()) }
@@ -124,12 +123,41 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
         val region = vm.region
         chips = vm.variants.chips(char, region)
         val view = vm.variants.view(char, region)
-        conflict = view?.conflict ?: ""
-        twShared = view?.twShared ?: false
         val item = vm.variants.traditionalOf(char)
         if (item != null) {
-            twVariantMember = item.twVariantMember
-            twOnlyNoStandard = item.simplifiedCn.isEmpty() && item.twRoles.isNotEmpty()
+            // 只有“这个字形本身不是规范字、又只属于台湾标准”时才提示；
+            // 尸 这类规范字不再误报“无大陆规范字”。
+            twOnlyNoStandard = item.simplifiedCn.isEmpty() && item.twRoles.isNotEmpty() &&
+                (view == null || char != view.standard)
+        }
+        if (view == null) {
+            variantSummary = if (twOnlyNoStandard) "台湾标准字，无大陆规范字" else ""
+            variantNote = ""
+        } else {
+            val trad = view.cnTrad.map { it.char }
+            val tw = view.twStandard.map { it.char }
+                .sortedBy { if (it == view.standard) 0 else 1 }
+            variantSummary = buildString {
+                append("大陆：").append(view.standard)
+                if (trad.isNotEmpty()) append("（繁体 ").append(trad.joinToString("、")).append("）")
+                append("｜台湾：").append(if (tw.isEmpty()) "—" else tw.joinToString("、"))
+            }
+            val noteText = when (view.conflict) {
+                "glyph_diff" -> "两岸写法略有不同。"
+                "classification_diff" -> {
+                    val overlap = view.cnVariants.map { it.char }.filter { it in tw }
+                    if (overlap.isNotEmpty()) "${overlap.joinToString("、")} 在大陆算异体，在台湾算标准字。"
+                    else "两岸对字形的分类不同。"
+                }
+                "trad_variant_diff" -> "两岸对繁体/异体的归类不同。"
+                "partial" -> "两岸只是部分对应。"
+                "tw_only" -> "这是台湾标准字，大陆规范字表里没有对应字。"
+                "cn_only" -> "这是大陆规范字，台湾没有对应标准字。"
+                else -> ""
+            }
+            variantNote = if (view.twShared) {
+                if (noteText.isEmpty()) "两岸通用。" else "$noteText 两岸通用。"
+            } else noteText
         }
         tradOnly = vm.variants.isTraditionalOnly(char)
         if (tradOnly) traditionalOf = vm.variants.legacySimplifiedForm(char)
@@ -232,7 +260,7 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
                                     onPlay = ::play, onReset = ::reset,
                                     onSpeed = { speed = it; vm.updateSpeed(it) },
                                 )
-                                if (hasExtras) Meaning(vm, char, gloss, words, poems, chips, conflict, twShared, twVariantMember, twOnlyNoStandard)
+                                if (hasExtras) Meaning(vm, char, gloss, words, poems, chips, variantSummary, variantNote)
                             }
                         }
                     } else {
@@ -251,7 +279,7 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
                                     Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                                         .padding(horizontal = 20.dp),
                                 ) {
-                                    Meaning(vm, char, gloss, words, poems, chips, conflict, twShared, twVariantMember, twOnlyNoStandard)
+                                    Meaning(vm, char, gloss, words, poems, chips, variantSummary, variantNote)
                                 }
                             } else {
                                 BoardSection(
@@ -468,14 +496,12 @@ private fun Meaning(
     words: List<String>,
     poems: List<PoemLine>,
     chips: List<VariantChip>,
-    conflict: String,
-    twShared: Boolean,
-    twVariantMember: Boolean,
-    twOnlyNoStandard: Boolean,
+    variantSummary: String,
+    variantNote: String,
 ) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(bottom = 24.dp)) {
-        if (chips.size > 1 || twOnlyNoStandard) {
+        if (chips.size > 1 || variantSummary.isNotEmpty() || variantNote.isNotEmpty()) {
             Section("字形")
             ZCard {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -494,18 +520,17 @@ private fun Meaning(
                         }
                     }
                 }
-                val note = conflictText(conflict)
-                if (note.isNotEmpty()) {
-                    Text(note, fontSize = 12.sp, color = p.textSecondary, modifier = Modifier.padding(top = 8.dp))
+                if (variantSummary.isNotEmpty()) {
+                    Text(
+                        variantSummary, fontSize = 13.sp, color = p.textPrimary,
+                        lineHeight = 20.sp, modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
-                if (twShared) {
-                    Text("两岸通用", fontSize = 12.sp, color = p.textSecondary, modifier = Modifier.padding(top = 4.dp))
-                }
-                if (twVariantMember) {
-                    Text("台湾异体", fontSize = 12.sp, color = p.textSecondary, modifier = Modifier.padding(top = 4.dp))
-                }
-                if (twOnlyNoStandard) {
-                    Text("台湾标准字，无大陆规范字", fontSize = 12.sp, color = p.textSecondary, modifier = Modifier.padding(top = 4.dp))
+                if (variantNote.isNotEmpty()) {
+                    Text(
+                        variantNote, fontSize = 12.sp, color = p.textSecondary,
+                        lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
             }
         }
@@ -564,12 +589,3 @@ private fun ZCard(content: @Composable () -> Unit) {
     ) { content() }
 }
 
-private fun conflictText(conflict: String): String = when (conflict) {
-    "glyph_diff" -> "两岸字形不同"
-    "classification_diff" -> "两岸分类不同"
-    "trad_variant_diff" -> "繁体/异体归类不同"
-    "partial" -> "部分对应"
-    "tw_only" -> "仅台湾标准字"
-    "cn_only" -> "仅大陆规范字"
-    else -> ""
-}
