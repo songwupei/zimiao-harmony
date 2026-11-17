@@ -582,7 +582,7 @@ export struct CharDetailPage {
         .fontSize(13)
         .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
         .margin({ bottom: 10 })
-      Flex({ wrap: FlexWrap.Wrap }) {
+      Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Center }) {
         ForEach(this.words, (word: string) => {
           Text(word)
             .fontSize(16)
@@ -654,28 +654,39 @@ export struct CharDetailPage {
   tabBar() {
     Row() {
       Row() {
-        Text('笔顺')
-          .fontSize(14)
-          .fontWeight(this.tab === 0 ? FontWeight.Medium : FontWeight.Normal)
-          .fontColor(this.tab === 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
-          .textAlign(TextAlign.Center)
-          .height(34)
-          .lineHeight(34)
-          .layoutWeight(1)
-          .borderRadius(8)
-          .backgroundColor(this.tab === 0 ? AppConstants.COLOR_INK : Color.Transparent)
-          .onClick(() => this.switchTab(0))
-        Text('字义')
-          .fontSize(14)
-          .fontWeight(this.tab === 1 ? FontWeight.Medium : FontWeight.Normal)
-          .fontColor(this.tab === 1 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
-          .textAlign(TextAlign.Center)
-          .height(34)
-          .lineHeight(34)
-          .layoutWeight(1)
-          .borderRadius(8)
-          .backgroundColor(this.tab === 1 ? AppConstants.COLOR_INK : Color.Transparent)
-          .onClick(() => this.switchTab(1))
+        // Text 自己带 layoutWeight 时内容区不一定撑满，textAlign 会失效；
+        // 用 Row 占权重、Text 宽 100% 才能真正居中。
+        Row() {
+          Text('笔顺')
+            .fontSize(14)
+            .fontWeight(this.tab === 0 ? FontWeight.Medium : FontWeight.Normal)
+            .fontColor(this.tab === 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .height(34)
+            .lineHeight(34)
+        }
+        .layoutWeight(1)
+        .height(34)
+        .borderRadius(8)
+        .backgroundColor(this.tab === 0 ? AppConstants.COLOR_INK : Color.Transparent)
+        .onClick(() => this.switchTab(0))
+
+        Row() {
+          Text('字义')
+            .fontSize(14)
+            .fontWeight(this.tab === 1 ? FontWeight.Medium : FontWeight.Normal)
+            .fontColor(this.tab === 1 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .height(34)
+            .lineHeight(34)
+        }
+        .layoutWeight(1)
+        .height(34)
+        .borderRadius(8)
+        .backgroundColor(this.tab === 1 ? AppConstants.COLOR_INK : Color.Transparent)
+        .onClick(() => this.switchTab(1))
       }
       .width('100%')
       .padding(3)
@@ -770,23 +781,27 @@ export struct CharDetailPage {
         .margin({ right: 8 })
 
       ForEach(AppConstants.ANIM_SPEED_LEVELS, (value: number) => {
-        Text(`${value}×`)
-          .fontSize(13)
-          .fontColor(this.speed === value ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-          .textAlign(TextAlign.Center)
-          .height(32)
-          .lineHeight(32)
-          .layoutWeight(1)
-          .borderRadius(8)
-          .backgroundColor(this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-          .border({
-            width: 1,
-            color: this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
-          })
-          .margin({ left: 6 })
-          .onClick(() => {
-            this.changeSpeed(value);
-          })
+        Row() {
+          Text(`${value}×`)
+            .fontSize(13)
+            .fontColor(this.speed === value ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .height(32)
+            .lineHeight(32)
+        }
+        .layoutWeight(1)
+        .height(32)
+        .borderRadius(8)
+        .backgroundColor(this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+        .border({
+          width: 1,
+          color: this.speed === value ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
+        })
+        .margin({ left: 6 })
+        .onClick(() => {
+          this.changeSpeed(value);
+        })
       }, (value: number) => `${value}`)
     }
     .width('100%')

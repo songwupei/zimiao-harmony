@@ -453,8 +453,11 @@ export struct CharListPage {
       idx.push(i);
     }
     idx.sort((ia: number, ib: number) => {
-      const sa: number = this.counts[ia];
-      const sb: number = this.counts[ib];
+      const ra: number = this.counts[ia];
+      const rb: number = this.counts[ib];
+      // 0 画 = 笔画未知的补遗字，排到最后，不要顶在最前面
+      const sa: number = ra === 0 ? 999 : ra;
+      const sb: number = rb === 0 ? 999 : rb;
       if (sa !== sb) {
         return sa - sb;
       }
@@ -525,27 +528,61 @@ export struct CharListPage {
     if (sec.stroke < 0) {
       return '批量查字';
     }
+    if (sec.stroke === 0) {
+      return `补遗 · ${sec.chars.length} 字`;
+    }
     return `${this.cnNumber(sec.stroke)}画 · ${sec.chars.length} 字`;
   }
 
   /** 联动重算筛选面板的候选与计数，并重建分段列表 */
   private applyFilter(): void {
     const kwRaw: string = this.keyword.trim();
-    const py: string = normalizeSearch(kwRaw);
-    const byPinyin: boolean = isAsciiLetters(kwRaw);
     const han: string[] = splitHanChars(kwRaw);
-    const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
+    const batch: boolean = han.length >= 2;
     const loader: StrokeDataLoader = StrokeDataLoader.get();
 
-    // 批量查字：按输入顺序排，不参与筛选
-    if (this.isBatchMode()) {
-      const list: string[] = [];
-      for (const ch of this.batchOrder) {
-        if (this.metaOf(ch) !== undefined) {
-          list.push(ch);
+    // 单字简繁提示：只在非批量、非拼音、确实有对字形时出现
+    this.variantFamily = [];
+    this.variantChips = [];
+    if (!batch && !isAsciiLetters(kwRaw) && han.length === 1) {
+      const store: VariantStore = VariantStore.get();
+      if (store.hasNewData()) {
+        const index = store.getIndex();
+        if (index !== undefined) {
+          this.variantChips = index.chips(han[0], RegionSettings.cachedRegion());
+        }
+      } else {
+        const family: string[] = VariantLoader.get().family(han[0]);
+        if (family.length > 1) {
+          this.variantFamily = family;
         }
       }
+    }
+
+    // 批量查字：按输入顺序精确查，不叠加筛选，也不受搜索词整体匹配影响
+    if (batch) {
+      this.enterBatch(han);
+      this.filterRadical = '';
+      this.filterTghz = '';
+      this.filterVariant = '';
+      const list: string[] = [];
+      const missing: string[] = [];
+      for (const ch of this.batchOrder) {
+        const meta: CharMeta | undefined = loader.getMeta(ch);
+        // 扩展包关掉后元数据还在内存里，但当前级别不能把它算作已收录
+        if (loader.getCharTier(ch) > loader.getTier()) {
+          missing.push(ch);
+          continue;
+        }
+        if (meta === undefined && !loader.hasStrokeData(ch)) {
+          missing.push(ch);
+          continue;
+        }
+        list.push(ch);
+      }
+      this.batchMissing = missing;
       this.shownCount = list.length;
+      this.updateBatchInfo(han.length, list.length, missing);
       this.sections = [new ListSection(-1, list, this.makeRows(list))];
       this.radicalList = [];
       this.strokeChoices = [];
@@ -554,6 +591,11 @@ export struct CharListPage {
       this.variantCounts = new Map();
       return;
     }
+
+    this.leaveBatch();
+    const py: string = normalizeSearch(kwRaw);
+    const byPinyin: boolean = isAsciiLetters(kwRaw);
+    const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
 
     const radicalCounter: Map<string, number> = new Map();
     const formCounter: Map<string, Map<string, number>> = new Map();
@@ -579,7 +621,9 @@ export struct CharListPage {
       if (passRadical && passTghz && passVariant && passKeyword) {
         filtered.push(ch);
         filteredStrokes.push(strokes);
-        strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
+        if (strokes > 0) {
+          strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
+        }
       }
       if (passTghz && passVariant && passKeyword && main.length > 0) {
         radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
@@ -1034,7 +1078,7 @@ export struct CharListPage {
                       }, (ch: string) => `${sec.stroke}-${ch}`)
                     }
                     .width(this.rowWidth())
-                    .justifyContent(FlexAlign.Center)
+                    .justifyContent(FlexAlign.Start)
                   }
                 }, (row: string[], rowIndex: number) => `${sec.stroke}-${rowIndex}`)
               }
@@ -1360,7 +1404,7 @@ export struct CharListPage {
       if (this.badgeText(ch).length > 0) {
         Text(this.badgeText(ch))
           .fontSize(9)
-          .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+          .fontColor(AppConstants.COLOR_VERMILION)
           .margin({ top: 3, right: 4 })
       }
     }
