@@ -607,6 +607,7 @@ export struct CharDetailPage {
     .backgroundColor(AppConstants.COLOR_CARD_BG)
     .borderRadius(12)
     .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+    .margin({ bottom: 12 })
   }
 
   /** 名句出处：《篇名》 作者（朝代） */
