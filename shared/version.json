@@ -1,0 +1,16 @@
+{
+  "versionName": "1.4.0",
+  "dataVersion": "2026-11-16",
+  "platforms": {
+    "harmony": {
+      "versionCode": 1004000,
+      "artifact": "releases/1.4.0/字苗-1.4.0.app"
+    },
+    "android": {
+      "versionCode": 1004022,
+      "build": 22,
+      "artifact": "android/dist/字苗-1.4.0.android.apk"
+    }
+  },
+  "note": "versionName 两端共享；versionCode 各端独立递增。发版前先把这里和两端构建文件对齐。"
+}

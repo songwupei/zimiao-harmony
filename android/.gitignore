@@ -1,0 +1,11 @@
+/build/
+/app/build/
+/.gradle/
+/local.properties
+/.android-home/
+/.kotlin/
+*.iml
+.idea/
+/dist/
+/app/src/main/assets/
+/.shots/
