@@ -105,8 +105,21 @@ function radicalMainOf(meta: CharMeta | undefined): string {
   return main !== undefined && main.length > 0 ? main : meta.radical;
 }
 
+/** 一个笔画段：段头 + 字符 + 按当前列数切好的行 */
+class ListSection {
+  stroke: number;
+  chars: string[];
+  rows: string[][];
+
+  constructor(stroke: number, chars: string[], rows: string[][]) {
+    this.stroke = stroke;
+    this.chars = chars;
+    this.rows = rows;
+  }
+}
+
 /**
- * 汉字列表页：搜索（汉字 / 拼音全拼）+ 筛选（部首 / 笔画数）+ 六列网格。
+ * 汉字列表页：搜索（汉字 / 拼音全拼）+ 筛选（部首 / 笔画数）+ 按笔画分段的连续长列表。
  */
 @Component
 export struct CharListPage {
@@ -117,19 +130,16 @@ export struct CharListPage {
   @State variantFamily: string[] = [];
   /** 1.4.0 简繁提示：带 简/繁/正/异/常/台/陆 标签 */
   @State variantChips: VariantChip[] = [];
-  /** 浏览模式：browse / stroke / radical */
-  @State browseMode: string = 'browse';
   @State totalCount: number = 0;
   @State shownCount: number = 0;
 
   /** 筛选：空串 / 0 表示不筛 */
   @State filterRadical: string = '';
-  @State filterStrokes: number = 0;
   /** 规范级别：空串不筛；'1' / '2' / '3' 对应三级，'0' = 未收入 */
   @State filterTghz: string = '';
   /** 字形：空串不筛；'simp' 规范字，'trad' 繁体字 */
   @State filterVariant: string = '';
-  /** 筛选面板模式：'radical' | 'stroke' | 'tghz' | 'variant' */
+  /** 筛选面板模式：'strokeJump' | 'radical' | 'tghz' | 'variant' */
   @State pickerMode: string = 'radical';
   @State showPickerSheet: boolean = false;
   @State radicalKeyword: string = '';
@@ -161,7 +171,16 @@ export struct CharListPage {
   @State batchTruncated: boolean = false;
   @State batchInfo: string = '';
   @State batchMissing: string[] = [];
-  private source: CharListSource = new CharListSource();
+  /** 按笔画分段后的列表数据；@State 才会触发重建 */
+  @State sections: ListSection[] = [];
+  /** 当前列数（跟盒子宽走），切行时要用 */
+  @State columns: number = 6;
+  /** List 的滚动控制器：笔画定位要滚到某个段 */
+  private scroller: Scroller = new Scroller();
+  /** 已排好序的全量字表：笔画 → 部首顺序 → 码点 */
+  private sortedChars: string[] = [];
+  private sortedStrokes: number[] = [];
+  private radicalOrder: Map<string, number> = new Map();
   /** 深浅模式切换时重建（颜色 getter 重新求值） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
   @StorageProp('variantRegionTick') @Watch('onRegionChanged') variantRegionTick: number = 0;
@@ -215,28 +234,6 @@ export struct CharListPage {
     AppStorage.setOrCreate('listTitleCollapsed', false);
   }
 
-  private switchMode(mode: string): void {
-    if (this.browseMode === mode) {
-      return;
-    }
-    this.browseMode = mode;
-    if (mode === 'browse') {
-      this.filterRadical = '';
-      this.filterStrokes = 0;
-    } else if (mode === 'stroke') {
-      this.filterRadical = '';
-      if (this.filterStrokes === 0 && this.strokeChoices.length > 0) {
-        this.filterStrokes = this.strokeChoices[0];
-      }
-    } else {
-      this.filterStrokes = 0;
-      if (this.filterRadical.length === 0 && this.radicalList.length > 0) {
-        this.filterRadical = this.radicalList[0];
-      }
-    }
-    this.applyFilter();
-  }
-
   aboutToAppear(): void {
     const ctx: common.Context | undefined = this.getUIContext().getHostContext();
     if (ctx === undefined) {
@@ -286,6 +283,8 @@ export struct CharListPage {
       }
     }
     this.totalCount = this.allChars.length;
+    this.rebuildSorted();
+    this.columns = this.boxW > 0 ? LayoutMath.listColumns(this.listAvail()) : 6;
     this.applyFilter();
   }
 
@@ -425,12 +424,112 @@ export struct CharListPage {
     this.batchInfo = parts.join(' · ');
   }
 
-  /**
-   * 联动重算两个选择器的候选与计数（faceted）：
-   * 部首面板受当前“笔画筛选”约束，笔画面板受当前“部首筛选”约束，两者都受搜索词约束。
-   * 面板里只出现真正能筛出字的选项，不会选出空结果。
-   */
-  private refreshFacets(): void {
+  /** 全量字表排序：笔画 → 部首顺序（部首本字笔画、码点）→ 字码点 */
+  private rebuildSorted(): void {
+    const loader: StrokeDataLoader = StrokeDataLoader.get();
+    const mains: string[] = [];
+    for (const ch of this.allChars) {
+      const main: string = radicalMainOf(this.metaOf(ch));
+      if (main.length > 0 && mains.indexOf(main) < 0) {
+        mains.push(main);
+      }
+    }
+    mains.sort((a: string, b: string) => {
+      const sa: number = loader.getStrokeCount(a);
+      const sb: number = loader.getStrokeCount(b);
+      if (sa !== sb) {
+        return sa - sb;
+      }
+      return (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
+    });
+    const order: Map<string, number> = new Map();
+    for (let i = 0; i < mains.length; i++) {
+      order.set(mains[i], i);
+    }
+    this.radicalOrder = order;
+
+    const idx: number[] = [];
+    for (let i = 0; i < this.allChars.length; i++) {
+      idx.push(i);
+    }
+    idx.sort((ia: number, ib: number) => {
+      const sa: number = this.counts[ia];
+      const sb: number = this.counts[ib];
+      if (sa !== sb) {
+        return sa - sb;
+      }
+      const ma: string = radicalMainOf(this.metaOf(this.allChars[ia]));
+      const mb: string = radicalMainOf(this.metaOf(this.allChars[ib]));
+      const oa: number = order.get(ma) ?? 9999;
+      const ob: number = order.get(mb) ?? 9999;
+      if (oa !== ob) {
+        return oa - ob;
+      }
+      return (this.allChars[ia].codePointAt(0) ?? 0) - (this.allChars[ib].codePointAt(0) ?? 0);
+    });
+    const chars: string[] = [];
+    const strokes: number[] = [];
+    for (const i of idx) {
+      chars.push(this.allChars[i]);
+      strokes.push(this.counts[i]);
+    }
+    this.sortedChars = chars;
+    this.sortedStrokes = strokes;
+  }
+
+  private makeRows(chars: string[]): string[][] {
+    const rows: string[][] = [];
+    const cols: number = this.columns > 0 ? this.columns : 6;
+    for (let i = 0; i < chars.length; i += cols) {
+      rows.push(chars.slice(i, i + cols));
+    }
+    return rows;
+  }
+
+  private sectionsFrom(chars: string[], strokes: number[]): ListSection[] {
+    const out: ListSection[] = [];
+    let curStroke: number = -2;
+    let cur: string[] = [];
+    for (let i = 0; i < chars.length; i++) {
+      const st: number = strokes[i];
+      if (st !== curStroke) {
+        if (cur.length > 0) {
+          out.push(new ListSection(curStroke, cur, this.makeRows(cur)));
+        }
+        cur = [];
+        curStroke = st;
+      }
+      cur.push(chars[i]);
+    }
+    if (cur.length > 0) {
+      out.push(new ListSection(curStroke, cur, this.makeRows(cur)));
+    }
+    return out;
+  }
+
+  /** 汉字数字：一画 … 四十八画 */
+  private cnNumber(n: number): string {
+    const digits: string[] = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    if (n <= 10) {
+      return n === 10 ? '十' : digits[n];
+    }
+    if (n < 20) {
+      return `十${digits[n - 10]}`;
+    }
+    const tens: number = Math.floor(n / 10);
+    const ones: number = n % 10;
+    return `${digits[tens]}十${ones === 0 ? '' : digits[ones]}`;
+  }
+
+  private sectionTitle(sec: ListSection): string {
+    if (sec.stroke < 0) {
+      return '批量查字';
+    }
+    return `${this.cnNumber(sec.stroke)}画 · ${sec.chars.length} 字`;
+  }
+
+  /** 联动重算筛选面板的候选与计数，并重建分段列表 */
+  private applyFilter(): void {
     const kwRaw: string = this.keyword.trim();
     const py: string = normalizeSearch(kwRaw);
     const byPinyin: boolean = isAsciiLetters(kwRaw);
@@ -438,51 +537,62 @@ export struct CharListPage {
     const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
     const loader: StrokeDataLoader = StrokeDataLoader.get();
 
+    // 批量查字：按输入顺序排，不参与筛选
+    if (this.isBatchMode()) {
+      const list: string[] = [];
+      for (const ch of this.batchOrder) {
+        if (this.metaOf(ch) !== undefined) {
+          list.push(ch);
+        }
+      }
+      this.shownCount = list.length;
+      this.sections = [new ListSection(-1, list, this.makeRows(list))];
+      this.radicalList = [];
+      this.strokeChoices = [];
+      this.strokeCountMap = new Map();
+      this.tghzCounts = new Map();
+      this.variantCounts = new Map();
+      return;
+    }
+
     const radicalCounter: Map<string, number> = new Map();
     const formCounter: Map<string, Map<string, number>> = new Map();
     const strokeCounter: Map<number, number> = new Map();
     const tghzCounter: Map<string, number> = new Map();
     const variantCounter: Map<string, number> = new Map();
-    let maxStrokes: number = 0;
+    const filtered: string[] = [];
+    const filteredStrokes: number[] = [];
 
-    for (let i = 0; i < this.allChars.length; i++) {
-      const ch: string = this.allChars[i];
-      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin, family)) {
-        continue;
-      }
+    for (let i = 0; i < this.sortedChars.length; i++) {
+      const ch: string = this.sortedChars[i];
       const meta: CharMeta | undefined = this.metaOf(ch);
       const main: string = radicalMainOf(meta);
       const form: string = meta === undefined ? '' : meta.radical;
-      const strokes: number = this.counts[i];
+      const strokes: number = this.sortedStrokes[i];
       const level: string = `${loader.getTghzLevel(ch)}`;
       const roles: string[] = this.variantRoles(ch);
-
-      // 四组条件各自算 facet：每个面板只受另外三个面板约束
-      const passStroke: boolean = this.filterStrokes === 0 || strokes === this.filterStrokes;
       const passRadical: boolean = this.filterRadical.length === 0 || main === this.filterRadical;
       const passTghz: boolean = this.filterTghz.length === 0 || level === this.filterTghz;
       const passVariant: boolean = this.filterVariant.length === 0 || roles.indexOf(this.filterVariant) >= 0;
+      const passKeyword: boolean = this.matchesKeyword(ch, kwRaw, py, byPinyin, family);
 
-      if (passStroke && passTghz && passVariant) {
-        if (main.length > 0) {
-          radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
-          const forms: Map<string, number> = formCounter.get(main) ?? new Map<string, number>();
-          if (form.length > 0) {
-            forms.set(form, (forms.get(form) ?? 0) + 1);
-          }
-          formCounter.set(main, forms);
-        }
-      }
-      if (passRadical && passTghz && passVariant) {
+      if (passRadical && passTghz && passVariant && passKeyword) {
+        filtered.push(ch);
+        filteredStrokes.push(strokes);
         strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
-        if (strokes > maxStrokes) {
-          maxStrokes = strokes;
-        }
       }
-      if (passRadical && passStroke && passVariant) {
+      if (passTghz && passVariant && passKeyword && main.length > 0) {
+        radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
+        const forms: Map<string, number> = formCounter.get(main) ?? new Map<string, number>();
+        if (form.length > 0) {
+          forms.set(form, (forms.get(form) ?? 0) + 1);
+        }
+        formCounter.set(main, forms);
+      }
+      if (passRadical && passVariant && passKeyword) {
         tghzCounter.set(level, (tghzCounter.get(level) ?? 0) + 1);
       }
-      if (passRadical && passStroke && passTghz) {
+      if (passRadical && passTghz && passKeyword) {
         for (const role of roles) {
           variantCounter.set(role, (variantCounter.get(role) ?? 0) + 1);
         }
@@ -500,7 +610,6 @@ export struct CharListPage {
     this.radicalList = radicals;
     this.radicalCounts = radicalCounter;
 
-    // 每个主部首挑一个出现最多的字形做标签：水（氵）、手（扌）
     const labels: Map<string, string> = new Map();
     radicals.forEach((main: string) => {
       const forms: Map<string, number> | undefined = formCounter.get(main);
@@ -514,29 +623,31 @@ export struct CharListPage {
           }
         });
       }
-      // 阝 也写出来：邑（阝）/ 阜（阝），用户一眼能对上「右耳/左耳」
       labels.set(main, best.length > 0 && best !== main ? `${main}（${best}）` : main);
     });
     this.mainLabels = labels;
 
     const choices: number[] = [];
-    for (let n = 1; n <= maxStrokes; n++) {
-      if ((strokeCounter.get(n) ?? 0) > 0) {
+    strokeCounter.forEach((count: number, n: number) => {
+      if (count > 0) {
         choices.push(n);
       }
-    }
+    });
+    choices.sort((a: number, b: number) => a - b);
     this.strokeCountMap = strokeCounter;
     this.strokeChoices = choices;
     this.tghzCounts = tghzCounter;
     this.variantCounts = variantCounter;
+
+    this.sections = this.sectionsFrom(filtered, filteredStrokes);
+    this.shownCount = filtered.length;
   }
 
   private hasFilter(): boolean {
     return this.keyword.trim().length > 0 || this.filterRadical.length > 0 ||
-      this.filterStrokes > 0 || this.filterTghz.length > 0 || this.filterVariant.length > 0;
+      this.filterTghz.length > 0 || this.filterVariant.length > 0;
   }
 
-  /** 底栏左边的计数：批量结果和筛选后说「找到」，否则说总字数 */
   private footerCountText(): string {
     if (this.isBatchMode() || this.hasFilter()) {
       return `找到 ${this.shownCount} 字`;
@@ -544,116 +655,9 @@ export struct CharListPage {
     return `共 ${this.totalCount} 字`;
   }
 
-  private applyFilter(): void {
-    const kwRaw: string = this.keyword.trim();
-    const han: string[] = splitHanChars(kwRaw);
-    const batch: boolean = han.length >= 2;
-    const loader: StrokeDataLoader = StrokeDataLoader.get();
-    // 单字简繁提示：只在非批量、非拼音、确实有对字形时出现
-    this.variantFamily = [];
-    this.variantChips = [];
-    if (!batch && !isAsciiLetters(kwRaw) && han.length === 1) {
-      const store: VariantStore = VariantStore.get();
-      if (store.hasNewData()) {
-        const index = store.getIndex();
-        if (index !== undefined) {
-          this.variantChips = index.chips(han[0], RegionSettings.cachedRegion());
-        }
-      } else {
-        const family: string[] = VariantLoader.get().family(han[0]);
-        if (family.length > 1) {
-          this.variantFamily = family;
-        }
-      }
-    }
-
-    if (batch) {
-      this.enterBatch(han);
-      // 批量查字是精确查字：不叠加上一次的部首/笔画/规范/字形筛选，
-      // 否则用户粘贴一串字后会被旧条件悄悄吃掉一部分。
-      this.filterRadical = '';
-      this.filterStrokes = 0;
-      this.filterTghz = '';
-      this.filterVariant = '';
-      const list: string[] = [];
-      const missing: string[] = [];
-      for (const ch of this.batchOrder) {
-        const meta: CharMeta | undefined = loader.getMeta(ch);
-        // 扩展包关掉后元数据还留在内存里（不再重复读盘），但当前级别的批量
-        // 查字不能把它当成已收录：字来自扩展 A/B 且高于当前 tier 时算未收录。
-        if (loader.getCharTier(ch) > loader.getTier()) {
-          missing.push(ch);
-          continue;
-        }
-        if (meta === undefined && !loader.hasStrokeData(ch)) {
-          // 基本区字即使当前 tier 0 不在可见表里，也允许查
-          missing.push(ch);
-          continue;
-        }
-        list.push(ch);
-      }
-      this.batchMissing = missing;
-      this.shownCount = list.length;
-      this.updateBatchInfo(han.length, list.length, missing);
-      this.source.reload(list);
-      return;
-    }
-
-    this.leaveBatch();
-    const py: string = normalizeSearch(kwRaw);
-    const byPinyin: boolean = isAsciiLetters(kwRaw);
-    const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
-
-    // 先联动重算选择器，再筛列表
-    this.refreshFacets();
-
-    let list: string[] = [];
-    for (let i = 0; i < this.allChars.length; i++) {
-      const ch: string = this.allChars[i];
-      if (this.filterRadical.length > 0) {
-        const meta: CharMeta | undefined = this.metaOf(ch);
-        if (radicalMainOf(meta) !== this.filterRadical) {
-          continue;
-        }
-      }
-      if (this.filterStrokes > 0 && this.counts[i] !== this.filterStrokes) {
-        continue;
-      }
-      if (this.filterTghz.length > 0 && `${loader.getTghzLevel(ch)}` !== this.filterTghz) {
-        continue;
-      }
-      if (this.filterVariant.length > 0 && !this.matchesVariant(ch, this.filterVariant)) {
-        continue;
-      }
-      if (!this.matchesKeyword(ch, kwRaw, py, byPinyin, family)) {
-        continue;
-      }
-      list.push(ch);
-    }
-    // 单字简繁互通时把用户实际输入的那个字形排在最前：
-    // 搜「國」时「國」在「国」前面，搜「国」同理。
-    if (!byPinyin && han.length === 1 && list.length > 1) {
-      const exact: string[] = [];
-      const others: string[] = [];
-      for (const ch of list) {
-        if (ch === kwRaw) {
-          exact.push(ch);
-        } else {
-          others.push(ch);
-        }
-      }
-      if (exact.length > 0) {
-        list = exact.concat(others);
-      }
-    }
-    this.shownCount = list.length;
-    this.source.reload(list);
-  }
-
   private clearFilters(): void {
     this.keyword = '';
     this.filterRadical = '';
-    this.filterStrokes = 0;
     this.filterTghz = '';
     this.filterVariant = '';
     this.applyFilter();
@@ -798,111 +802,97 @@ export struct CharListPage {
     return VariantLoader.get().isTraditionalOnly(this.variantFamily[0]) ? '简' : '繁';
   }
 
+  /** 筛选条：笔画定位 + 部首 + 规范级别 + 字形（与安卓同构，和部首同级） */
   @Builder
-  modeTab(label: string, mode: string) {
-    Text(label)
-      .fontSize(13)
-      .fontWeight(this.browseMode === mode ? FontWeight.Medium : FontWeight.Normal)
-      .fontColor(this.browseMode === mode ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
-      .textAlign(TextAlign.Center)
-      .height(32)
-      .lineHeight(32)
-      .layoutWeight(1)
-      .backgroundColor(this.browseMode === mode ? AppConstants.COLOR_INK : Color.Transparent)
-      .borderRadius(8)
-      .onClick(() => {
-        this.switchMode(mode);
-      })
+  filterBar() {
+    Scroll() {
+      Row() {
+        Text('笔画 ▾')
+          .fontSize(13)
+          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+          .backgroundColor(AppConstants.COLOR_CARD_BG)
+          .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+          .borderRadius(8)
+          .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+          .flexShrink(0)
+          .margin({ right: 8 })
+          .onClick(() => {
+            this.pickerMode = 'strokeJump';
+            this.showPickerSheet = true;
+          })
+
+        Text(this.filterRadical.length > 0 ? `部首 ${this.radicalLabel(this.filterRadical)}` : '部首 ▾')
+          .fontSize(13)
+          .fontColor(this.filterRadical.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+          .backgroundColor(this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .border({ width: 1, color: this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+          .borderRadius(8)
+          .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+          .flexShrink(0)
+          .margin({ right: 8 })
+          .onClick(() => {
+            this.radicalKeyword = '';
+            this.pickerMode = 'radical';
+            this.showPickerSheet = true;
+          })
+
+        Text(this.filterTghz.length > 0 ? `规范 ${this.tghzShortName(this.filterTghz)}` : '规范级别 ▾')
+          .fontSize(13)
+          .fontColor(this.filterTghz.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+          .backgroundColor(this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .border({ width: 1, color: this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+          .borderRadius(8)
+          .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+          .flexShrink(0)
+          .margin({ right: 8 })
+          .onClick(() => {
+            this.pickerMode = 'tghz';
+            this.showPickerSheet = true;
+          })
+
+        Text(this.filterVariant.length > 0 ? `字形 ${this.variantName(this.filterVariant)}` : '字形 ▾')
+          .fontSize(13)
+          .fontColor(this.filterVariant.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
+          .backgroundColor(this.filterVariant.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
+          .border({ width: 1, color: this.filterVariant.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
+          .borderRadius(8)
+          .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+          .flexShrink(0)
+          .margin({ right: 8 })
+          .onClick(() => {
+            this.pickerMode = 'variant';
+            this.showPickerSheet = true;
+          })
+
+        if (this.hasFilter()) {
+          Text('清除')
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+            .flexShrink(0)
+            .onClick(() => this.clearFilters())
+        }
+      }
+      .padding({ right: 12 })
+    }
+    .scrollable(ScrollDirection.Horizontal)
+    .scrollBar(BarState.Off)
+    .align(Alignment.TopStart)
+    .width('100%')
+    .constraintSize({ maxWidth: this.listW() })
+    .margin({ bottom: 8 })
   }
 
   @Builder
-  modeTabs() {
+  sectionHeader(sec: ListSection) {
     Row() {
-      this.modeTab('浏览', 'browse')
-      this.modeTab('笔画', 'stroke')
-      this.modeTab('部首', 'radical')
+      Text(this.sectionTitle(sec))
+        .fontSize(12)
+        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
     }
     .width('100%')
-    .constraintSize({ maxWidth: this.listW() })
-    .padding(3)
-    .backgroundColor(AppConstants.COLOR_CARD_BG)
-    .borderRadius(10)
-    .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
-    .margin({ bottom: 8 })
-  }
-
-  @Builder
-  strokeRail() {
-    Scroll() {
-      Row() {
-        ForEach(this.strokeChoices, (n: number) => {
-          Row() {
-            Text(`${n} 画`)
-              .fontSize(13)
-              .fontColor(this.filterStrokes === n ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            Text(`${this.strokeCountMap.get(n) ?? 0}`)
-              .fontSize(10)
-              .fontColor(this.filterStrokes === n ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
-              .margin({ left: 4 })
-          }
-          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-          .margin({ right: 8 })
-          .backgroundColor(this.filterStrokes === n ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-          .borderRadius(8)
-          .border({
-            width: 1,
-            color: this.filterStrokes === n ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
-          })
-          .onClick(() => {
-            this.filterStrokes = n;
-            this.applyFilter();
-          })
-        }, (n: number) => `${n}`)
-      }
-      .padding({ right: 12 })
-    }
-    .scrollable(ScrollDirection.Horizontal)
-    .scrollBar(BarState.Off)
-    .width('100%')
-    .constraintSize({ maxWidth: this.listW() })
-    .margin({ bottom: 8 })
-  }
-
-  @Builder
-  radicalRail() {
-    Scroll() {
-      Row() {
-        ForEach(this.radicalList, (main: string) => {
-          Row() {
-            Text(this.radicalLabel(main))
-              .fontSize(13)
-              .fontColor(this.filterRadical === main ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            Text(`${this.radicalCounts.get(main) ?? 0}`)
-              .fontSize(10)
-              .fontColor(this.filterRadical === main ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_SECONDARY)
-              .margin({ left: 4 })
-          }
-          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-          .margin({ right: 8 })
-          .backgroundColor(this.filterRadical === main ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-          .borderRadius(8)
-          .border({
-            width: 1,
-            color: this.filterRadical === main ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE
-          })
-          .onClick(() => {
-            this.filterRadical = main;
-            this.applyFilter();
-          })
-        }, (main: string) => main)
-      }
-      .padding({ right: 12 })
-    }
-    .scrollable(ScrollDirection.Horizontal)
-    .scrollBar(BarState.Off)
-    .width('100%')
-    .constraintSize({ maxWidth: this.listW() })
-    .margin({ bottom: 8 })
+    .padding({ left: 2, top: 10, bottom: 6 })
+    .backgroundColor(AppConstants.COLOR_PAGE_BG)
   }
 
   @Builder
@@ -991,97 +981,7 @@ export struct CharListPage {
       }
 
       if (!this.isBatchMode()) {
-        this.modeTabs()
-        if (this.browseMode === 'stroke') {
-          this.strokeRail()
-        } else if (this.browseMode === 'radical') {
-          this.radicalRail()
-        }
-      }
-
-      if (!this.isBatchMode()) {
-      // 筛选条：部首 + 笔画数（横向滚动）
-      Scroll() {
-        Row() {
-          if (this.browseMode === 'browse') {
-          Text(this.filterRadical.length > 0 ? `部首 ${this.radicalLabel(this.filterRadical)}` : '部首 ▾')
-            .fontSize(13)
-            .fontColor(this.filterRadical.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            .backgroundColor(this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-            .border({ width: 1, color: this.filterRadical.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
-            .borderRadius(8)
-            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
-            .flexShrink(0)
-            .margin({ right: 8 })
-            .onClick(() => {
-              this.radicalKeyword = '';
-              this.pickerMode = 'radical';
-              this.showPickerSheet = true;
-            })
-
-          // 笔画：和部首一样的入口，点开在面板里选
-          Text(this.filterStrokes > 0 ? `笔画 ${this.filterStrokes}` : '笔画 ▾')
-            .fontSize(13)
-            .fontColor(this.filterStrokes > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            .backgroundColor(this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-            .border({ width: 1, color: this.filterStrokes > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
-            .borderRadius(8)
-            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
-            .flexShrink(0)
-            .margin({ right: 8 })
-            .onClick(() => {
-              this.pickerMode = 'stroke';
-              this.showPickerSheet = true;
-            })
-          }
-
-          // 规范级别：一级/二级/三级/未收入
-          Text(this.filterTghz.length > 0 ? `规范 ${this.tghzShortName(this.filterTghz)}` : '规范级别 ▾')
-            .fontSize(13)
-            .fontColor(this.filterTghz.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            .backgroundColor(this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-            .border({ width: 1, color: this.filterTghz.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
-            .borderRadius(8)
-            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
-            .flexShrink(0)
-            .margin({ right: 8 })
-            .onClick(() => {
-              this.pickerMode = 'tghz';
-              this.showPickerSheet = true;
-            })
-
-          // 字形：规范字 / 繁体字
-          Text(this.filterVariant.length > 0 ? `字形 ${this.variantName(this.filterVariant)}` : '字形 ▾')
-            .fontSize(13)
-            .fontColor(this.filterVariant.length > 0 ? AppConstants.COLOR_ON_INK : AppConstants.COLOR_TEXT_PRIMARY)
-            .backgroundColor(this.filterVariant.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_CARD_BG)
-            .border({ width: 1, color: this.filterVariant.length > 0 ? AppConstants.COLOR_INK : AppConstants.COLOR_HAIRLINE })
-            .borderRadius(8)
-            .padding({ left: 12, right: 12, top: 5, bottom: 5 })
-            .flexShrink(0)
-            .margin({ right: 8 })
-            .onClick(() => {
-              this.pickerMode = 'variant';
-              this.showPickerSheet = true;
-            })
-
-          if (this.hasFilter()) {
-            Text('清除')
-              .fontSize(13)
-              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-              .padding({ left: 12, right: 12, top: 5, bottom: 5 })
-              .flexShrink(0)
-              .onClick(() => this.clearFilters())
-          }
-        }
-        .padding({ right: 12 })
-      }
-      .scrollable(ScrollDirection.Horizontal)
-      .scrollBar(BarState.Off)
-      .align(Alignment.TopStart)
-      .width('100%')
-      .constraintSize({ maxWidth: this.listW() })
-      .margin({ bottom: 8 })
+        this.filterBar()
       }
 
       if (this.isBatchMode()) {
@@ -1122,23 +1022,28 @@ export struct CharListPage {
           .width('100%')
           .justifyContent(FlexAlign.Center)
         } else {
-          // 字帖页：无间隙的方格表，发丝线分隔，逐格排字
-          Grid() {
-            LazyForEach(this.source, (item: string) => {
-              GridItem() {
-                this.charCell(item)
+          // 按笔画分段的连续长列表：段头吸顶，段内按部首聚集
+          List({ scroller: this.scroller }) {
+            ForEach(this.sections, (sec: ListSection) => {
+              ListItemGroup({ header: this.sectionHeader(sec) }) {
+                ForEach(sec.rows, (row: string[], rowIndex: number) => {
+                  ListItem() {
+                    Row() {
+                      ForEach(row, (ch: string) => {
+                        this.charCell(ch)
+                      }, (ch: string) => `${sec.stroke}-${ch}`)
+                    }
+                    .width(this.rowWidth())
+                    .justifyContent(FlexAlign.Center)
+                  }
+                }, (row: string[], rowIndex: number) => `${sec.stroke}-${rowIndex}`)
               }
-            }, (item: string) => item)
+            }, (sec: ListSection) => `${sec.stroke}`)
           }
-          // 列数按**量到的**盒子宽算：手机 6 列，折叠屏展开/平板更多列，
-          // 但格子边长封顶（超了就居中留白，不摊成巨格）
-          .columnsTemplate(LayoutMath.gridTemplate(this.listAvail()))
-          .columnsGap(0)
-          .rowsGap(0)
-          .border({ width: { left: 1, top: 1 }, color: AppConstants.COLOR_HAIRLINE })
+          .sticky(StickyStyle.Header)
           .scrollBar(BarState.Off)
-          .onScroll((xOffset: number, yOffset: number) => {
-            this.onListScroll(yOffset);
+          .onScrollIndex((start: number, end: number) => {
+            this.onListScroll(start > 0 ? 2 : 0);
           })
           .onReachStart(() => {
             this.onListReachStart();
@@ -1196,6 +1101,11 @@ export struct CharListPage {
       const w: number = LayoutMath.toVp(n.width);
       if (w !== this.boxW) {
         this.boxW = w;
+        const cols: number = w > 0 ? LayoutMath.listColumns(this.listAvail()) : 6;
+        if (cols !== this.columns) {
+          this.columns = cols;
+          this.applyFilter();
+        }
       }
     })
     .bindSheet(this.showPickerSheet, this.pickerSheet(), this.sheetOptions())
@@ -1272,30 +1182,32 @@ export struct CharListPage {
         .scrollBar(BarState.Off)
         .layoutWeight(1)
         .width('100%')
-      } else if (this.pickerMode === 'stroke') {
-        // 笔画数：与部首面板同构——数字 + 各有几个字
+      } else if (this.pickerMode === 'strokeJump') {
+        // 笔画定位：选画数，滚到对应段；不改筛选条件
         Grid() {
           ForEach(this.strokeChoices, (n: number) => {
             GridItem() {
               Column() {
-                Text(`${n}`)
-                  .fontSize(24)
-                  .fontColor(this.filterStrokes === n ? AppConstants.COLOR_VERMILION : AppConstants.COLOR_TEXT_PRIMARY)
-                Text(`${this.strokeCountMap.get(n) ?? 0}`)
+                Text(`${this.cnNumber(n)}画`)
+                  .fontSize(17)
+                  .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+                Text(`${this.strokeCountMap.get(n) ?? 0} 字`)
                   .fontSize(10)
                   .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+                  .margin({ top: 2 })
               }
               .width('100%')
               .justifyContent(FlexAlign.Center)
               .onClick(() => {
-                this.filterStrokes = this.filterStrokes === n ? 0 : n;
                 this.showPickerSheet = false;
-                this.applyFilter();
+                this.jumpToStroke(n);
               })
             }
-          }, (n: number) => `s${n}`)
+          }, (n: number) => `j${n}`)
         }
-        .columnsTemplate('repeat(6, 1fr)')
+        .columnsTemplate('repeat(4, 1fr)')
+        .columnsGap(8)
+        .rowsGap(8)
         .scrollBar(BarState.Off)
         .layoutWeight(1)
         .width('100%')
@@ -1406,6 +1318,30 @@ export struct CharListPage {
     this.navStack.pushPathByName('CharDetail', new CharRouteParam(ch));
   }
 
+  private rowWidth(): Length {
+    const cols: number = this.columns > 0 ? this.columns : 6;
+    const avail: number = this.listAvail();
+    if (avail <= 0) {
+      return '100%';
+    }
+    return LayoutMath.listCell(avail, cols) * cols;
+  }
+
+  private cellSide(): number {
+    const cols: number = this.columns > 0 ? this.columns : 6;
+    const avail: number = this.listAvail();
+    return avail > 0 ? LayoutMath.listCell(avail, cols) : 44;
+  }
+
+  private jumpToStroke(n: number): void {
+    for (let i = 0; i < this.sections.length; i++) {
+      if (this.sections[i].stroke === n) {
+        this.scroller.scrollToIndex(i, true);
+        return;
+      }
+    }
+  }
+
   @Builder
   charCell(ch: string) {
     // 用 Stack 是为了右上角的「繁」角标：它不参与格子居中，也不改格子边长
@@ -1428,7 +1364,7 @@ export struct CharListPage {
           .margin({ top: 3, right: 4 })
       }
     }
-    .width('100%')
+    .width(this.cellSide())
     .aspectRatio(1)
     .backgroundColor(AppConstants.COLOR_CARD_BG)
     .border({ width: { right: 1, bottom: 1 }, color: AppConstants.COLOR_HAIRLINE })

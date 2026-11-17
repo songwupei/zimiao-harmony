@@ -4,7 +4,7 @@ import { CharMeta, CharStrokeData, StrokeDataLoader } from '../../../common/util
 import { LexEntry, LexiconLoader } from '../../../common/utils/LexiconLoader';
 import { PoemLine, PoemLineLoader } from '../../../common/utils/PoemLineLoader';
 import { VariantLoader } from '../../../common/utils/VariantLoader';
-import { VariantChip } from '../../../common/utils/VariantIndex';
+import { VariantChip, VariantForm } from '../../../common/utils/VariantIndex';
 import { VariantStore } from '../../../common/utils/VariantStore';
 import { RegionSettings } from '../../../common/utils/RegionSettings';
 import { HistoryStore } from '../../../common/utils/HistoryStore';
@@ -86,9 +86,8 @@ export struct CharDetailPage {
   /** 1.4.0 字形卡：当前地区的主字形/另一地区/异体/别名 */
   @State variantChips: VariantChip[] = [];
   @State variantNew: boolean = false;
-  @State variantConflict: string = '';
-  @State variantTwShared: boolean = false;
-  @State twVariantMember: boolean = false;
+  @State variantSummary: string = '';
+  @State variantNote: string = '';
   @State twOnlyNoStandard: boolean = false;
 
   @State speed: number = AppConstants.DEFAULT_SPEED;
@@ -105,7 +104,7 @@ export struct CharDetailPage {
     this.refreshVariant();
   }
 
-  /** 从 1.4.0 索引重算字形卡；旧数据回退时保持 tradOnly/tradForms */
+  /** 从 1.4.0 索引重算字形卡：一句话说明 + 主字形列表 */
   private refreshVariant(): void {
     const store: VariantStore = VariantStore.get();
     const index = store.getIndex();
@@ -113,10 +112,10 @@ export struct CharDetailPage {
     const region: string = RegionSettings.cachedRegion();
     this.variantChips = [];
     this.variantNew = false;
-    this.variantConflict = '';
-    this.variantTwShared = false;
-    this.twVariantMember = false;
+    this.variantSummary = '';
+    this.variantNote = '';
     this.twOnlyNoStandard = false;
+    let standard: string = '';
     if (store.hasNewData() && index !== undefined) {
       const chips: VariantChip[] = index.chips(this.char, region);
       if (chips.length > 0) {
@@ -125,39 +124,49 @@ export struct CharDetailPage {
       }
       const view = index.view(this.char, region);
       if (view !== undefined) {
-        this.variantConflict = view.conflict;
-        this.variantTwShared = view.twShared;
+        standard = view.standard;
+        const trad: string[] = view.cnTrad.map((f: VariantForm) => f.char);
+        const tw: string[] = view.twStandard.map((f: VariantForm) => f.char);
+        tw.sort((a: string, b: string) => a === view.standard ? -1 : (b === view.standard ? 1 : 0));
+        this.variantSummary = `大陆：${view.standard}` +
+          (trad.length > 0 ? `（繁体 ${trad.join('、')}）` : '') +
+          `｜台湾：${tw.length > 0 ? tw.join('、') : '—'}`;
+        let note: string = '';
+        if (view.conflict === 'glyph_diff') {
+          note = '两岸写法略有不同。';
+        } else if (view.conflict === 'classification_diff') {
+          const overlap: string[] = view.cnVariants.map((f: VariantForm) => f.char)
+            .filter((c: string) => tw.indexOf(c) >= 0);
+          note = overlap.length > 0
+            ? `${overlap.join('、')} 在大陆算异体，在台湾算标准字。`
+            : '两岸对字形的分类不同。';
+        } else if (view.conflict === 'trad_variant_diff') {
+          note = '两岸对繁体/异体的归类不同。';
+        } else if (view.conflict === 'partial') {
+          note = '两岸只是部分对应。';
+        } else if (view.conflict === 'tw_only') {
+          note = '这是台湾标准字，大陆规范字表里没有对应字。';
+        } else if (view.conflict === 'cn_only') {
+          note = '这是大陆规范字，台湾没有对应标准字。';
+        }
+        if (view.twShared) {
+          note = note.length > 0 ? `${note} 两岸通用。` : '两岸通用。';
+        }
+        this.variantNote = note;
       }
     }
     if (traditional !== undefined) {
       const item = traditional.get(this.char);
       if (item !== undefined) {
-        this.twVariantMember = item.twVariantMember;
-        this.twOnlyNoStandard = item.simplifiedCn.length === 0 && item.twRoles.length > 0;
+        // 只有“这个字形本身不是规范字、又只属于台湾标准”时才提示；
+        // 尸 这类规范字不再误报“无大陆规范字”。
+        this.twOnlyNoStandard = item.simplifiedCn.length === 0 && item.twRoles.length > 0 &&
+          (standard.length === 0 || this.char !== standard);
       }
     }
-  }
-
-  private conflictText(): string {
-    if (this.variantConflict === 'glyph_diff') {
-      return '两岸字形不同';
+    if (this.variantSummary.length === 0 && this.twOnlyNoStandard) {
+      this.variantSummary = '台湾标准字，无大陆规范字';
     }
-    if (this.variantConflict === 'classification_diff') {
-      return '两岸分类不同';
-    }
-    if (this.variantConflict === 'trad_variant_diff') {
-      return '繁体/异体归类不同';
-    }
-    if (this.variantConflict === 'partial') {
-      return '部分对应';
-    }
-    if (this.variantConflict === 'tw_only') {
-      return '仅台湾标准字';
-    }
-    if (this.variantConflict === 'cn_only') {
-      return '仅大陆规范字';
-    }
-    return '';
   }
 
   aboutToAppear(): void {
@@ -373,9 +382,10 @@ export struct CharDetailPage {
   }
 
   /** 字头下的简繁关系：繁体专用字回链规范字，规范字列出繁体形，都可点 */
+  /** 1.4.0 字形卡：一句话 + 字形芯片，不再平铺四个抽象术语 */
   @Builder
-  variantCard() {
-    if (this.variantNew) {
+  glyphCard() {
+    if (this.variantChips.length > 1 || this.variantSummary.length > 0 || this.variantNote.length > 0) {
       Column() {
         Row() {
           Text('字形')
@@ -385,14 +395,9 @@ export struct CharDetailPage {
             .fontSize(11)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
             .layoutWeight(1)
-          if (this.variantTwShared) {
-            Text('两岸通用')
-              .fontSize(11)
-              .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-          }
         }
         .width('100%')
-        .margin({ bottom: 4 })
+        .margin({ bottom: 6 })
 
         Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center }) {
           ForEach(this.variantChips, (chip: VariantChip, index: number) => {
@@ -423,38 +428,29 @@ export struct CharDetailPage {
         }
         .width('100%')
 
-        if (this.conflictText().length > 0) {
-          Text(this.conflictText())
-            .fontSize(11)
-            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+        if (this.variantSummary.length > 0) {
+          Text(this.variantSummary)
+            .fontSize(13)
+            .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
+            .lineHeight(20)
             .width('100%')
-            .margin({ top: 2 })
+            .margin({ top: 6 })
         }
-        if (this.twVariantMember) {
-          Text('台湾《异体字字典》收录')
+        if (this.variantNote.length > 0) {
+          Text(this.variantNote)
             .fontSize(11)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
+            .lineHeight(17)
             .width('100%')
-            .margin({ top: 2 })
-        }
-        if (this.twOnlyNoStandard) {
-          Text('台湾标准字，无大陆规范字对应')
-            .fontSize(11)
-            .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-            .width('100%')
-            .margin({ top: 2 })
+            .margin({ top: 4 })
         }
       }
       .width('100%')
-      .margin({ bottom: 8 })
-    } else if (this.twVariantMember || this.twOnlyNoStandard) {
-      Text(this.twOnlyNoStandard ? '台湾标准字，无大陆规范字对应' : '台湾《异体字字典》收录')
-        .fontSize(13)
-        .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
-        .width('100%')
-        .margin({ bottom: 8 })
-    } else {
-      this.variantCard()
+      .padding(14)
+      .backgroundColor(AppConstants.COLOR_CARD_BG)
+      .borderRadius(12)
+      .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
+      .margin({ bottom: 12 })
     }
   }
 
@@ -550,7 +546,6 @@ export struct CharDetailPage {
           .margin({ bottom: 8 })
       }
 
-      this.variantLine()
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -699,6 +694,7 @@ export struct CharDetailPage {
     Scroll() {
       Column() {
         this.infoHeader()
+        this.glyphCard()
         if (this.gloss.length > 0) {
           this.meaningCard()
         }
@@ -725,6 +721,7 @@ export struct CharDetailPage {
   sidePanel() {
     Scroll() {
       Column() {
+        this.glyphCard()
         if (this.gloss.length > 0) {
           this.meaningCard()
         }
