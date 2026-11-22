@@ -105,16 +105,30 @@ function radicalMainOf(meta: CharMeta | undefined): string {
   return main !== undefined && main.length > 0 ? main : meta.radical;
 }
 
-/** 一个笔画段：段头 + 字符 + 按当前列数切好的行 */
+/**
+ * 一个笔画段：段头 + 字符 + 按当前列数切好的行。
+ *
+ * `key` 是给 ForEach 用的**内容键**，不能只拿笔画数当键：分段是按笔画分的，
+ * 搜索/筛选前后同一个笔画数的段一直都在，ArkUI 见到键没变就会直接复用旧组件
+ * （官方规则：键值存在则不创建新组件，也不把新数据同步给子组件），
+ * 于是「查材」得到的「七画 · 1 字」会被首屏的「七画 · 几百字」挡住。
+ * 把列数、字数、逐字哈希拼进来，内容一变键就变，该段才会真正重建。
+ */
 class ListSection {
   stroke: number;
   chars: string[];
   rows: string[][];
+  key: string;
 
-  constructor(stroke: number, chars: string[], rows: string[][]) {
+  constructor(stroke: number, chars: string[], rows: string[][], columns: number) {
     this.stroke = stroke;
     this.chars = chars;
     this.rows = rows;
+    let hash: number = 0;
+    for (let i = 0; i < chars.length; i++) {
+      hash = (hash * 131 + (chars[i].codePointAt(0) ?? 0)) % 2147483647;
+    }
+    this.key = `${stroke}:${columns}:${chars.length}:${hash}`;
   }
 }
 
@@ -491,13 +505,14 @@ export struct CharListPage {
 
   private sectionsFrom(chars: string[], strokes: number[]): ListSection[] {
     const out: ListSection[] = [];
+    const cols: number = this.columns > 0 ? this.columns : 6;
     let curStroke: number = -2;
     let cur: string[] = [];
     for (let i = 0; i < chars.length; i++) {
       const st: number = strokes[i];
       if (st !== curStroke) {
         if (cur.length > 0) {
-          out.push(new ListSection(curStroke, cur, this.makeRows(cur)));
+          out.push(new ListSection(curStroke, cur, this.makeRows(cur), cols));
         }
         cur = [];
         curStroke = st;
@@ -505,7 +520,7 @@ export struct CharListPage {
       cur.push(chars[i]);
     }
     if (cur.length > 0) {
-      out.push(new ListSection(curStroke, cur, this.makeRows(cur)));
+      out.push(new ListSection(curStroke, cur, this.makeRows(cur), cols));
     }
     return out;
   }
@@ -583,7 +598,8 @@ export struct CharListPage {
       this.batchMissing = missing;
       this.shownCount = list.length;
       this.updateBatchInfo(han.length, list.length, missing);
-      this.sections = [new ListSection(-1, list, this.makeRows(list))];
+      this.sections = [new ListSection(-1, list, this.makeRows(list),
+        this.columns > 0 ? this.columns : 6)];
       this.radicalList = [];
       this.strokeChoices = [];
       this.strokeCountMap = new Map();
@@ -985,7 +1001,7 @@ export struct CharListPage {
           .margin({ right: 6 })
         ForEach(this.variantChips.slice(1), (chip: VariantChip) => {
           this.variantChip(chip.char, chip.label, true)
-        }, (chip: VariantChip) => chip.char)
+        }, (chip: VariantChip) => `${chip.char}-${chip.label}`)
       } else {
         this.variantChip(this.variantFamily[0], this.variantInputLabel(), false)
         Text('⇄')
@@ -1082,7 +1098,7 @@ export struct CharListPage {
                   }
                 }, (row: string[], rowIndex: number) => `${sec.stroke}-${rowIndex}`)
               }
-            }, (sec: ListSection) => `${sec.stroke}`)
+            }, (sec: ListSection) => sec.key)
           }
           .sticky(StickyStyle.Header)
           .scrollBar(BarState.Off)
