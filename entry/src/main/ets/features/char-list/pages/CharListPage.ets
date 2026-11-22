@@ -14,16 +14,22 @@ import { AboutRouteParam } from '../../about/pages/AboutPage';
 import { SettingsRouteParam } from '../../settings/pages/SettingsPage';
 import { HistoryRouteParam } from '../../history/pages/HistoryPage';
 
-/** Grid 的懒加载数据源 */
-class CharListSource implements IDataSource {
-  private items: string[] = [];
+/**
+ * 分段列表的数据源（LazyForEach）。
+ *
+ * 只把「当前要显示的段」交给 List：List 只创建、布局屏幕内的段，
+ * 滑出去的段连节点带格子一起销毁；不再像 ForEach 那样首屏把 1–48 画
+ * 全建出来（默认档 9,574 字时是 9,574 个格子）。
+ */
+class SectionSource implements IDataSource {
+  private items: ListSection[] = [];
   private listeners: DataChangeListener[] = [];
 
   totalCount(): number {
     return this.items.length;
   }
 
-  getData(index: number): string {
+  getData(index: number): ListSection {
     return this.items[index];
   }
 
@@ -40,7 +46,8 @@ class CharListSource implements IDataSource {
     }
   }
 
-  reload(items: string[]): void {
+  /** 搜索/筛选/列数变化后整段替换；onDataReloaded 让 LazyForEach 重取数据 */
+  reload(items: ListSection[]): void {
     this.items = items;
     this.listeners.forEach((l: DataChangeListener) => l.onDataReloaded());
   }
@@ -67,6 +74,13 @@ function isAsciiLetters(s: string): boolean {
 
 /** 批量查字最多取多少个不重复汉字（防止整段粘贴把网格撑爆） */
 const BATCH_MAX: number = 100;
+
+/**
+ * 段头固定高度（vp）。
+ * LazyForEach + ListItemGroup 的 childrenMainSize 要按它算每段总高；
+ * 改视觉高度时这里必须一起改，否则笔画定位的滚动位置会偏。
+ */
+const SECTION_HEADER_VP: number = 32;
 
 /** 汉字码点范围：与字库三档一致，扩展 B 是代理对 */
 function isHanCodePoint(cp: number): boolean {
@@ -119,16 +133,27 @@ class ListSection {
   chars: string[];
   rows: string[][];
   key: string;
+  /** 行高（vp）：格子是正方形，行高 = 格子边长 */
+  rowHeight: number;
+  /** 给 ListItemGroup 的高度信息：组内每行等高 */
+  rowMainSize: ChildrenMainSize;
 
-  constructor(stroke: number, chars: string[], rows: string[][], columns: number) {
+  constructor(stroke: number, chars: string[], rows: string[][], columns: number, rowHeight: number) {
     this.stroke = stroke;
     this.chars = chars;
     this.rows = rows;
+    this.rowHeight = rowHeight;
+    this.rowMainSize = new ChildrenMainSize(rowHeight);
     let hash: number = 0;
     for (let i = 0; i < chars.length; i++) {
       hash = (hash * 131 + (chars[i].codePointAt(0) ?? 0)) % 2147483647;
     }
     this.key = `${stroke}:${columns}:${chars.length}:${hash}`;
+  }
+
+  /** 段在主轴方向的总高（段头 + 行数×行高），给 List 的 childrenMainSize 用 */
+  height(): number {
+    return SECTION_HEADER_VP + this.rows.length * this.rowHeight;
   }
 }
 
@@ -185,8 +210,13 @@ export struct CharListPage {
   @State batchTruncated: boolean = false;
   @State batchInfo: string = '';
   @State batchMissing: string[] = [];
-  /** 按笔画分段后的列表数据；@State 才会触发重建 */
-  @State sections: ListSection[] = [];
+  /** 按笔画分段后的列表数据（普通成员：UI 由 source 通知刷新） */
+  private sections: ListSection[] = [];
+  /** 喂给 LazyForEach 的段数据源 */
+  private source: SectionSource = new SectionSource();
+  /** List 的总高信息：LazyForEach 跳远处的段要靠它算准，否则主线程会卡死 */
+  private listMainSize: ChildrenMainSize = new ChildrenMainSize(SECTION_HEADER_VP);
+  private mainSizeCount: number = 0;
   /** 当前列数（跟盒子宽走），切行时要用 */
   @State columns: number = 6;
   /** List 的滚动控制器：笔画定位要滚到某个段 */
@@ -506,13 +536,14 @@ export struct CharListPage {
   private sectionsFrom(chars: string[], strokes: number[]): ListSection[] {
     const out: ListSection[] = [];
     const cols: number = this.columns > 0 ? this.columns : 6;
+    const rowH: number = this.cellSide();
     let curStroke: number = -2;
     let cur: string[] = [];
     for (let i = 0; i < chars.length; i++) {
       const st: number = strokes[i];
       if (st !== curStroke) {
         if (cur.length > 0) {
-          out.push(new ListSection(curStroke, cur, this.makeRows(cur), cols));
+          out.push(new ListSection(curStroke, cur, this.makeRows(cur), cols, rowH));
         }
         cur = [];
         curStroke = st;
@@ -520,9 +551,32 @@ export struct CharListPage {
       cur.push(chars[i]);
     }
     if (cur.length > 0) {
-      out.push(new ListSection(curStroke, cur, this.makeRows(cur), cols));
+      out.push(new ListSection(curStroke, cur, this.makeRows(cur), cols, rowH));
     }
     return out;
+  }
+
+  /**
+   * 换段：数组与数据源必须一起更新。
+   * 只改 this.sections 的话 LazyForEach 不知道数据变了，还会显示旧段。
+   */
+  private setSections(next: ListSection[]): void {
+    this.sections = next;
+    // 先量总高再换数据：List 要靠它把 48 段的位置算出来，跳转才不会卡住
+    const sizes: number[] = [];
+    for (let i = 0; i < next.length; i++) {
+      sizes.push(next[i].height());
+    }
+    this.listMainSize.splice(0, this.mainSizeCount, sizes);
+    this.mainSizeCount = next.length;
+    this.source.reload(next);
+    // 换段后必须回顶：LazyForEach 停在深滚动位置换数据源时，可见区还按旧偏移算，
+    // 会显示旧段甚至卡死主线程（实测停在十画时搜「材」触发 THREAD_BLOCK_6S）。
+    try {
+      this.scroller.scrollToIndex(0, false);
+    } catch (err) {
+      // List 还没挂上（首次加载）时 scroller 未绑定，忽略
+    }
   }
 
   /** 汉字数字：一画 … 四十八画 */
@@ -598,8 +652,8 @@ export struct CharListPage {
       this.batchMissing = missing;
       this.shownCount = list.length;
       this.updateBatchInfo(han.length, list.length, missing);
-      this.sections = [new ListSection(-1, list, this.makeRows(list),
-        this.columns > 0 ? this.columns : 6)];
+      this.setSections([new ListSection(-1, list, this.makeRows(list),
+        this.columns > 0 ? this.columns : 6, this.cellSide())]);
       this.radicalList = [];
       this.strokeChoices = [];
       this.strokeCountMap = new Map();
@@ -699,7 +753,7 @@ export struct CharListPage {
     this.tghzCounts = tghzCounter;
     this.variantCounts = variantCounter;
 
-    this.sections = this.sectionsFrom(filtered, filteredStrokes);
+    this.setSections(this.sectionsFrom(filtered, filteredStrokes));
     this.shownCount = filtered.length;
   }
 
@@ -1084,7 +1138,7 @@ export struct CharListPage {
         } else {
           // 按笔画分段的连续长列表：段头吸顶，段内按部首聚集
           List({ scroller: this.scroller }) {
-            ForEach(this.sections, (sec: ListSection) => {
+            LazyForEach(this.source, (sec: ListSection) => {
               ListItemGroup({ header: this.sectionHeader(sec) }) {
                 ForEach(sec.rows, (row: string[], rowIndex: number) => {
                   ListItem() {
@@ -1098,8 +1152,10 @@ export struct CharListPage {
                   }
                 }, (row: string[], rowIndex: number) => `${sec.stroke}-${rowIndex}`)
               }
+              .childrenMainSize(sec.rowMainSize)
             }, (sec: ListSection) => sec.key)
           }
+          .childrenMainSize(this.listMainSize)
           .sticky(StickyStyle.Header)
           .scrollBar(BarState.Off)
           .onScrollIndex((start: number, end: number) => {
@@ -1396,7 +1452,9 @@ export struct CharListPage {
   private jumpToStroke(n: number): void {
     for (let i = 0; i < this.sections.length; i++) {
       if (this.sections[i].stroke === n) {
-        this.scroller.scrollToIndex(i, true);
+        // 不要平滑滚动：LazyForEach 会在动画途中把跨过的所有段逐段建出来，
+        // 从一画跳到三十三画时主线程会直接卡死（THREAD_BLOCK_6S）。
+        this.scroller.scrollToIndex(i, false);
         return;
       }
     }

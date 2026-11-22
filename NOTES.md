@@ -80,11 +80,10 @@
 - **三个选择器联动（faceted）**：每类面板只列另外两类与搜索词下真实存在的选项，
   计数实时重算，零选项隐藏——面板里选不出空结果（`refreshFacets()`）；
   切换字库档位后同样重算
-- 列表是 `List + ListItemGroup + ForEach` 做吸顶分段。**段的 ForEach 键必须带内容**
-  （`笔画:列数:字数:逐字哈希`），不能只用笔画数：搜索/筛选前后同一个笔画数的段一直都在，
-  ArkUI 见到键没变就直接复用旧组件、不把新数据同步给子组件，格子会停在旧内容
-  （2026-11-22 踩过，见三之九）。同理，简繁提示芯片的键带上了 `label`（地区切换时
-  字不变、繁/正/陆/台会变）。
+- 列表是 `List + ListItemGroup + LazyForEach` 做吸顶分段（2026-11-22 从 ForEach
+  换回懒加载，见三之十）。**段的键必须带内容**（`笔画:列数:字数:逐字哈希`），不能
+  只用笔画数：搜索/筛选前后同一个笔画数的段一直都在，ArkUI 见到键没变就直接复用旧
+  组件、不把新数据同步给子组件（见三之九）。同理，简繁提示芯片的键带上了 `label`。
 - 数据源许可：MMAH 字典衍生自 **Unihan / CJKlib**，许可 **LGPL-3.0-or-later**
   —— 2026-10-08 按上游 `COPYING` 核实（两个独立镜像逐字一致）并修正；
   此前记的 "CC-CEDICT / CC BY-SA" 是错的。新增的 Unihan 字段按
@@ -464,6 +463,38 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
 （同为七画）、批量「木材」→全选换「树林」、拼音 `cai`、部首「木」→「找到 370 字」
 都立即刷新；截图留在 `entry/build/verify-screens/`（构建产物，不入库）。
 真机待复验——搜「材」只剩 1 字；折叠/旋转列数；吸顶段头与笔画定位不受影响。
+
+## 三之十、分段列表改回 LazyForEach（2026-11-22）
+
+**为什么**：1.4.1 的分段列表用 `ForEach` 生成 `ListItemGroup`。按 ArkUI 的规则，
+List/ListItemGroup 与 ForEach 结合会**一次性创建所有子组件**（只是按需布局/渲染）：
+默认档 9,574 字就是 9,574 个格子节点，tier 2 的 70,226 字更重。1.4.0 之前本来就有
+`CharListSource`（LazyForEach）——分段改版把它留成了死代码。
+
+**做法**：
+- `SectionSource implements IDataSource` 持有 `ListSection[]`；`setSections()` 同时
+  更新 `this.sections`、总高信息和数据源（只改数组 LazyForEach 不知道）；
+- 外层 `LazyForEach(this.source, sec => ListItemGroup(...))`，内层仍是 `ForEach`
+  （单段行数有限；滑出屏幕的段会连节点带格子一起销毁）；
+- **`childrenMainSize` 必须给 List 和每个 ListItemGroup 都设**：段头固定
+  `SECTION_HEADER_VP = 32`，行高 = 格子边长，段高 = 32 + 行数×行高；
+  否则跳远处的段时 List 只能靠估算，实测会卡死主线程。
+
+**两个坑（都在模拟器上踩到并修掉）**：
+1. **深滚动位置换数据源**：停在十画时搜「材」，LazyForEach 还按旧偏移算可见区，
+   先显示旧段，随后主线程卡死（`THREAD_BLOCK_6S`）。对策：`setSections()` 末尾
+   `scroller.scrollToIndex(0, false)` 回顶；搜索/筛选/改列数后都从顶部开始。
+2. **笔画定位不能平滑滚动**：`scrollToIndex(i, true)` 会在动画途中把跨过的每一段
+   逐段建出来，从一画跳到三十三画（`i = 32`）直接 6 秒无响应。对策：改为
+   `scrollToIndex(i, false)` 瞬时跳转。**改这里前先想清楚跨了多少段。**
+
+**验证**：`hr611` 模拟器（1320×2232）装 release 包：全表滚动、跳十画 / 三十三画、
+停在三十三画搜「材」、手动滚到五画再搜「材」、「木材」→「树林」、逐键输入 `cai`、
+部首「木」筛选、空结果（`zzzz`）后清空，均正常；没有新增 appfreeze 日志。
+真机与折叠屏（列数变化）仍待复验。
+
+**注意**：列数变化（折叠/旋转）会让列表回顶；改段头视觉高度必须同步
+`SECTION_HEADER_VP`，否则笔画定位会偏。
 
 ## 四、待办
 
