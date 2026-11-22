@@ -315,9 +315,9 @@
 - [x] 版本：`AppScope/app.json5` 1.4.1/1004001；安卓 build.gradle.kts 1.4.1/1004101；
       `shared/version.json` 两端同号并指向 1.4.1 产物（commit `07ff047`）
 - [x] 鸿蒙市场包（发布证书/Profile，`bin/release.sh zimiao market --force`，
-      git `a0a4970`、dirty=false；2026-11-22 修搜索刷新后重出）：
-      `字苗-1.4.1.hap` 37,802,444 B sha256 `d6788f41…`；
-      `字苗-1.4.1.app` 15,728,542 B sha256 `629fdfc3…`；无 INTERNET 权限
+      git `9b03460`、dirty=false；2026-11-22 修搜索刷新 + LazyForEach 后重出）：
+      `字苗-1.4.1.hap` 37,801,961 B sha256 `3ba496cd…`；
+      `字苗-1.4.1.app` 15,727,248 B sha256 `c842795e…`；无 INTERNET 权限
 - [x] 安卓 release（`android/build.sh release`，git `fd4f8bb`）：
       `字苗-1.4.1.android.apk` 20,804,548 B sha256 `e1748442…`；
       debug keystore 签名；仅 AndroidX 的 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
