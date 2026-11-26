@@ -457,7 +457,10 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [x] 构建/加载链路：`tools/build-lexicon-all.mjs` 产 `lexicon/all.json`（生成物，
       .gitignore）；`LexiconLoader` 优先 all.json、回退 level1.json；预览 debug HAP
       已构建（38.5MB，含 129 条草稿）
-- [ ] 预览真机验证：安装时手机 Wi-Fi 掉线，待重连后装 debug 包看「亨」等详情
+- [x] 模拟器预览验证（2026-11-26，debug 包）：搜「亨」→ 字义卡显示
+      「顺利、通达，事情办得很顺当。」，说明 all.json 已能被详情页读到；
+      截图 `entry/build/verify-screens/u6.jpeg`
+- [ ] 真机预览验证：手机安装时 Wi-Fi 掉线，待重连后装 debug 包复验
 - [ ] 语气确认后按 100 条/批起草 + 审校（约 60 批）；审核通过改 reviewed=1
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案
 
