@@ -466,6 +466,8 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [x] `all.json` 预览生成：9,574 条、无空简释、`draft=true`；
       3,500 条 `reviewed=1`（一级字），6,074 条 `reviewed=0`（本轮草稿）
 - [x] 构建校验：debug HAP 构建成功；`verify-data` / `test-*` / `test-glyph-fold` 通过
+- [x] 审核界面：`tools/lexicon-review.mjs` + `lexicon-review.html`
+      （确认/改正/存疑，直接写回 TSV，自动备份；2026-11-26 本地验证通过）
 - [ ] 人工审校 6,074 条（按批过 `reviewed=1`）；167 条确认是否保留占位
 - [ ] 审校完成后生成正式 `all.json`（draft=false）、版本/商店文案/详情页回归
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案

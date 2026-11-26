@@ -69,6 +69,19 @@ node tools/lexicon-plan.mjs           # 重建工作单（已填内容不丢）
   不进仓库（`.gitignore`），发布前由构建脚本生成；
 - `LexiconLoader` 优先读 `lexicon/all.json`，读不到回退 `lexicon/level1.json`。
 
+## 审核界面（HTML）
+
+```bash
+node tools/lexicon-review.mjs
+# 打开 http://127.0.0.1:8787
+```
+
+- 「确认无误」写 `reviewed=1`；「保存改正」只改 `gloss`；「存疑」只记备注、不确认；
+- 每次保存直接原子写回 `beyond-level1.tsv`，并在
+  `tools/.cache/lexicon/` 留 `.bak-时间戳` 备份；
+- 备注在 `tools/.cache/lexicon/review-notes.json`，不进仓库/包；
+- 端口被占用时：`PORT=8788 node tools/lexicon-review.mjs`。
+
 ## 批量流程
 
 每批 100 字，共 35 批；每批审查脚本标记的条目，再随机抽 20%；每 5 批提交一次。
