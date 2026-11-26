@@ -383,8 +383,15 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
       搜索/筛选/详情/记录回归
 - [x] 版本：鸿蒙 1.4.2/1004002、安卓 1.4.2/1004102、`shared/version.json`；
       商店 `新版本特性-1.4.2.md` + listing 1.4.2 更新段
-- [ ] 双端 1.4.2 出包并归档（鸿蒙市场包 + 安卓 release APK），更新归档哈希
-      （安卓默认字体画方框，不额外做占位；与鸿蒙的差异记在 NOTES）
+- [x] 鸿蒙市场包（发布证书/Profile，git `6859f13`、dirty=false）：
+      `字苗-1.4.2.hap` 37,815,853 B sha256 `0add1b75…`；
+      `字苗-1.4.2.app` 15,734,978 B sha256 `26de732c…`；无 INTERNET 权限
+- [x] 安卓 release（git `6859f13`）：
+      `字苗-1.4.2.android.apk` 20,804,552 B sha256 `9cfc8564…`；
+      正式 release keystore `ec715dd3…`；归档 `releases/1.4.2/android/`
+- [ ] AGC 提审 1.4.2（更新说明用 `store/新版本特性-1.4.2.md` 增量版；
+      线上 1.4.1 → 1.4.2）
+- [ ] 真机回归（见上一条）
 
 **1.4.3（P1，数据收口）**：
 - [ ] `build-variant-data.py`：兼容汉字 NFKC 折叠/跳过；supplement 加
