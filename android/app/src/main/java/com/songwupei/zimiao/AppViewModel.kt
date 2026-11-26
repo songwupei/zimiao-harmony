@@ -105,15 +105,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openDetail(char: String) {
-        if (char.isNotEmpty()) stack.add(Screen.Detail(char))
+        val ch = com.songwupei.zimiao.ui.foldCompatChar(char)
+        if (ch.isNotEmpty()) stack.add(Screen.Detail(ch))
     }
 
     fun openPractice(char: String) {
-        if (char.isNotEmpty()) stack.add(Screen.Practice(char))
+        val ch = com.songwupei.zimiao.ui.foldCompatChar(char)
+        if (ch.isNotEmpty()) stack.add(Screen.Practice(ch))
     }
 
     fun openTrace(char: String) {
-        if (char.isNotEmpty()) stack.add(Screen.Trace(char))
+        val ch = com.songwupei.zimiao.ui.foldCompatChar(char)
+        if (ch.isNotEmpty()) stack.add(Screen.Trace(ch))
     }
 
     fun openSettings() = stack.add(Screen.Settings)
@@ -178,8 +181,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun recordView(char: String) {
         if (!historyEnabled) return
+        val ch = com.songwupei.zimiao.ui.foldCompatChar(char)
         viewModelScope.launch {
-            history.record(char)
+            history.record(ch)
             historyVersion++
         }
     }

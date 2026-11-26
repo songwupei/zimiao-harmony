@@ -7,7 +7,12 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"  # source/（鸿蒙工程根）
-TOOLS="$(cd "$ROOT/../.." && pwd)/yiyayiya"
+# 咿呀毅芽工具链：旧布局在 ~/harmony/yiyayiya，2026-11 搬到了 apps/yiyayiya。
+# 两处都试，避免路径搬家后构建脚本直接报「缺 Gradle」。
+TOOLS="$(cd "$ROOT/.." && pwd)/yiyayiya"
+if [ ! -d "$TOOLS/.android-sdk" ]; then
+  TOOLS="$(cd "$ROOT/../.." && pwd)/yiyayiya"
+fi
 SDK="$TOOLS/.android-sdk"
 GRADLE="$TOOLS/.gradle-dist/gradle-8.11.1/bin/gradle"
 

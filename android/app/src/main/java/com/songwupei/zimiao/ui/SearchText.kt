@@ -20,7 +20,25 @@ fun isAsciiLetters(s: String): Boolean {
 
 private fun isHanCodePoint(cp: Int): Boolean =
     (cp in 0x3400..0x4DBF) || (cp in 0x4E00..0x9FFF) ||
-        (cp in 0xF900..0xFAFF) || (cp in 0x20000..0x2A6DF)
+        (cp in 0xF900..0xFAFF) || (cp in 0x20000..0x3FFFF)
+
+/** 兼容汉字区：U+F900–FAFF / U+2F800–2FA1F */
+private fun isCompatIdeograph(char: String): Boolean {
+    if (char.isEmpty()) return false
+    val cp = char.codePointAt(0)
+    return cp in 0xF900..0xFAFF || cp in 0x2F800..0x2FA1F
+}
+
+/**
+ * 兼容汉字 → 统一字（输入 龜 查 龜）。
+ * 只接受 NFKC 后仍是一个汉字的结果，避免把 ㍿ 之类折成多字。
+ */
+fun foldCompatChar(char: String): String {
+    if (!isCompatIdeograph(char)) return char
+    val folded = Normalizer.normalize(char, Normalizer.Form.NFKC)
+    if (folded.codePointCount(0, folded.length) != 1) return char
+    return if (isHanCodePoint(folded.codePointAt(0))) folded else char
+}
 
 /** 按码点拆输入里的汉字；扩展 B 是代理对，不能按 UTF-16 单元拆 */
 fun splitHanChars(s: String): List<String> {
@@ -30,7 +48,7 @@ fun splitHanChars(s: String): List<String> {
         val cp = s.codePointAt(i)
         if (isHanCodePoint(cp)) {
             val n = if (cp > 0xFFFF) 2 else 1
-            out.add(s.substring(i, i + n))
+            out.add(foldCompatChar(s.substring(i, i + n)))
             i += n
         } else {
             i++

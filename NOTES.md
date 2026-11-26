@@ -419,7 +419,8 @@ tmpfs 覆盖 `/dev`（只有 null/zero/random/tty…），宿主 devtmpfs 里的
   29,824 台湾异体（含 3,297 tw-unmapped、99 tw-only），叠在 70,226 字库上；
   字体不随包。
 - 原型（`docs/data/prototype/`）：34,994；29,824；3,297；99；2,523 有释义；
-  紧凑角色层 1.38MB；34,944 在 70,226 内，50 个在外（1 个 〓 + 49 个兼容/Ext C/D/E）。
+  紧凑角色层 1.38MB；34,944 在 70,226 内，50 个在外（1 个 〓 + 49 个兼容/Ext C/D/E，
+  后者 1.4.2 起只做角色层，不再进可见列表）。
 
 ## 三之八、1.4.0 落地（2026-11-16）
 
@@ -495,6 +496,56 @@ List/ListItemGroup 与 ForEach 结合会**一次性创建所有子组件**（只
 
 **注意**：列数变化（折叠/旋转）会让列表回顶；改段头视觉高度必须同步
 `SECTION_HEADER_VP`，否则笔画定位会偏。
+
+## 三之十一、1.4.2：可见字表收口与缺字形占位（2026-11-26）
+
+**来源**：AGC 审核「首页-补遗：部分汉字显示为空白」（HarmonyOS 6.0 / API 24）。
+1.4.1 已发布，问题不阻塞上架，1.4.2 修。
+
+**根因**：`CharListPage.reloadVisible()` 把 `traditional-library.json` 的 49 个
+supplement 追加进了可见字表。它们是 46 个 Unicode 兼容汉字（U+F907…U+2FA12）
++ 3 个 Ext C（𪷿/𪾽/𫕻），pinyin 空、strokeCount 0；系统字体对 astral 兼容区
+/Ext C 缺字形 → 空白。安卓只在 tier ≥ 2 追加，鸿蒙每档都追加，两端列表数也
+不一致（9,623/70,275 vs 9,574/70,226）。
+
+**口径（三层）**：
+- 收录：dict 70,226 + traditional 角色层 34,994（49 个 role-only）；
+- 可见：dict 当前档 `visibleChars` = 9,574 / 27,506 / 70,226，**列表唯一来源**；
+- 可练：9,574（`hasStrokes=1`）。
+
+**实现**：
+- 两端删掉运行时追加 supplement；鸿蒙 `metaOf` 的 supplement 兜底一并删掉；
+- 兼容汉字 NFKC 折叠：`GlyphFold.ets` / `SearchText.kt`，入口 `splitHanChars`、
+  单字关键字、`CharRouteParam`、Android `openDetail/openPractice/openTrace/recordView`；
+  只折兼容区、且要求结果仍是一个汉字（`㍿` 不折成「株式会社」）；
+- 鸿蒙缺字形兜底：`GlyphCoverage` 用 `graphics.text` 组最小段落取 glyph run，
+  **glyph id 0 = 字体链里没字形**；`CharGlyph` 统一画「□ + 码位」，列表/详情/
+  记录共用；详情标题缺字形时显示「缺字形」，字头小注给出 `U+XXXX`；
+- 安卓保持系统行为：字体缺字时默认画方框 □，与设置页说明一致，不加占位组件。
+
+**探针（2026-11-26，hr611 模拟器）**：`measureText` 对缺字/有字**宽度恒为 90**，
+不能靠宽度判；glyph id：木 13912、龜 28364、龘 28360、U+2ADFF 61615（有字形），
+U+20000 / U+2F81D / U+FFFF 为 0（缺字）。故检测只对风险区（Ext A/B…、兼容区）
+做，按字缓存；常用汉字零成本。
+
+**验证**：默认档底栏 9,574、补遗段消失；tier 2 底栏 70,226，缺字格显示
+「□ + U+码位」（U+20000、U+20110 等），有字形的照常显示；详情页/查字记录同样
+占位；搜 `龜` 得到「十八画 · 1 字」的 龜；`verify-data` / `test-glyph-fold` 通过。
+
+**tier 2 性能（同一轮踩到，均已修）**：
+- 排序比较器里调 `metaOf`/`radicalMainOf`：70,226 字 3.7s。改成预计算
+  `charMain`/`cp` 等数字数组后 ~0.8s；
+- 每次筛选重算四个 facet 计数 + 简繁角色：70,226 字 6.9s。改成
+  角色/部首/级别与 allChars 平行缓存、排序数组平行缓存；筛选面板计数改为
+  **打开面板时才算**（`applyFilter(true, false)`，不重建列表/不回顶）；
+  常用搜索的 applyFilter 降到 ~237ms；
+- `ListItemGroup` 内部 ForEach 改为 `LazyForEach`（`SectionRowSource`）：即使段
+  被建出来也只创建屏幕内的行。tier 2 滚动/切档 RSS 从 ~1.5GB 降到 ~350MB，
+  切换字库档位不再 `THREAD_BLOCK_6S`；
+- 简繁角色跟着地区走，换地区时 `reloadVisible()` 重建缓存。
+
+**注意**：改鸿蒙 `SECTION_HEADER_VP` 会动笔画定位；`GlyphCoverage` 走 UI 线程的
+`graphics.text`，如果以后要扫全量 70k 字，得改成后台/批量，别在 build 里全量调。
 
 ## 四、待办
 

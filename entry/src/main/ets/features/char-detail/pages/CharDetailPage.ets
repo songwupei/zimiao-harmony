@@ -11,6 +11,9 @@ import { HistoryStore } from '../../../common/utils/HistoryStore';
 import { PlaybackSettings } from '../../../common/utils/PlaybackSettings';
 import { Logger } from '../../../common/utils/Logger';
 import { LayoutMath } from '../../../common/utils/LayoutMath';
+import { foldCompatChar } from '../../../common/utils/GlyphFold';
+import { GlyphCoverage } from '../../../common/utils/GlyphCoverage';
+import { CharGlyph } from '../../../common/components/CharGlyph';
 import { TianZiGe } from '../../../common/components/TianZiGe';
 import { StrokeCanvas } from '../../../common/components/StrokeCanvas';
 
@@ -19,7 +22,8 @@ export class CharRouteParam {
   char: string;
 
   constructor(char: string) {
-    this.char = char;
+    // 兼容汉字统一折到统一字，详情页/记录里不再出现一个看不见的字
+    this.char = foldCompatChar(char);
   }
 }
 
@@ -102,6 +106,16 @@ export struct CharDetailPage {
 
   private onRegionChanged(): void {
     this.refreshVariant();
+  }
+
+  /** 系统字体缺这个字的字形（只对扩展 B/兼容区做检测，结果有缓存） */
+  private missingGlyph(): boolean {
+    return this.glyphRisk && GlyphCoverage.isMissing(this.char);
+  }
+
+  private codePointLabel(): string {
+    const cp: number = this.char.codePointAt(0) ?? 0;
+    return `U+${cp.toString(16).toUpperCase()}`;
   }
 
   /** 从 1.4.0 索引重算字形卡：一句话说明 + 主字形列表 */
@@ -499,6 +513,13 @@ export struct CharDetailPage {
   @Builder
   infoHeader() {
     Column() {
+      if (this.missingGlyph()) {
+        Text(`系统字体缺此字形 · ${this.codePointLabel()}`)
+          .fontSize(12)
+          .fontColor(AppConstants.COLOR_VERMILION)
+          .width('100%')
+          .margin({ bottom: 6 })
+      }
       // 拼音和部首是孩子认字时最先看的注音信息，字号要压得住格子。
       Row() {
         Text(this.pinyin)
@@ -853,8 +874,8 @@ export struct CharDetailPage {
           .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
           .margin({ bottom: 8 })
         if (this.glyphRisk) {
-          Text('这个字属于扩展 B 区，系统字体通常没有它的字形。' +
-            '格子里可能显示成方框；这里只能查拼音、部首和笔画数，不能描红或练习。')
+          Text('这个字属于扩展 B 区，系统字体通常没有它的字形，' +
+            '这里会显示成「□ + 码位」。只能查拼音、部首和笔画数，不能描红或练习。')
             .fontSize(14)
             .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
             .textAlign(TextAlign.Center)
@@ -1022,11 +1043,13 @@ export struct CharDetailPage {
                         TianZiGe()
                         if (this.noStrokes) {
                           // 没有分笔数据：整字用系统字体浅浅地垫在格子里，
-                          // 孩子可以照着整字描红（描红页同样的画法）
-                          Text(this.char)
-                            .fontSize(this.boardSide * 0.72)
-                            .fontColor(AppConstants.COLOR_GUIDE_FAINT)
-                            .textAlign(TextAlign.Center)
+                          // 孩子可以照着整字描红（描红页同样的画法）；
+                          // 系统字体没字形时 CharGlyph 会画「□ + 码位」，不再是空白
+                          CharGlyph({
+                            ch: this.char,
+                            glyphSize: this.boardSide * 0.72,
+                            glyphColor: AppConstants.COLOR_GUIDE_FAINT
+                          })
                         } else {
                           StrokeCanvas({
                             charData: this.dataRef,
@@ -1103,7 +1126,7 @@ export struct CharDetailPage {
       .width('100%')
       .height('100%')
     }
-    .title(this.char)
+    .title(this.missingGlyph() ? '缺字形' : this.char)
     .menus(this.headerMenus())
     .backgroundColor(AppConstants.COLOR_PAGE_BG)
   }

@@ -241,6 +241,56 @@ if (!fs.existsSync(dictPath)) {
     }
   }
 
+  // —— 兼容汉字 / 角色层补充字（1.4.2 起不进可见字表）——
+  const isCompat = (ch) => {
+    const cp = ch.codePointAt(0);
+    return (cp >= 0xf900 && cp <= 0xfaff) || (cp >= 0x2f800 && cp <= 0x2fa1f);
+  };
+  for (const [name, d] of [['dict', dict], ['dict-ext-a', extA], ['dict-ext-b', extB]]) {
+    if (!d) continue;
+    const bad = d.chars.filter(isCompat);
+    if (bad.length > 0) {
+      fail(`${name} 含 ${bad.length} 个兼容汉字（应 NFKC 折叠，不能进可见表）：${bad.slice(0, 5).join(' ')}`);
+    }
+  }
+  if (dictStrokeSet.size !== 9574) {
+    fail(`默认可练/可见字应为 9,574，实际 ${dictStrokeSet.size}`);
+  }
+  if (dict.count + (extA?.count ?? 0) !== 27506) {
+    fail(`tier 1 应为 27,506，实际 ${dict.count + (extA?.count ?? 0)}`);
+  }
+  if (dict.count + (extA?.count ?? 0) + (extB?.count ?? 0) !== 70226) {
+    fail(`tier 2 应为 70,226，实际 ${dict.count + (extA?.count ?? 0) + (extB?.count ?? 0)}`);
+  }
+  const tradPath = path.join(DIR, 'traditional-library.json');
+  if (!fs.existsSync(tradPath)) {
+    fail('traditional-library.json 缺失（简繁角色层）');
+  } else {
+    const trad = JSON.parse(fs.readFileSync(tradPath, 'utf8'));
+    const sup = trad.supplement ?? [];
+    if (sup.length !== 49) fail(`traditional supplement 应为 49，实际 ${sup.length}`);
+    for (const s of sup) {
+      if (dictSet.has(s.char)) fail(`supplement「${s.char}」混进了 dict`);
+      if (!isCompat(s.char)) {
+        // 3 个 Ext C 不是兼容字，但同样不在 70,226 内，只做角色层
+        const cp = s.char.codePointAt(0);
+        if (cp < 0x20000 || cp > 0x3ffff) fail(`supplement「${s.char}」既不是兼容字也不在扩展区`);
+      }
+    }
+  }
+  const vrPath = path.join(DIR, 'variants-region.json');
+  if (fs.existsSync(vrPath)) {
+    const vr = JSON.parse(fs.readFileSync(vrPath, 'utf8'));
+    const bad = [];
+    for (const e of vr.entries ?? []) {
+      if (isCompat(e.standard)) bad.push(e.standard);
+      for (const k of ['cnTrad', 'cnVariants', 'cnAliases', 'twStandard']) {
+        for (const f of e[k] ?? []) if (isCompat(f.char)) bad.push(f.char);
+      }
+    }
+    if (bad.length > 0) fail(`variants-region 含 ${bad.length} 个兼容汉字：${bad.slice(0, 5).join(' ')}`);
+  }
+
   // —— 一级/二级字表必须与打包数据逐字对上；三级只能查总数 ——
   const readLevelFile = (file, expected) => {
     const chars = fs.readFileSync(file, 'utf8').split('\n').map((s) => s.trim()).filter((s) => s.length > 0);

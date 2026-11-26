@@ -1,17 +1,17 @@
 {
-  "versionName": "1.4.1",
+  "versionName": "1.4.2",
   "dataVersion": "2026-11-16",
   "platforms": {
     "harmony": {
-      "versionCode": 1004001,
-      "artifact": "releases/1.4.1/字苗-1.4.1.app"
+      "versionCode": 1004002,
+      "artifact": "releases/1.4.2/字苗-1.4.2.app"
     },
     "android": {
-      "versionCode": 1004101,
+      "versionCode": 1004102,
       "build": 1,
-      "artifact": "releases/1.4.1/android/字苗-1.4.1.android.apk",
-      "versionName": "1.4.1"
+      "artifact": "releases/1.4.2/android/字苗-1.4.2.android.apk",
+      "versionName": "1.4.2"
     }
   },
-  "note": "versionName 两端共享 1.4.1；platforms.<端>.versionName 可覆盖（本轮两端同号，保留覆盖位备用）。versionCode 各端独立递增。"
+  "note": "versionName 两端共享 1.4.2；platforms.<端>.versionName 可覆盖（本轮两端同号，保留覆盖位备用）。versionCode 各端独立递增。"
 }

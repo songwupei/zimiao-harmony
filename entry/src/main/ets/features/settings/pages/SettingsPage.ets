@@ -537,7 +537,7 @@ export struct SettingsPage {
             .border({ width: 1, color: AppConstants.COLOR_HAIRLINE })
 
           if (this.tier2) {
-            Text('提示：扩展 B 区的字在多数设备上会显示成方框 □，这是系统字体缺字，不是应用出错。')
+            Text('提示：扩展 B 区的字在多数设备上没有字形，列表里会用「□ + 码位」代替显示。这是系统字体缺字，不是应用出错。')
               .fontSize(13)
               .fontColor(AppConstants.COLOR_VERMILION)
               .lineHeight(20)
@@ -576,7 +576,7 @@ export struct SettingsPage {
               .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
               .margin({ top: 14, bottom: 6 })
             Text('扩展 B 区有四万多个字，手机和平板自带的字体基本都没有这些字形。' +
-              '打开后可以按拼音或部首查字、看规范级别，但格子里可能是一个方框。')
+              '打开后可以按拼音或部首查字、看规范级别；系统字体没有的字，格子里会显示成「□ + 码位」。')
               .fontSize(13)
               .fontColor(AppConstants.COLOR_TEXT_SECONDARY)
               .lineHeight(21)

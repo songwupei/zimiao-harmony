@@ -9,6 +9,8 @@ import { VariantChip, VariantForm } from '../../../common/utils/VariantIndex';
 import { RegionSettings } from '../../../common/utils/RegionSettings';
 import { DictSettings, DictTierState } from '../../../common/utils/DictSettings';
 import { Logger } from '../../../common/utils/Logger';
+import { foldCompatChar } from '../../../common/utils/GlyphFold';
+import { CharGlyph } from '../../../common/components/CharGlyph';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
 import { AboutRouteParam } from '../../about/pages/AboutPage';
 import { SettingsRouteParam } from '../../settings/pages/SettingsPage';
@@ -101,7 +103,8 @@ function splitHanChars(s: string): string[] {
     const cp: number = s.codePointAt(i) as number;
     if (isHanCodePoint(cp)) {
       // 代理对取两位；BMP 取一位。不用 String.fromCodePoint，ArkTS 兼容面更稳。
-      out.push(cp > 0xffff ? s.substring(i, i + 2) : s[i]);
+      // 兼容汉字先 NFKC 折到统一字：输入 龜 应该查到 龜，而不是一个看不见的字。
+      out.push(foldCompatChar(cp > 0xffff ? s.substring(i, i + 2) : s[i]));
       i += cp > 0xffff ? 2 : 1;
     } else {
       i += 1;
@@ -128,6 +131,41 @@ function radicalMainOf(meta: CharMeta | undefined): string {
  * 于是「查材」得到的「七画 · 1 字」会被首屏的「七画 · 几百字」挡住。
  * 把列数、字数、逐字哈希拼进来，内容一变键就变，该段才会真正重建。
  */
+/**
+ * 一个段内部的行数据源（LazyForEach）。
+ * 组内也用懒加载：即使 ListItemGroup 被建出来，也只创建屏幕内的行；
+ * tier 2 的 70,226 字不会再攥出几万个 Text 节点（实测 RSS 会到 1.5GB）。
+ */
+class SectionRowSource implements IDataSource {
+  private rows: string[][] = [];
+  private listeners: DataChangeListener[] = [];
+
+  constructor(rows: string[][]) {
+    this.rows = rows;
+  }
+
+  totalCount(): number {
+    return this.rows.length;
+  }
+
+  getData(index: number): string[] {
+    return this.rows[index];
+  }
+
+  registerDataChangeListener(listener: DataChangeListener): void {
+    if (this.listeners.indexOf(listener) < 0) {
+      this.listeners.push(listener);
+    }
+  }
+
+  unregisterDataChangeListener(listener: DataChangeListener): void {
+    const i: number = this.listeners.indexOf(listener);
+    if (i >= 0) {
+      this.listeners.splice(i, 1);
+    }
+  }
+}
+
 class ListSection {
   stroke: number;
   chars: string[];
@@ -137,6 +175,8 @@ class ListSection {
   rowHeight: number;
   /** 给 ListItemGroup 的高度信息：组内每行等高 */
   rowMainSize: ChildrenMainSize;
+  /** 组内行的 LazyForEach 数据源 */
+  rowSource: SectionRowSource;
 
   constructor(stroke: number, chars: string[], rows: string[][], columns: number, rowHeight: number) {
     this.stroke = stroke;
@@ -144,6 +184,7 @@ class ListSection {
     this.rows = rows;
     this.rowHeight = rowHeight;
     this.rowMainSize = new ChildrenMainSize(rowHeight);
+    this.rowSource = new SectionRowSource(rows);
     let hash: number = 0;
     for (let i = 0; i < chars.length; i++) {
       hash = (hash * 131 + (chars[i].codePointAt(0) ?? 0)) % 2147483647;
@@ -224,6 +265,16 @@ export struct CharListPage {
   /** 已排好序的全量字表：笔画 → 部首顺序 → 码点 */
   private sortedChars: string[] = [];
   private sortedStrokes: number[] = [];
+  /** 与 allChars 平行的字典数据缓存：筛选时不再逐字查 map */
+  private charMain: string[] = [];
+  private charForm: string[] = [];
+  private charLevel: string[] = [];
+  private charRoles: string[][] = [];
+  /** 与 sortedChars 平行，applyFilter 直接用 */
+  private sortedMain: string[] = [];
+  private sortedForm: string[] = [];
+  private sortedLevel: string[] = [];
+  private sortedRoles: string[][] = [];
   private radicalOrder: Map<string, number> = new Map();
   /** 深浅模式切换时重建（颜色 getter 重新求值） */
   @StorageProp('colorModeTick') @Watch('onThemeChanged') colorModeTick: number = 0;
@@ -258,7 +309,8 @@ export struct CharListPage {
   }
 
   private onRegionChanged(): void {
-    this.applyFilter();
+    // 简繁角色缓存跟着地区走，换地区要连同缓存一起重建
+    this.reloadVisible();
   }
 
   /** 滚动时收起导航栏「字苗」；回顶或上滑恢复 */
@@ -312,51 +364,14 @@ export struct CharListPage {
     const loader: StrokeDataLoader = StrokeDataLoader.get();
     this.allChars = loader.getCharList();
     this.counts = loader.getStrokeCounts();
-    const store: VariantStore = VariantStore.get();
-    if (store.hasNewData()) {
-      const trad = store.getTraditional();
-      if (trad !== undefined) {
-        const supplement: string[] = trad.supplementChars();
-        for (const ch of supplement) {
-          if (this.allChars.indexOf(ch) < 0) {
-            this.allChars.push(ch);
-            const meta = trad.metaOf(ch);
-            this.counts.push(meta === undefined ? 0 : meta.strokeCount);
-          }
-        }
-      }
-    }
+    // 可见字表**只来自 dict 当前档**。traditional 的角色层（34,994）只做简繁
+    // 映射/筛选，绝不在这里追加：它的 supplement 里有 49 个兼容汉字/Ext C，
+    // 没有拼音/笔画，系统字体也没字形，追加进列表只会得到空白格子（1.4.1 审核问题）。
     this.totalCount = this.allChars.length;
+    this.buildCharCaches(loader);
     this.rebuildSorted();
     this.columns = this.boxW > 0 ? LayoutMath.listColumns(this.listAvail()) : 6;
     this.applyFilter();
-  }
-
-  /** 70,226 之外的 49 个繁体字用 supplement 元数据兜底 */
-  private metaOf(ch: string): CharMeta | undefined {
-    const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(ch);
-    if (meta !== undefined) {
-      return meta;
-    }
-    const store: VariantStore = VariantStore.get();
-    if (!store.hasNewData()) {
-      return undefined;
-    }
-    const trad = store.getTraditional();
-    if (trad === undefined) {
-      return undefined;
-    }
-    const s = trad.metaOf(ch);
-    if (s === undefined) {
-      return undefined;
-    }
-    return {
-      pinyin: s.pinyin,
-      pinyinSearch: s.pinyin.toLowerCase(),
-      radical: s.radical,
-      radicalMain: s.radical,
-      radicalStandard: false,
-    };
   }
 
   /** 设置页切换字库范围后重建（加载期间先不动，启动流程会取最新表） */
@@ -468,12 +483,32 @@ export struct CharListPage {
     this.batchInfo = parts.join(' · ');
   }
 
+  /** 按 allChars 建主部首/附形/规范级别的平行缓存 */
+  private buildCharCaches(loader: StrokeDataLoader): void {
+    const n: number = this.allChars.length;
+    this.charMain = new Array<string>(n);
+    this.charForm = new Array<string>(n);
+    this.charLevel = new Array<string>(n);
+    this.charRoles = new Array<string[]>(n);
+    const region: string = RegionSettings.cachedRegion();
+    for (let i = 0; i < n; i++) {
+      const ch: string = this.allChars[i];
+      const meta: CharMeta | undefined = loader.getMeta(ch);
+      this.charMain[i] = radicalMainOf(meta);
+      this.charForm[i] = meta === undefined ? '' : meta.radical;
+      this.charLevel[i] = `${loader.getTghzLevel(ch)}`;
+      // 简繁角色按地区缓存一次：70,226 字每敲一个键都算会卡（实测 1.5s/次）
+      this.charRoles[i] = this.variantRoles(ch, region);
+    }
+  }
+
   /** 全量字表排序：笔画 → 部首顺序（部首本字笔画、码点）→ 字码点 */
   private rebuildSorted(): void {
     const loader: StrokeDataLoader = StrokeDataLoader.get();
+    const n: number = this.allChars.length;
     const mains: string[] = [];
-    for (const ch of this.allChars) {
-      const main: string = radicalMainOf(this.metaOf(ch));
+    for (let i = 0; i < n; i++) {
+      const main: string = this.charMain[i];
       if (main.length > 0 && mains.indexOf(main) < 0) {
         mains.push(main);
       }
@@ -492,36 +527,52 @@ export struct CharListPage {
     }
     this.radicalOrder = order;
 
-    const idx: number[] = [];
-    for (let i = 0; i < this.allChars.length; i++) {
-      idx.push(i);
+    // 排序比较器只用数字数组：不能在里面 metaOf/radicalMainOf，
+    // 70,226 字时那是 200 多万次 map 查询 + 字符串比较（实测 3.7s）。
+    const strokeEff: number[] = new Array<number>(n);
+    const mainOrd: number[] = new Array<number>(n);
+    const cps: number[] = new Array<number>(n);
+    const idx: number[] = new Array<number>(n);
+    for (let i = 0; i < n; i++) {
+      const ra: number = this.counts[i];
+      // 0 画 = 笔画未知的补遗字，排到最后，不要顶在最前面
+      strokeEff[i] = ra === 0 ? 999 : ra;
+      mainOrd[i] = order.get(this.charMain[i]) ?? 9999;
+      cps[i] = this.allChars[i].codePointAt(0) ?? 0;
+      idx[i] = i;
     }
     idx.sort((ia: number, ib: number) => {
-      const ra: number = this.counts[ia];
-      const rb: number = this.counts[ib];
-      // 0 画 = 笔画未知的补遗字，排到最后，不要顶在最前面
-      const sa: number = ra === 0 ? 999 : ra;
-      const sb: number = rb === 0 ? 999 : rb;
-      if (sa !== sb) {
-        return sa - sb;
+      const d: number = strokeEff[ia] - strokeEff[ib];
+      if (d !== 0) {
+        return d;
       }
-      const ma: string = radicalMainOf(this.metaOf(this.allChars[ia]));
-      const mb: string = radicalMainOf(this.metaOf(this.allChars[ib]));
-      const oa: number = order.get(ma) ?? 9999;
-      const ob: number = order.get(mb) ?? 9999;
-      if (oa !== ob) {
-        return oa - ob;
+      const o: number = mainOrd[ia] - mainOrd[ib];
+      if (o !== 0) {
+        return o;
       }
-      return (this.allChars[ia].codePointAt(0) ?? 0) - (this.allChars[ib].codePointAt(0) ?? 0);
+      return cps[ia] - cps[ib];
     });
-    const chars: string[] = [];
-    const strokes: number[] = [];
-    for (const i of idx) {
-      chars.push(this.allChars[i]);
-      strokes.push(this.counts[i]);
+    const chars: string[] = new Array<string>(n);
+    const strokes: number[] = new Array<number>(n);
+    const sortedMain: string[] = new Array<string>(n);
+    const sortedForm: string[] = new Array<string>(n);
+    const sortedLevel: string[] = new Array<string>(n);
+    const sortedRoles: string[][] = new Array<string[]>(n);
+    for (let k = 0; k < n; k++) {
+      const i: number = idx[k];
+      chars[k] = this.allChars[i];
+      strokes[k] = this.counts[i];
+      sortedMain[k] = this.charMain[i];
+      sortedForm[k] = this.charForm[i];
+      sortedLevel[k] = this.charLevel[i];
+      sortedRoles[k] = this.charRoles[i];
     }
     this.sortedChars = chars;
     this.sortedStrokes = strokes;
+    this.sortedMain = sortedMain;
+    this.sortedForm = sortedForm;
+    this.sortedLevel = sortedLevel;
+    this.sortedRoles = sortedRoles;
   }
 
   private makeRows(chars: string[]): string[][] {
@@ -603,8 +654,13 @@ export struct CharListPage {
     return `${this.cnNumber(sec.stroke)}画 · ${sec.chars.length} 字`;
   }
 
-  /** 联动重算筛选面板的候选与计数，并重建分段列表 */
-  private applyFilter(): void {
+  /**
+   * 重建筛选结果/分段列表。
+   * `computeFacets` 只给筛选面板打开时用：四个计数和 variantRoles 命中是 70,226 字
+   * 时每键 0.7s 的大头，平时搜索不需要它们；`rebuildSections=false` 让面板打开时
+   * 只补计数、不重建列表/不回顶。
+   */
+  private applyFilter(computeFacets: boolean = false, rebuildSections: boolean = true): void {
     const kwRaw: string = this.keyword.trim();
     const han: string[] = splitHanChars(kwRaw);
     const batch: boolean = han.length >= 2;
@@ -665,7 +721,9 @@ export struct CharListPage {
     this.leaveBatch();
     const py: string = normalizeSearch(kwRaw);
     const byPinyin: boolean = isAsciiLetters(kwRaw);
-    const family: Set<string> = this.searchFamily(kwRaw, han, byPinyin);
+    // 单字搜索按折叠后的字匹配（输入 龜 查 龜）；拼音/多字保持原词
+    const kwHan: string = han.length === 1 && !byPinyin ? han[0] : kwRaw;
+    const family: Set<string> = this.searchFamily(kwHan, han, byPinyin);
 
     const radicalCounter: Map<string, number> = new Map();
     const formCounter: Map<string, Map<string, number>> = new Map();
@@ -677,84 +735,88 @@ export struct CharListPage {
 
     for (let i = 0; i < this.sortedChars.length; i++) {
       const ch: string = this.sortedChars[i];
-      const meta: CharMeta | undefined = this.metaOf(ch);
-      const main: string = radicalMainOf(meta);
-      const form: string = meta === undefined ? '' : meta.radical;
+      const main: string = this.sortedMain[i];
+      const form: string = this.sortedForm[i];
       const strokes: number = this.sortedStrokes[i];
-      const level: string = `${loader.getTghzLevel(ch)}`;
-      const roles: string[] = this.variantRoles(ch);
+      const level: string = this.sortedLevel[i];
+      const roles: string[] = this.sortedRoles[i];
       const passRadical: boolean = this.filterRadical.length === 0 || main === this.filterRadical;
       const passTghz: boolean = this.filterTghz.length === 0 || level === this.filterTghz;
       const passVariant: boolean = this.filterVariant.length === 0 || roles.indexOf(this.filterVariant) >= 0;
-      const passKeyword: boolean = this.matchesKeyword(ch, kwRaw, py, byPinyin, family);
+      const passKeyword: boolean = this.matchesKeyword(ch, kwHan, py, byPinyin, family);
 
       if (passRadical && passTghz && passVariant && passKeyword) {
         filtered.push(ch);
         filteredStrokes.push(strokes);
-        if (strokes > 0) {
+      }
+      if (computeFacets) {
+        if (passRadical && passTghz && passVariant && passKeyword && strokes > 0) {
           strokeCounter.set(strokes, (strokeCounter.get(strokes) ?? 0) + 1);
         }
-      }
-      if (passTghz && passVariant && passKeyword && main.length > 0) {
-        radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
-        const forms: Map<string, number> = formCounter.get(main) ?? new Map<string, number>();
-        if (form.length > 0) {
-          forms.set(form, (forms.get(form) ?? 0) + 1);
+        if (passTghz && passVariant && passKeyword && main.length > 0) {
+          radicalCounter.set(main, (radicalCounter.get(main) ?? 0) + 1);
+          const forms: Map<string, number> = formCounter.get(main) ?? new Map<string, number>();
+          if (form.length > 0) {
+            forms.set(form, (forms.get(form) ?? 0) + 1);
+          }
+          formCounter.set(main, forms);
         }
-        formCounter.set(main, forms);
-      }
-      if (passRadical && passVariant && passKeyword) {
-        tghzCounter.set(level, (tghzCounter.get(level) ?? 0) + 1);
-      }
-      if (passRadical && passTghz && passKeyword) {
-        for (const role of roles) {
-          variantCounter.set(role, (variantCounter.get(role) ?? 0) + 1);
+        if (passRadical && passVariant && passKeyword) {
+          tghzCounter.set(level, (tghzCounter.get(level) ?? 0) + 1);
+        }
+        if (passRadical && passTghz && passKeyword) {
+          for (const role of roles) {
+            variantCounter.set(role, (variantCounter.get(role) ?? 0) + 1);
+          }
         }
       }
     }
 
-    const radicals: string[] = [];
-    radicalCounter.forEach((count: number, main: string) => {
-      radicals.push(main);
-    });
-    radicals.sort((a: string, b: string) => {
-      const d: number = (radicalCounter.get(b) ?? 0) - (radicalCounter.get(a) ?? 0);
-      return d !== 0 ? d : (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
-    });
-    this.radicalList = radicals;
-    this.radicalCounts = radicalCounter;
+    if (computeFacets) {
+      const radicals: string[] = [];
+      radicalCounter.forEach((count: number, main: string) => {
+        radicals.push(main);
+      });
+      radicals.sort((a: string, b: string) => {
+        const d: number = (radicalCounter.get(b) ?? 0) - (radicalCounter.get(a) ?? 0);
+        return d !== 0 ? d : (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
+      });
+      this.radicalList = radicals;
+      this.radicalCounts = radicalCounter;
 
-    const labels: Map<string, string> = new Map();
-    radicals.forEach((main: string) => {
-      const forms: Map<string, number> | undefined = formCounter.get(main);
-      let best: string = '';
-      let bestCount: number = 0;
-      if (forms !== undefined) {
-        forms.forEach((count: number, form: string) => {
-          if (count > bestCount) {
-            best = form;
-            bestCount = count;
-          }
-        });
-      }
-      labels.set(main, best.length > 0 && best !== main ? `${main}（${best}）` : main);
-    });
-    this.mainLabels = labels;
+      const labels: Map<string, string> = new Map();
+      radicals.forEach((main: string) => {
+        const forms: Map<string, number> | undefined = formCounter.get(main);
+        let best: string = '';
+        let bestCount: number = 0;
+        if (forms !== undefined) {
+          forms.forEach((count: number, form: string) => {
+            if (count > bestCount) {
+              best = form;
+              bestCount = count;
+            }
+          });
+        }
+        labels.set(main, best.length > 0 && best !== main ? `${main}（${best}）` : main);
+      });
+      this.mainLabels = labels;
 
-    const choices: number[] = [];
-    strokeCounter.forEach((count: number, n: number) => {
-      if (count > 0) {
-        choices.push(n);
-      }
-    });
-    choices.sort((a: number, b: number) => a - b);
-    this.strokeCountMap = strokeCounter;
-    this.strokeChoices = choices;
-    this.tghzCounts = tghzCounter;
-    this.variantCounts = variantCounter;
-
-    this.setSections(this.sectionsFrom(filtered, filteredStrokes));
-    this.shownCount = filtered.length;
+      const choices: number[] = [];
+      strokeCounter.forEach((count: number, n: number) => {
+        if (count > 0) {
+          choices.push(n);
+        }
+      });
+      choices.sort((a: number, b: number) => a - b);
+      this.strokeCountMap = strokeCounter;
+      this.strokeChoices = choices;
+      this.tghzCounts = tghzCounter;
+      this.variantCounts = variantCounter;
+    }
+    if (rebuildSections) {
+      this.setSections(this.sectionsFrom(filtered, filteredStrokes));
+      this.shownCount = filtered.length;
+    }
   }
 
   private hasFilter(): boolean {
@@ -810,13 +872,12 @@ export struct CharListPage {
   }
 
   /** 当前地区下这个字的字形角色，可多个（如 眾 同时是异体/台湾异体） */
-  private variantRoles(ch: string): string[] {
+  private variantRoles(ch: string, region: string = RegionSettings.cachedRegion()): string[] {
     const out: string[] = [];
     const store: VariantStore = VariantStore.get();
     if (store.hasNewData()) {
       const index = store.getIndex();
       const trad = store.getTraditional();
-      const region: string = RegionSettings.cachedRegion();
       if (index !== undefined) {
         const view = index.view(ch, region);
         if (view !== undefined) {
@@ -853,8 +914,8 @@ export struct CharListPage {
   }
 
   private badgeText(ch: string): string {
-    const roles: string[] = this.variantRoles(ch);
     const region: string = RegionSettings.cachedRegion();
+    const roles: string[] = this.variantRoles(ch, region);
     if (roles.indexOf('trad') >= 0) {
       return region === 'tw' ? '正' : '繁';
     }
@@ -916,6 +977,16 @@ export struct CharListPage {
     return VariantLoader.get().isTraditionalOnly(this.variantFamily[0]) ? '简' : '繁';
   }
 
+  /**
+   * 打开筛选面板：先按当前关键字/其他筛选补算面板计数。
+   * 不重建列表、不回顶——面板只是叠加条件，列表位置不该被改。
+   */
+  private openPicker(mode: string): void {
+    this.pickerMode = mode;
+    this.applyFilter(true, false);
+    this.showPickerSheet = true;
+  }
+
   /** 筛选条：笔画定位 + 部首 + 规范级别 + 字形（与安卓同构，和部首同级） */
   @Builder
   filterBar() {
@@ -931,8 +1002,7 @@ export struct CharListPage {
           .flexShrink(0)
           .margin({ right: 8 })
           .onClick(() => {
-            this.pickerMode = 'strokeJump';
-            this.showPickerSheet = true;
+            this.openPicker('strokeJump');
           })
 
         Text(this.filterRadical.length > 0 ? `部首 ${this.radicalLabel(this.filterRadical)}` : '部首 ▾')
@@ -946,8 +1016,7 @@ export struct CharListPage {
           .margin({ right: 8 })
           .onClick(() => {
             this.radicalKeyword = '';
-            this.pickerMode = 'radical';
-            this.showPickerSheet = true;
+            this.openPicker('radical');
           })
 
         Text(this.filterTghz.length > 0 ? `规范 ${this.tghzShortName(this.filterTghz)}` : '规范级别 ▾')
@@ -960,8 +1029,7 @@ export struct CharListPage {
           .flexShrink(0)
           .margin({ right: 8 })
           .onClick(() => {
-            this.pickerMode = 'tghz';
-            this.showPickerSheet = true;
+            this.openPicker('tghz');
           })
 
         Text(this.filterVariant.length > 0 ? `字形 ${this.variantName(this.filterVariant)}` : '字形 ▾')
@@ -974,8 +1042,7 @@ export struct CharListPage {
           .flexShrink(0)
           .margin({ right: 8 })
           .onClick(() => {
-            this.pickerMode = 'variant';
-            this.showPickerSheet = true;
+            this.openPicker('variant');
           })
 
         if (this.hasFilter()) {
@@ -1140,7 +1207,7 @@ export struct CharListPage {
           List({ scroller: this.scroller }) {
             LazyForEach(this.source, (sec: ListSection) => {
               ListItemGroup({ header: this.sectionHeader(sec) }) {
-                ForEach(sec.rows, (row: string[], rowIndex: number) => {
+                LazyForEach(sec.rowSource, (row: string[], rowIndex: number) => {
                   ListItem() {
                     Row() {
                       ForEach(row, (ch: string) => {
@@ -1150,7 +1217,7 @@ export struct CharListPage {
                     .width(this.rowWidth())
                     .justifyContent(FlexAlign.Start)
                   }
-                }, (row: string[], rowIndex: number) => `${sec.stroke}-${rowIndex}`)
+                }, (row: string[], rowIndex: number) => `${sec.key}-${rowIndex}`)
               }
               .childrenMainSize(sec.rowMainSize)
             }, (sec: ListSection) => sec.key)
@@ -1465,11 +1532,13 @@ export struct CharListPage {
     // 用 Stack 是为了右上角的「繁」角标：它不参与格子居中，也不改格子边长
     Stack({ alignContent: Alignment.TopEnd }) {
       Column() {
-        Text(ch)
-          // 字号跟着格子走：手机仍是 30，宽屏按同比例放大（上限 34）
-          .fontSize(LayoutMath.listFontSize(this.listAvail()))
-          .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-          .maxLines(1)
+        // 字号跟着格子走：手机仍是 30，宽屏按同比例放大（上限 34）
+        // 缺字形的字（扩展 B/兼容区）会画成「□ + 码位」，不再是空白
+        CharGlyph({
+          ch: ch,
+          glyphSize: LayoutMath.listFontSize(this.listAvail()),
+          glyphColor: AppConstants.COLOR_TEXT_PRIMARY
+        })
       }
       .width('100%')
       .height('100%')

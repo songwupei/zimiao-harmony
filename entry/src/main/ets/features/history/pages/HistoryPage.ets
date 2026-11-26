@@ -23,6 +23,7 @@ import {
 import { HistoryExport, SaveOutcome } from '../../../common/utils/HistoryExport';
 import { HistoryStore } from '../../../common/utils/HistoryStore';
 import { Logger } from '../../../common/utils/Logger';
+import { CharGlyph } from '../../../common/components/CharGlyph';
 import { CharRouteParam } from '../../char-detail/pages/CharDetailPage';
 
 /** 路由参数：查字记录页不接参数，保留类是为了与 Settings/About 的路由写法一致 */
@@ -362,12 +363,16 @@ export struct HistoryPage {
   @Builder
   rowView(row: HistoryRow) {
     Row() {
-      Text(row.char)
-        .fontSize(28)
-        .fontColor(AppConstants.COLOR_TEXT_PRIMARY)
-        .width(44)
-        .textAlign(TextAlign.Center)
-        .maxLines(1)
+      // 缺字形的字（扩展 B/兼容区）画成「□ + 码位」，历史里也不留空白
+      Column() {
+        CharGlyph({
+          ch: row.char,
+          glyphSize: 28,
+          glyphColor: AppConstants.COLOR_TEXT_PRIMARY
+        })
+      }
+      .width(44)
+      .justifyContent(FlexAlign.Center)
 
       Column() {
         if (row.known) {

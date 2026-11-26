@@ -272,13 +272,10 @@ fun ListScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
 
 private fun buildBase(vm: AppViewModel): SortedBase {
     val dict = vm.dict
-    val all = ArrayList<String>(dict.visibleChars.size + 64)
+    // 可见字表只来自 dict 当前档。traditional 角色层（34,994）只做简繁映射，
+    // 不在这里追加：49 个 supplement 是兼容汉字/Ext C，没拼音/笔画、字体也常没字形。
+    val all = ArrayList<String>(dict.visibleChars.size)
     for (i in dict.visibleChars.indices) all.add(dict.visibleChars[i])
-    if (dict.tier >= 2) {
-        for (ch in vm.variants.supplementChars()) {
-            if (!all.contains(ch)) all.add(ch)
-        }
-    }
 
     class Entry(val ch: String, val stroke: Int, val main: String, val form: String, val cp: Int)
 
@@ -368,6 +365,7 @@ private fun computeList(
 
     val byPinyin = isAsciiLetters(kw)
     val py = normalizeSearch(kw)
+    val kwMatch = if (!byPinyin && han.size == 1) han[0] else kw
     val family: Set<String> = if (!byPinyin && kw.isNotEmpty() && han.size == 1) {
         if (vm.variants.hasNewData) vm.variants.familyOf(han[0], vm.region).toSet()
         else vm.variants.legacyFamily(han[0]).toSet()
@@ -387,7 +385,7 @@ private fun computeList(
         val passRadical = filterRadical.isEmpty() || main == filterRadical
         val passTghz = filterTghz.isEmpty() || level == filterTghz
         val passVariant = filterVariant.isEmpty() || roles.contains(filterVariant)
-        val passKeyword = matchesKeyword(vm, ch, kw, py, byPinyin, family)
+        val passKeyword = matchesKeyword(vm, ch, kwMatch, py, byPinyin, family)
 
         if (passTghz && passVariant && passKeyword && main.isNotEmpty()) {
             radicalCounter[main] = (radicalCounter[main] ?: 0) + 1
