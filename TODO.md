@@ -453,8 +453,8 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [x] 范围先按 A：9,574；新字只给简释；167 个无源字标「暂无简释」；MOE 暂不做
 - [x] 工作单脚本 `tools/lexicon-plan.mjs`：`beyond-level1.tsv` 6,074 行，
       Unihan 有 5,907 / 无 167；`--check` 校验 9,574 口径
-- [x] 首批 29 条 + 第 1–7 批（第 6/7 批各 400 条并行）二级字样张
-      （共 1,329，`reviewed=0`）
+- [x] 首批 29 条 + 第 1–8 批（第 6–8 批各 400 条并行）二级字样张
+      （共 1,729，`reviewed=0`）
 - [x] 构建/加载链路：`tools/build-lexicon-all.mjs` 产 `lexicon/all.json`（生成物，
       .gitignore）；`LexiconLoader` 优先 all.json、回退 level1.json；预览 debug HAP
       已构建（38.5MB，含 129 条草稿）
@@ -463,7 +463,7 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
       截图 `entry/build/verify-screens/u6.jpeg`
 - [ ] 真机预览验证：手机安装时 Wi-Fi 掉线，待重连后装 debug 包复验
 - [ ] 按 400 条/轮（4 个子代理并行）继续起草 + 审校
-      （已 1,329，还剩 4,745；约 12 轮）；审核通过改 reviewed=1
+      （已 1,729，还剩 4,345；约 11 轮）；审核通过改 reviewed=1
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案
 
 **待你拍板**：
