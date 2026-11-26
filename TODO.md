@@ -453,8 +453,8 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [x] 范围先按 A：9,574；新字只给简释；167 个无源字标「暂无简释」；MOE 暂不做
 - [x] 工作单脚本 `tools/lexicon-plan.mjs`：`beyond-level1.tsv` 6,074 行，
       Unihan 有 5,907 / 无 167；`--check` 校验 9,574 口径
-- [x] 首批 29 条 + 第 1–15 批（第 6–10 批各 400、第 11–15 批各 600 并行）
-      （共 5,529，`reviewed=0`）
+- [x] 首批 29 条 + 第 1–16 批（第 6–10 批各 400、第 11–15 批各 600 并行）
+      **6,074 条全部填完**（含 167 个无 Unihan 定义的「生僻字，暂时没有简释」）
 - [x] 构建/加载链路：`tools/build-lexicon-all.mjs` 产 `lexicon/all.json`（生成物，
       .gitignore）；`LexiconLoader` 优先 all.json、回退 level1.json；预览 debug HAP
       已构建（38.5MB，含 129 条草稿）
@@ -462,7 +462,12 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
       「顺利、通达，事情办得很顺当。」，说明 all.json 已能被详情页读到；
       截图 `entry/build/verify-screens/u6.jpeg`
 - [ ] 真机预览验证：手机安装时 Wi-Fi 掉线，待重连后装 debug 包复验
-- [ ] 最后 545 条（378 有定义 + 167 无源）收尾；审核通过改 reviewed=1
+- [x] 最终 545 条收尾：378 条定义 + 167 条无源占位
+- [x] `all.json` 预览生成：9,574 条、无空简释、`draft=true`；
+      3,500 条 `reviewed=1`（一级字），6,074 条 `reviewed=0`（本轮草稿）
+- [x] 构建校验：debug HAP 构建成功；`verify-data` / `test-*` / `test-glyph-fold` 通过
+- [ ] 人工审校 6,074 条（按批过 `reviewed=1`）；167 条确认是否保留占位
+- [ ] 审校完成后生成正式 `all.json`（draft=false）、版本/商店文案/详情页回归
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案
 
 **待你拍板**：

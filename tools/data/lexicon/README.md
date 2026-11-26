@@ -62,7 +62,8 @@ node tools/lexicon-plan.mjs           # 重建工作单（已填内容不丢）
 - `source=unihan`：有 Unihan 英文义项可作语义锚；`source=none`：无定义；
 - `reviewed=0` 草稿，`1` 才进发布包；
 - 简释仍是原创中文，Unihan 只用于核对义项，不直接把英文句子机翻进包；
-- 2026-11-26 首批 29 条 + 第 1 批 100 条（共 129，`reviewed=0`），按 100 条/批推进；
+- 2026-11-26 全量 6,074 条已填完（含 167 条「生僻字，暂时没有简释」），
+  生成 `all.json` 9,574 条、`draft=true`；新字全部 `reviewed=0`，待人工审校；
 - 生成 `all.json`：`node tools/build-lexicon-all.mjs --allow-unreviewed` 预览，
   正式构建去掉 `--allow-unreviewed`（只收 `reviewed=1`）；`all.json` 是生成物，
   不进仓库（`.gitignore`），发布前由构建脚本生成；
