@@ -6,7 +6,7 @@ char	pinyin	gloss	reviewed	source
 丄	shàng		0	unihan
 丌	jī		0	unihan
 丏	miǎn		0	unihan
-丕	pī		0	unihan
+丕	pī	大；也指奉行、遵从。	0	unihan
 丞	chéng	古代辅佐君主的官员；也有帮助、辅助的意思。	0	unihan
 丟	diū		0	unihan
 並	bìng		0	unihan
@@ -50,7 +50,7 @@ char	pinyin	gloss	reviewed	source
 仄	zè	倾斜、狭窄；也指汉字声调里的短促声调。	0	unihan
 仉	zhǎng		0	unihan
 仌	bīng		0	none
-仕	shì		0	unihan
+仕	shì	做官；也指官员的经历和前途。	0	unihan
 仝	tóng		0	unihan
 仞	rèn		0	unihan
 仟	qiān	数字「千」的大写；也指一千人的首领。	0	unihan
@@ -102,7 +102,7 @@ char	pinyin	gloss	reviewed	source
 侑	yòu		0	unihan
 侔	móu		0	unihan
 侖	lún		0	unihan
-侗	dòng		0	unihan
+侗	dòng	我国少数民族之一；也指幼稚无知。	0	unihan
 侩	kuài	旧时居间买卖的人，常带贬义。	0	unihan
 侪	chái		0	unihan
 侬	nóng		0	unihan
@@ -116,7 +116,7 @@ char	pinyin	gloss	reviewed	source
 俚	lǐ	民间通俗的；也指粗俗、不文雅。	0	unihan
 俛	fǔ		0	unihan
 俜	pīng		0	unihan
-俞	yú		0	unihan
+俞	yú	表示同意；也作姓氏。	0	unihan
 俟	qí		0	unihan
 俠	xiá		0	unihan
 俣	yǔ		0	unihan
@@ -141,7 +141,7 @@ char	pinyin	gloss	reviewed	source
 倥	kōng		0	unihan
 倨	jù	傲慢、不恭敬，对人没有礼貌。	0	unihan
 倩	qiàn	美丽、好看；也指请人代做事情。	0	unihan
-倪	ní		0	unihan
+倪	ní	边际；也作姓氏，用于人名。	0	unihan
 倫	lún		0	unihan
 倬	zhuō		0	unihan
 倭	wō		0	unihan
@@ -213,7 +213,7 @@ char	pinyin	gloss	reviewed	source
 儺	nuó		0	unihan
 儻	tǎng		0	unihan
 儼	yǎn		0	unihan
-兀	wù		0	unihan
+兀	wù	高而上平；也指光秃。	0	unihan
 兇	xiōng		0	unihan
 兌	duì		0	unihan
 兒	ér		0	unihan
@@ -360,11 +360,11 @@ char	pinyin	gloss	reviewed	source
 厝	cuò		0	unihan
 厣	yǎn		0	unihan
 厤	lì		0	unihan
-厥	jué		0	unihan
+厥	jué	文言代词，他的、那个；也指昏倒。	0	unihan
 厩	jiù		0	unihan
 厪	jǐn		0	unihan
 厭	yàn		0	unihan
-厮	sī		0	unihan
+厮	sī	古代干杂役的人；也指互相。	0	unihan
 厲	lì		0	unihan
 厶	sī		0	unihan
 厷	gōng		0	unihan
@@ -498,7 +498,7 @@ char	pinyin	gloss	reviewed	source
 啾	jiū		0	unihan
 喀	kā		0	unihan
 喁	yóng		0	unihan
-喃	nán		0	unihan
+喃	nán	小声、连续地说话，声音很低。	0	unihan
 喆	zhé		0	unihan
 喈	jiē		0	unihan
 喋	dié		0	unihan
@@ -536,7 +536,7 @@ char	pinyin	gloss	reviewed	source
 嗚	wū		0	unihan
 嗝	gé		0	unihan
 嗟	jiē		0	unihan
-嗣	sì		0	unihan
+嗣	sì	继承；也指后代、子孙。	0	unihan
 嗤	chī		0	unihan
 嗥	háo		0	unihan
 嗨	hāi		0	unihan
@@ -655,10 +655,10 @@ char	pinyin	gloss	reviewed	source
 圩	wéi		0	unihan
 圪	gē		0	unihan
 圬	wū		0	unihan
-圭	guī		0	unihan
+圭	guī	古代玉器，上尖下方。	0	unihan
 圮	pǐ		0	unihan
 圯	yí		0	unihan
-圳	zhèn		0	unihan
+圳	zhèn	田边的小水沟，多用于地名。	0	unihan
 圹	kuàng		0	unihan
 圻	qí		0	unihan
 圼	niè		0	none
@@ -685,7 +685,7 @@ char	pinyin	gloss	reviewed	source
 垚	yáo		0	unihan
 垠	yín		0	unihan
 垡	fá		0	unihan
-垣	yuán		0	unihan
+垣	yuán	墙；也指城墙、院墙。	0	unihan
 垤	dié		0	unihan
 垧	shǎng		0	unihan
 垩	è		0	unihan
@@ -793,7 +793,7 @@ char	pinyin	gloss	reviewed	source
 奁	lián		0	unihan
 奂	huàn		0	unihan
 奄	yǎn		0	unihan
-奎	kuí		0	unihan
+奎	kuí	二十八宿之一；也指文运。	0	unihan
 奐	huàn		0	unihan
 奓	zhā		0	unihan
 奕	yì		0	unihan
@@ -851,7 +851,7 @@ char	pinyin	gloss	reviewed	source
 婁	lóu		0	unihan
 婊	biǎo		0	unihan
 婕	jié		0	unihan
-婢	bì		0	unihan
+婢	bì	古代被卖为奴的女子。	0	unihan
 婦	fù		0	unihan
 婧	jìng		0	unihan
 婭	yà		0	unihan
@@ -924,7 +924,7 @@ char	pinyin	gloss	reviewed	source
 宕	dàng		0	unihan
 宥	yòu		0	unihan
 宮	gōng		0	unihan
-宸	chén		0	unihan
+宸	chén	帝王住的地方；也借指帝王。	0	unihan
 寐	mèi		0	unihan
 寢	qǐn		0	unihan
 寤	wù		0	unihan
@@ -955,7 +955,7 @@ char	pinyin	gloss	reviewed	source
 尥	liào		0	unihan
 尨	máng		0	unihan
 尷	gān		0	unihan
-尹	yǐn		0	unihan
+尹	yǐn	治理；也指古代官名。	0	unihan
 尻	kāo		0	unihan
 屃	xì		0	unihan
 屄	bī		0	unihan
@@ -991,7 +991,7 @@ char	pinyin	gloss	reviewed	source
 岣	gǒu		0	unihan
 岫	xiù		0	unihan
 岬	jiǎ		0	unihan
-岱	dài		0	unihan
+岱	dài	泰山的别称；也指泰山。	0	unihan
 岵	hù		0	unihan
 岷	mín		0	unihan
 岽	dōng		0	unihan
@@ -1033,7 +1033,7 @@ char	pinyin	gloss	reviewed	source
 嵛	yú		0	unihan
 嵝	lǒu		0	unihan
 嵞	tú		0	none
-嵩	sōng		0	unihan
+嵩	sōng	山势高；也指五岳中的中岳。	0	unihan
 嵫	zī		0	unihan
 嵬	wéi		0	unihan
 嵯	cuó		0	unihan
@@ -1145,7 +1145,7 @@ char	pinyin	gloss	reviewed	source
 弳	jìng		0	unihan
 張	zhāng		0	unihan
 強	qiáng		0	unihan
-弼	bì		0	unihan
+弼	bì	辅佐、帮助，多指大臣。	0	unihan
 彀	gòu		0	unihan
 彆	biè		0	unihan
 彈	dàn		0	unihan
@@ -1159,12 +1159,12 @@ char	pinyin	gloss	reviewed	source
 彗	huì		0	unihan
 彘	zhì		0	unihan
 彙	huì		0	unihan
-彝	yí		0	unihan
+彝	yí	我国少数民族之一；也指古代酒器。	0	unihan
 彞	yí		0	unihan
 彟	yuē		0	unihan
 彡	shān		0	unihan
 彥	yàn		0	unihan
-彦	yàn		0	unihan
+彦	yàn	有才学、有德行的人。	0	unihan
 彧	yù		0	unihan
 彳	chì		0	unihan
 彷	fǎng		0	unihan
@@ -1548,7 +1548,7 @@ char	pinyin	gloss	reviewed	source
 敻	xiòng		0	unihan
 斂	liǎn		0	unihan
 斃	bì		0	unihan
-斐	fěi		0	unihan
+斐	fěi	有文采，气质优雅，成绩显著。	0	unihan
 斓	lán		0	unihan
 斕	lán		0	unihan
 斛	hú		0	unihan
@@ -1599,7 +1599,7 @@ char	pinyin	gloss	reviewed	source
 晝	zhòu		0	unihan
 晟	chéng		0	unihan
 晡	bū		0	unihan
-晤	wù		0	unihan
+晤	wù	见面、会面，当面交谈。	0	unihan
 晬	zuì		0	unihan
 晷	guǐ		0	unihan
 暄	xuān		0	unihan
@@ -1682,7 +1682,7 @@ char	pinyin	gloss	reviewed	source
 柞	zhà		0	unihan
 柢	dǐ		0	unihan
 柩	jiù		0	unihan
-柯	kē		0	unihan
+柯	kē	斧头的柄；也指草木的枝茎。	0	unihan
 柰	nài		0	unihan
 柵	zhà		0	unihan
 柽	chēng		0	unihan
@@ -1705,7 +1705,7 @@ char	pinyin	gloss	reviewed	source
 桉	ān		0	unihan
 桊	juàn		0	unihan
 桎	zhì		0	unihan
-桓	huán		0	unihan
+桓	huán	古代立在驿站旁的木柱；也作姓氏。	0	unihan
 桕	jiù		0	unihan
 桠	yā		0	unihan
 桡	ráo		0	unihan
@@ -1763,7 +1763,7 @@ char	pinyin	gloss	reviewed	source
 楛	hù		0	unihan
 楝	liàn		0	unihan
 楞	léng		0	unihan
-楠	nán		0	unihan
+楠	nán	一种珍贵树木，木材坚固。	0	unihan
 楣	méi		0	unihan
 楦	xuàn		0	unihan
 楨	zhēn		0	unihan
@@ -1815,7 +1815,7 @@ char	pinyin	gloss	reviewed	source
 樂	lè		0	unihan
 樅	cōng		0	unihan
 樆	lí		0	none
-樊	fán		0	unihan
+樊	fán	篱笆；也指用篱笆围起来的地方。	0	unihan
 樑	liáng		0	unihan
 樓	lóu		0	unihan
 樗	chū		0	unihan
@@ -1999,7 +1999,7 @@ char	pinyin	gloss	reviewed	source
 沏	qī		0	unihan
 沒	méi		0	unihan
 沓	tà		0	unihan
-沔	miǎn		0	unihan
+沔	miǎn	水名，在陕西；也指水流满。	0	unihan
 沖	chōng		0	unihan
 沣	fēng		0	unihan
 沤	ōu		0	unihan
@@ -2117,7 +2117,7 @@ char	pinyin	gloss	reviewed	source
 湎	miǎn		0	unihan
 湓	pén		0	unihan
 湔	jiān		0	unihan
-湛	zhàn		0	unihan
+湛	zhàn	深、清澈；也指厚重。	0	unihan
 湞	zhēn		0	unihan
 湟	huáng		0	unihan
 湣	mǐn		0	unihan
@@ -2169,7 +2169,7 @@ char	pinyin	gloss	reviewed	source
 滿	mǎn		0	unihan
 漁	yú		0	unihan
 漉	lù		0	unihan
-漕	cáo		0	unihan
+漕	cáo	旧时用船运输粮食的方式。	0	unihan
 漚	ōu		0	unihan
 漢	hàn		0	unihan
 漣	lián		0	unihan
@@ -2180,7 +2180,7 @@ char	pinyin	gloss	reviewed	source
 漭	mǎng		0	unihan
 漯	luò		0	unihan
 漲	zhǎng		0	unihan
-漳	zhāng		0	unihan
+漳	zhāng	水名，在福建、河南等地。	0	unihan
 漵	xù		0	unihan
 漶	huàn		0	unihan
 漸	jiàn		0	unihan
@@ -2276,7 +2276,7 @@ char	pinyin	gloss	reviewed	source
 炤	zhào		0	unihan
 炯	jiǒng		0	unihan
 炱	tái		0	unihan
-炳	bǐng		0	unihan
+炳	bǐng	明亮、显著，光彩照人。	0	unihan
 炷	zhù		0	unihan
 為	wèi		0	unihan
 炻	shí		0	unihan
@@ -2407,7 +2407,7 @@ char	pinyin	gloss	reviewed	source
 狀	zhuàng		0	unihan
 狁	yǔn		0	unihan
 狃	niǔ		0	unihan
-狄	dí		0	unihan
+狄	dí	古代北方民族；也作姓氏。	0	unihan
 狉	pī		0	unihan
 狊	jú		0	none
 狍	páo		0	unihan
@@ -2487,7 +2487,7 @@ char	pinyin	gloss	reviewed	source
 珐	fà		0	unihan
 珑	lóng		0	unihan
 珙	gǒng		0	unihan
-珞	luò		0	unihan
+珞	luò	古代一种玉；也用于少数民族名称。	0	unihan
 珤	bǎo		0	unihan
 珥	ěr		0	unihan
 珧	yáo		0	unihan
@@ -2500,7 +2500,7 @@ char	pinyin	gloss	reviewed	source
 琚	jū		0	unihan
 琛	chēn		0	unihan
 琥	hǔ		0	unihan
-琦	qí		0	unihan
+琦	qí	美玉；也指美好、不凡。	0	unihan
 琨	kūn		0	unihan
 琪	qí		0	unihan
 琬	wǎn		0	unihan
@@ -2513,9 +2513,9 @@ char	pinyin	gloss	reviewed	source
 瑋	wěi		0	unihan
 瑕	xiá		0	unihan
 瑗	yuàn		0	unihan
-瑚	hú		0	unihan
+瑚	hú	海里一种腔肠动物分泌的石灰质骨骼。	0	unihan
 瑛	yīng		0	unihan
-瑜	yú		0	unihan
+瑜	yú	美玉；也指人的优点。	0	unihan
 瑣	suǒ		0	unihan
 瑤	yáo		0	unihan
 瑩	yíng		0	unihan
@@ -2523,13 +2523,13 @@ char	pinyin	gloss	reviewed	source
 瑭	táng		0	unihan
 瑯	láng		0	unihan
 瑱	zhèn		0	unihan
-瑶	yáo		0	unihan
+瑶	yáo	美玉；也指美好、珍贵。	0	unihan
 瑷	ài		0	unihan
 瑾	jǐn		0	unihan
 璀	cuǐ		0	unihan
 璁	cōng		0	unihan
 璇	xuán		0	unihan
-璋	zhāng		0	unihan
+璋	zhāng	古代一种玉器，形状像半个圭。	0	unihan
 璎	yīng		0	unihan
 璐	lù		0	unihan
 璚	qióng		0	unihan
@@ -2699,7 +2699,7 @@ char	pinyin	gloss	reviewed	source
 皃	mào		0	unihan
 皅	pā		0	none
 皈	guī		0	unihan
-皋	gāo		0	unihan
+皋	gāo	水边高地；也指沼泽。	0	unihan
 皎	jiǎo		0	unihan
 皑	ái		0	unihan
 皒	é		0	none
@@ -2777,7 +2777,7 @@ char	pinyin	gloss	reviewed	source
 瞠	chēng		0	unihan
 瞢	méng		0	unihan
 瞥	piē		0	unihan
-瞰	kàn		0	unihan
+瞰	kàn	从高处往下看，俯视。	0	unihan
 瞵	lín		0	unihan
 瞼	jiǎn		0	unihan
 瞽	gǔ		0	unihan
@@ -2792,7 +2792,7 @@ char	pinyin	gloss	reviewed	source
 矧	shěn		0	unihan
 矬	cuó		0	unihan
 矯	jiǎo		0	unihan
-矶	jī		0	unihan
+矶	jī	水边突出的岩石或石滩。	0	unihan
 矸	gān		0	unihan
 矻	kū		0	unihan
 矽	xì		0	unihan
@@ -2868,7 +2868,7 @@ char	pinyin	gloss	reviewed	source
 礬	fán		0	unihan
 礴	bó		0	unihan
 礻	shì		0	unihan
-祁	qí		0	unihan
+祁	qí	盛大；也指地名和姓氏。	0	unihan
 祆	xiān		0	unihan
 祇	qí		0	unihan
 祉	zhǐ		0	unihan
@@ -2882,8 +2882,8 @@ char	pinyin	gloss	reviewed	source
 祜	hù		0	unihan
 祢	mí		0	unihan
 祧	tiāo		0	unihan
-祯	zhēn		0	unihan
-祺	qí		0	unihan
+祯	zhēn	吉祥的征兆，好兆头。	0	unihan
+祺	qí	吉祥、福气，常用作祝福。	0	unihan
 祿	lù		0	unihan
 禊	xì		0	unihan
 禍	huò		0	unihan
@@ -2892,7 +2892,7 @@ char	pinyin	gloss	reviewed	source
 禚	zhuó		0	unihan
 禛	zhēn		0	unihan
 禦	yù		0	unihan
-禧	xǐ		0	unihan
+禧	xǐ	幸福、吉祥，常用于恭贺新年。	0	unihan
 禪	chán		0	unihan
 禮	lǐ		0	unihan
 禰	mí		0	unihan
@@ -2922,7 +2922,7 @@ char	pinyin	gloss	reviewed	source
 稨	biǎn		0	none
 種	zhǒng		0	unihan
 稱	chēng		0	unihan
-稷	jì		0	unihan
+稷	jì	古代一种粮食作物；也指谷神。	0	unihan
 稹	zhěn		0	unihan
 穀	gǔ		0	unihan
 穌	sū		0	unihan
@@ -2944,7 +2944,7 @@ char	pinyin	gloss	reviewed	source
 窕	tiǎo		0	unihan
 窠	kē		0	unihan
 窣	sū		0	unihan
-窦	dòu		0	unihan
+窦	dòu	孔、洞；也作姓氏，用于人名。	0	unihan
 窨	xūn		0	unihan
 窩	wō		0	unihan
 窪	wā		0	unihan
@@ -3073,7 +3073,7 @@ char	pinyin	gloss	reviewed	source
 籲	yù		0	unihan
 籴	dí		0	unihan
 籼	xiān		0	unihan
-粑	bā		0	unihan
+粑	bā	饼类食物，多用糯米做成。	0	unihan
 粕	pò		0	unihan
 粜	tiào		0	unihan
 粝	lì		0	unihan
@@ -3305,7 +3305,7 @@ char	pinyin	gloss	reviewed	source
 缪	móu		0	unihan
 缫	sāo		0	unihan
 缬	xié		0	unihan
-缮	shàn		0	unihan
+缮	shàn	修补、整治；也指抄写。	0	unihan
 缯	zēng		0	unihan
 缱	qiǎn		0	unihan
 缲	qiāo		0	unihan
@@ -3333,7 +3333,7 @@ char	pinyin	gloss	reviewed	source
 罷	bà		0	unihan
 罹	lí		0	unihan
 罾	zēng		0	unihan
-羁	jī		0	unihan
+羁	jī	马笼头；也指束缚、停留。	0	unihan
 羅	luō		0	unihan
 羆	pí		0	unihan
 羈	jī		0	unihan
@@ -3349,13 +3349,13 @@ char	pinyin	gloss	reviewed	source
 義	yì		0	unihan
 羯	jié		0	unihan
 羰	tāng		0	unihan
-羲	xī		0	unihan
+羲	xī	古代传说中的人物，被尊为始祖。	0	unihan
 羴	shān		0	unihan
 羸	léi		0	unihan
 羼	chàn		0	unihan
 羿	yì		0	unihan
-翊	yì		0	unihan
-翌	yì		0	unihan
+翊	yì	辅佐、帮助；也指飞翔。	0	unihan
+翌	yì	第二天；也指天亮的时候。	0	unihan
 翎	líng		0	unihan
 翏	liù		0	unihan
 習	xí		0	unihan
@@ -3389,7 +3389,7 @@ char	pinyin	gloss	reviewed	source
 耱	mò		0	unihan
 耴	yì		0	unihan
 耵	dīng		0	unihan
-耶	yé		0	unihan
+耶	yé	句末语气词，表示疑问；也用于音译。	0	unihan
 耷	dā		0	unihan
 聃	dān		0	unihan
 聍	níng		0	unihan
@@ -3431,7 +3431,7 @@ char	pinyin	gloss	reviewed	source
 胝	zhī		0	unihan
 胠	qū		0	unihan
 胤	yìn		0	unihan
-胥	xū		0	unihan
+胥	xū	全、都；也指古代的小吏。	0	unihan
 胨	dòng		0	unihan
 胩	kǎ		0	unihan
 胪	lú		0	unihan
@@ -3497,7 +3497,7 @@ char	pinyin	gloss	reviewed	source
 膪	chuài		0	unihan
 膫	liáo		0	unihan
 膲	jiāo		0	unihan
-膳	shàn		0	unihan
+膳	shàn	饭食；也指吃饭、进食。	0	unihan
 膺	yīng		0	unihan
 膻	shān		0	unihan
 膽	dǎn		0	unihan
@@ -3592,7 +3592,7 @@ char	pinyin	gloss	reviewed	source
 芮	ruì		0	unihan
 芰	jì		0	unihan
 芴	wù		0	none
-芷	zhǐ		0	unihan
+芷	zhǐ	一种香草，根可入药。	0	unihan
 芸	yún		0	unihan
 芻	chú		0	unihan
 芾	fèi		0	unihan
@@ -3632,7 +3632,7 @@ char	pinyin	gloss	reviewed	source
 茚	yìn		0	unihan
 茛	gèn		0	unihan
 茜	qiàn		0	unihan
-茨	cí		0	unihan
+茨	cí	用茅草盖屋；也指蒺藜。	0	unihan
 茭	jiāo		0	unihan
 茯	fú		0	unihan
 茱	zhū		0	unihan
@@ -3670,7 +3670,7 @@ char	pinyin	gloss	reviewed	source
 莅	lì		0	unihan
 莆	pú		0	unihan
 莊	zhuāng		0	unihan
-莎	shā		0	unihan
+莎	shā	一种草本植物，也用于音译人名。	0	unihan
 莒	jǔ		0	unihan
 莓	méi		0	unihan
 莖	jīng		0	unihan
@@ -3753,7 +3753,7 @@ char	pinyin	gloss	reviewed	source
 蒡	bàng		0	unihan
 蒦	huò		0	unihan
 蒭	chú		0	unihan
-蒯	kuǎi		0	unihan
+蒯	kuǎi	一种草；也作姓氏，用于人名。	0	unihan
 蒴	shuò		0	unihan
 蒹	jiān		0	unihan
 蒺	jí		0	unihan
@@ -3775,7 +3775,7 @@ char	pinyin	gloss	reviewed	source
 蓠	lí		0	unihan
 蓣	yù		0	unihan
 蓥	yíng		0	unihan
-蓦	mò		0	unihan
+蓦	mò	突然、忽然，出乎意料。	0	unihan
 蓮	lián		0	unihan
 蓰	xǐ		0	unihan
 蓴	chún		0	unihan
@@ -3846,7 +3846,7 @@ char	pinyin	gloss	reviewed	source
 藝	yì		0	unihan
 藥	yào		0	unihan
 藨	biāo		0	unihan
-藩	fān		0	unihan
+藩	fān	篱笆；也指屏障、属地。	0	unihan
 藪	sǒu		0	unihan
 藭	qióng		0	unihan
 藹	ǎi		0	unihan
@@ -3948,7 +3948,7 @@ char	pinyin	gloss	reviewed	source
 蜴	yì		0	unihan
 蜷	quán		0	unihan
 蜾	guǒ		0	unihan
-蜿	wān		0	unihan
+蜿	wān	弯曲、盘旋的样子，如蛇爬行。	0	unihan
 蝈	guō		0	unihan
 蝓	yú		0	unihan
 蝕	shí		0	unihan
@@ -4039,10 +4039,10 @@ char	pinyin	gloss	reviewed	source
 衚	hú		0	unihan
 衛	wèi		0	unihan
 衝	chōng		0	unihan
-衢	qú		0	unihan
+衢	qú	四通八达的大路，也指街道。	0	unihan
 衤	yī		0	unihan
 衩	chǎ		0	unihan
-衮	gǔn		0	unihan
+衮	gǔn	古代帝王穿的礼服，上面绣着龙。	0	unihan
 衲	nà		0	unihan
 衹	zhǐ		0	unihan
 衽	rèn		0	unihan
@@ -4068,8 +4068,8 @@ char	pinyin	gloss	reviewed	source
 裎	chéng		0	unihan
 裏	lǐ		0	unihan
 裒	póu		0	unihan
-裔	yì		0	unihan
-裘	qiú		0	unihan
+裔	yì	后代、子孙；也指边远地方。	0	unihan
+裘	qiú	皮衣；也指用毛皮做的衣服。	0	unihan
 補	bǔ		0	unihan
 裝	zhuāng		0	unihan
 裟	shā		0	unihan
@@ -4103,7 +4103,7 @@ char	pinyin	gloss	reviewed	source
 褸	lǚ		0	unihan
 褻	xiè		0	unihan
 襁	qiǎng		0	unihan
-襄	xiāng		0	unihan
+襄	xiāng	帮助、辅佐；也指协助完成事情。	0	unihan
 襖	ǎo		0	unihan
 襞	bì		0	unihan
 襠	dāng		0	unihan
@@ -4202,7 +4202,7 @@ char	pinyin	gloss	reviewed	source
 話	huà		0	unihan
 該	gāi		0	unihan
 詳	xiáng		0	unihan
-詹	zhān		0	unihan
+詹	zhān	姓氏；也指话多、唠叨。	0	unihan
 詼	huī		0	unihan
 詿	guà		0	unihan
 誅	zhū		0	unihan
@@ -4318,7 +4318,7 @@ char	pinyin	gloss	reviewed	source
 诋	dǐ		0	unihan
 诌	zhōu		0	unihan
 诎	qū		0	unihan
-诏	zhào		0	unihan
+诏	zhào	古代皇帝发布的命令。	0	unihan
 诒	yí		0	unihan
 诓	kuāng		0	unihan
 诔	lěi		0	unihan
@@ -4331,7 +4331,7 @@ char	pinyin	gloss	reviewed	source
 诠	quán		0	unihan
 诣	yì		0	unihan
 诤	zhēng		0	unihan
-诧	chà		0	unihan
+诧	chà	对意外的事感到惊讶。	0	unihan
 诨	hùn		0	unihan
 诩	xǔ		0	unihan
 诮	qiào		0	unihan
@@ -4346,11 +4346,11 @@ char	pinyin	gloss	reviewed	source
 谄	chǎn		0	unihan
 谇	suì		0	unihan
 谌	chén		0	unihan
-谏	jiàn		0	unihan
+谏	jiàn	规劝君主或长辈，让他们改正。	0	unihan
 谑	xuè		0	unihan
 谒	yè		0	unihan
 谔	è		0	unihan
-谕	yù		0	unihan
+谕	yù	告诉、吩咐；也指皇帝的命令。	0	unihan
 谖	xuān		0	unihan
 谗	chán		0	unihan
 谘	zī		0	unihan
@@ -4669,7 +4669,7 @@ char	pinyin	gloss	reviewed	source
 迕	wù		0	unihan
 迤	yí		0	unihan
 迥	jiǒng		0	unihan
-迦	jiā		0	unihan
+迦	jiā	常用于佛教名词的音译。	0	unihan
 迨	dài		0	unihan
 迩	ěr		0	unihan
 迮	zé		0	unihan
@@ -4692,7 +4692,7 @@ char	pinyin	gloss	reviewed	source
 逯	lù		0	unihan
 週	zhōu		0	unihan
 進	jìn		0	unihan
-逵	kuí		0	unihan
+逵	kuí	四通八达的大路，也指道路。	0	unihan
 逶	wēi		0	unihan
 遀	suí		0	none
 遁	dùn		0	unihan
@@ -4738,7 +4738,7 @@ char	pinyin	gloss	reviewed	source
 邝	kuàng		0	unihan
 邠	bīn		0	unihan
 邡	fāng		0	unihan
-邢	xíng		0	unihan
+邢	xíng	姓氏；也指古国名，在今河北。	0	unihan
 邨	cūn		0	unihan
 邬	wū		0	unihan
 邯	hán		0	unihan
@@ -4746,10 +4746,10 @@ char	pinyin	gloss	reviewed	source
 邱	qiū		0	unihan
 邳	pī		0	unihan
 邴	bǐng		0	unihan
-邵	shào		0	unihan
+邵	shào	姓氏；也指古地名，在今河南。	0	unihan
 邶	bèi		0	unihan
 邸	dǐ		0	unihan
-邹	zōu		0	unihan
+邹	zōu	古国名；也作姓氏，在山东一带。	0	unihan
 邺	yè		0	unihan
 邾	zhū		0	unihan
 郄	qiè		0	unihan
@@ -4761,13 +4761,13 @@ char	pinyin	gloss	reviewed	source
 郗	xī		0	unihan
 郛	fú		0	unihan
 郜	gào		0	unihan
-郝	hǎo		0	unihan
+郝	hǎo	姓氏；也指古地名，在今陕西。	0	unihan
 郟	jiá		0	unihan
-郡	jùn		0	unihan
+郡	jùn	古代行政区域，比县大。	0	unihan
 郢	yǐng		0	unihan
 郤	xì		0	unihan
 郦	lì		0	unihan
-郧	yún		0	unihan
+郧	yún	古国名，也在湖北作地名。	0	unihan
 郫	pí		0	unihan
 郯	tán		0	unihan
 郴	chēn		0	unihan
@@ -4813,7 +4813,7 @@ char	pinyin	gloss	reviewed	source
 酰	xiān		0	unihan
 酲	chéng		0	unihan
 酴	tú		0	unihan
-酶	méi		0	unihan
+酶	méi	生物体内起催化作用的蛋白质。	0	unihan
 酹	lèi		0	unihan
 酽	yàn		0	unihan
 酾	shāi		0	unihan
@@ -5000,7 +5000,7 @@ char	pinyin	gloss	reviewed	source
 钅	jīn		0	unihan
 钆	gá		0	unihan
 钇	yǐ		0	unihan
-钊	zhāo		0	unihan
+钊	zhāo	勉励、鼓励，使人努力。	0	unihan
 钋	pō		0	unihan
 钌	liǎo		0	unihan
 钍	tǔ		0	unihan
@@ -5135,7 +5135,7 @@ char	pinyin	gloss	reviewed	source
 镓	jiā		0	unihan
 镔	bīn		0	unihan
 镕	róng		0	unihan
-镖	biāo		0	unihan
+镖	biāo	一种投掷武器；也指护送财物的人。	0	unihan
 镗	tāng		0	unihan
 镘	màn		0	unihan
 镙	luó		0	none
@@ -5231,7 +5231,7 @@ char	pinyin	gloss	reviewed	source
 阕	què		0	unihan
 阖	hé		0	unihan
 阗	tián		0	unihan
-阙	quē		0	unihan
+阙	quē	宫殿前的楼观；也指过错、空缺。	0	unihan
 阚	hǎn		0	unihan
 阜	fù		0	unihan
 阝	yì		0	unihan
@@ -5239,18 +5239,18 @@ char	pinyin	gloss	reviewed	source
 阡	qiān		0	unihan
 阢	wù		0	unihan
 阪	bǎn		0	unihan
-阮	ruǎn		0	unihan
+阮	ruǎn	一种古代弦乐器；也作姓氏。	0	unihan
 阱	jǐng		0	unihan
 阼	zuò		0	unihan
 阽	diàn		0	unihan
-陀	tuó		0	unihan
-陂	bēi		0	unihan
+陀	tuó	倾斜不平；也用于音译。	0	unihan
+陂	bēi	池塘、水边；也指山坡。	0	unihan
 陇	lǒng		0	unihan
 陉	xíng		0	unihan
 陏	duò		0	none
 陔	gāi		0	unihan
 陘	xíng		0	unihan
-陛	bì		0	unihan
+陛	bì	宫殿的台阶；借指皇帝。	0	unihan
 陜	xiá		0	unihan
 陝	shǎn		0	unihan
 陞	shēng		0	unihan
@@ -5289,7 +5289,7 @@ char	pinyin	gloss	reviewed	source
 雈	huán		0	none
 雉	zhì		0	unihan
 雋	juàn		0	unihan
-雍	yōng		0	unihan
+雍	yōng	和谐；也指堵塞、遮蔽。	0	unihan
 雎	jū		0	unihan
 雐	hū		0	none
 雒	luò		0	unihan
@@ -5316,7 +5316,7 @@ char	pinyin	gloss	reviewed	source
 霏	fēi		0	unihan
 霑	zhān		0	unihan
 霓	ní		0	unihan
-霖	lín		0	unihan
+霖	lín	连续下很久的雨，雨水充足。	0	unihan
 霝	líng		0	unihan
 霡	mài		0	unihan
 霢	mài		0	unihan
@@ -5358,7 +5358,7 @@ char	pinyin	gloss	reviewed	source
 韓	hán		0	unihan
 韙	wěi		0	unihan
 韜	tāo		0	unihan
-韦	wéi		0	unihan
+韦	wéi	加工过的兽皮；也作姓氏。	0	unihan
 韪	wěi		0	unihan
 韫	yùn		0	unihan
 韬	tāo		0	unihan
@@ -5748,7 +5748,7 @@ char	pinyin	gloss	reviewed	source
 鲚	jì		0	unihan
 鲛	jiāo		0	unihan
 鲞	xiǎng		0	unihan
-鲟	xún		0	unihan
+鲟	xún	一种大型淡水鱼，肉可食用。	0	unihan
 鲠	gěng		0	unihan
 鲡	lí		0	unihan
 鲢	lián		0	unihan
@@ -5877,7 +5877,7 @@ char	pinyin	gloss	reviewed	source
 鸧	cāng		0	unihan
 鸨	bǎo		0	unihan
 鸩	zhèn		0	unihan
-鸪	gū		0	unihan
+鸪	gū	一种鸟，常成对出现。	0	unihan
 鸫	dōng		0	unihan
 鸬	lú		0	unihan
 鸮	xiāo		0	unihan
@@ -5915,7 +5915,7 @@ char	pinyin	gloss	reviewed	source
 鹠	liú		0	unihan
 鹡	jí		0	unihan
 鹣	jiān		0	unihan
-鹧	zhè		0	unihan
+鹧	zhè	一种鸟，羽毛多黑白相间。	0	unihan
 鹨	liù		0	unihan
 鹩	liáo		0	unihan
 鹪	jiāo		0	unihan
@@ -5935,12 +5935,12 @@ char	pinyin	gloss	reviewed	source
 麃	páo		0	unihan
 麇	jūn		0	unihan
 麈	zhǔ		0	unihan
-麋	mí		0	unihan
+麋	mí	一种鹿，角像鹿、尾像驴，体形较大。	0	unihan
 麒	qí		0	unihan
-麓	lù		0	unihan
+麓	lù	山脚，靠近山下的地方。	0	unihan
 麗	lì		0	unihan
 麝	shè		0	unihan
-麟	lín		0	unihan
+麟	lín	传说中的神兽，象征吉祥。	0	unihan
 麥	mài		0	unihan
 麩	fū		0	unihan
 麯	qū		0	unihan

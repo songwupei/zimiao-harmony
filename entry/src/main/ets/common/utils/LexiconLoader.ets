@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { Logger } from './Logger';
 import { RawFile } from './RawFile';
 
-/** 单字简释与组词（只覆盖《通用规范汉字表》一级字） */
+/** 单字简释与组词（全量数据以 all.json 为准；新字 words 为空） */
 export interface LexEntry {
   char: string;
   /** 常用读音，与 meta.json 的第一个读音一致 */
@@ -14,7 +14,7 @@ export interface LexEntry {
 }
 
 /**
- * rawfile/lexicon/level1.json 的结构。
+ * rawfile/lexicon/all.json（或 level1.json）的结构。
  * 数组与 chars 按下标对齐，和 strokes/dict.json 同一套读法。
  */
 interface LexiconJson {
@@ -29,10 +29,10 @@ interface LexiconJson {
 }
 
 /**
- * 一级字简释与组词加载器（单例）。
+ * 简释与组词加载器（单例）。
  *
- * 数据很小（3,500 条，约 400KB），一次全读进内存。
- * 读不到就静默降级：详情页少显示「字义」页，不影响笔画功能。
+ * 优先读 all.json（全量字义；可能仍在补全），读不到回退 level1.json。
+ * 数据一次全读进内存；读不到就静默降级，不影响笔顺功能。
  */
 export class LexiconLoader {
   private static instance: LexiconLoader | null = null;
@@ -64,34 +64,44 @@ export class LexiconLoader {
   }
 
   private async read(context: common.Context): Promise<void> {
-    try {
-      const text: string = await RawFile.readText(context, 'lexicon/level1.json');
-      const json: LexiconJson = JSON.parse(text) as LexiconJson;
-      if (json.count !== json.chars.length || json.pinyin.length !== json.count ||
-          json.glosses.length !== json.count || json.words.length !== json.count) {
-        Logger.warn(`lexicon/level1.json 数组长度不一致：count=${json.count} ` +
-          `chars=${json.chars.length} pinyin=${json.pinyin.length} ` +
-          `glosses=${json.glosses.length} words=${json.words.length}`);
+    const candidates: string[] = ['lexicon/all.json', 'lexicon/level1.json'];
+    for (const file of candidates) {
+      try {
+        const text: string = await RawFile.readText(context, file);
+        this.readJson(text, file);
+        this.loaded = true;
+        return;
+      } catch (err) {
+        if (file === candidates[candidates.length - 1]) {
+          // rawfile 缺失或 JSON 损坏：当作没有字义数据，详情页照常显示笔顺
+          Logger.warn(`字义数据加载失败，本次运行不显示字义：${(err as Error).message}`);
+          this.loaded = true;
+        }
       }
-      const n: number = Math.min(json.count, json.chars.length, json.pinyin.length,
-        json.glosses.length, json.words.length);
-      for (let i = 0; i < n; i++) {
-        const char: string = json.chars[i];
-        this.entries.set(char, {
-          char: char,
-          pinyin: json.pinyin[i],
-          gloss: json.glosses[i],
-          words: json.words[i]
-        });
-      }
-      this.loaded = true;
-      if (json.draft === true) {
-        Logger.warn(`lexicon/level1.json 是预览数据（draft=true），不能用于发布包`);
-      }
-    } catch (err) {
-      // rawfile 缺失或 JSON 损坏：当作没有字义数据，详情页照常显示笔顺
-      Logger.warn(`字义数据加载失败，本次运行不显示字义：${(err as Error).message}`);
-      this.loaded = true;
+    }
+  }
+
+  private readJson(text: string, file: string): void {
+    const json: LexiconJson = JSON.parse(text) as LexiconJson;
+    if (json.count !== json.chars.length || json.pinyin.length !== json.count ||
+        json.glosses.length !== json.count || json.words.length !== json.count) {
+      Logger.warn(`${file} 数组长度不一致：count=${json.count} ` +
+        `chars=${json.chars.length} pinyin=${json.pinyin.length} ` +
+        `glosses=${json.glosses.length} words=${json.words.length}`);
+    }
+    const n: number = Math.min(json.count, json.chars.length, json.pinyin.length,
+      json.glosses.length, json.words.length);
+    for (let i = 0; i < n; i++) {
+      const char: string = json.chars[i];
+      this.entries.set(char, {
+        char: char,
+        pinyin: json.pinyin[i],
+        gloss: json.glosses[i],
+        words: json.words[i]
+      });
+    }
+    if (json.draft === true) {
+      Logger.warn(`${file} 是预览数据（draft=true），不能用于发布包`);
     }
   }
 }
