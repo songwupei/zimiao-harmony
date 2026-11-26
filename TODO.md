@@ -468,6 +468,8 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [x] 构建校验：debug HAP 构建成功；`verify-data` / `test-*` / `test-glyph-fold` 通过
 - [x] 审核界面：`tools/lexicon-review.mjs` + `lexicon-review.html`
       （确认/改正/存疑，直接写回 TSV，自动备份；2026-11-26 本地验证通过）
+- [x] 接入本机 ChineseToken 参考词典（只读）：`chinese-xinhua` 覆盖 4,025/6,074，
+      其中 111/167 无源字可查；`dict_mini` 覆盖 743；审核页并排显示，不复制/不进包
 - [ ] 人工审校 6,074 条（按批过 `reviewed=1`）；167 条确认是否保留占位
 - [ ] 审校完成后生成正式 `all.json`（draft=false）、版本/商店文案/详情页回归
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案

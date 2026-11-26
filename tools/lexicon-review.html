@@ -139,6 +139,7 @@
         <li><b>确认</b>：内容对，点「确认无误」，写 <code>reviewed=1</code>，自动跳下一条。</li>
         <li><b>改正</b>：改简释后点「保存改正」（暂不确认）或「改正并确认」。</li>
         <li><b>存疑</b>：点「存疑」，留一句原因，不改 <code>reviewed</code>，下次还能筛出来。</li>
+        <li>详情页有「本地参考词典」可对照；它只用于核对，不能把原句复制/改写进 App。</li>
         <li>全部审完后告诉我，我再生成正式 <code>all.json</code>、出包。</li>
       </ol>
       <p>规则：简释 10–30 字，不能含本字。左边点一条开始。</p>
@@ -195,6 +196,7 @@ function renderStats() {
     '<span class="hot">高风险 <b>' + (s.highRisk||0) + '</b></span>' +
     '<span>无源 <b>' + (s.noSource||0) + '</b></span>' +
     '<span>存疑 <b>' + (s.flagged||0) + '</b></span>' +
+    '<span>有参考 <b>' + (s.withRef||0) + '</b></span>' +
     '<span>一级字已审 <b>3500</b></span>';
 }
 
@@ -290,6 +292,10 @@ function renderDetail(r) {
       '<div class="field">' +
         '<div class="label"><span>Unihan 英文义项（只作参考，不是发布文案）</span></div>' +
         '<div class="en">' + esc(r.unihan || '（无）') + '</div>' +
+      '</div>' +
+      '<div class="field">' +
+        '<div class="label"><span>本地参考词典（仅供核对，不可复制/改写原句）</span><span>' + esc(r.refSource || '无') + '</span></div>' +
+        '<div class="en">' + (r.refText ? ('【' + esc(r.refPinyin || '—') + '】\n' + esc(r.refText)) : '本地参考词典没有这个字（可能是扩展区、异体或部件）。') + '</div>' +
       '</div>' +
       '<div class="field">' +
         '<div class="label"><span>存疑备注（可选，随「存疑」保存）</span></div>' +

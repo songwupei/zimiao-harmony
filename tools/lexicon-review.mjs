@@ -27,6 +27,10 @@ const NOTES = process.env.LEXICON_REVIEW_NOTES
   ? path.resolve(process.env.LEXICON_REVIEW_NOTES)
   : path.join(ROOT, 'tools/.cache/lexicon/review-notes.json');
 const HTML = path.join(ROOT, 'tools/lexicon-review.html');
+const REF_WORD = process.env.LEXICON_REF_WORD
+  || '/home/songwp/NutstoreFiles/8-MyData/ChineseToken/chinese-xinhua/data/word.json';
+const REF_MINI = process.env.LEXICON_REF_MINI
+  || '/home/songwp/NutstoreFiles/8-MyData/ChineseToken/dict_mini_20260929/dict_mini_2019_20260929_simplified_pinyin_readable.json';
 const PORT = Number(process.env.PORT || 8787);
 const MIN_GLOSS = 10;
 const MAX_GLOSS = 30;
@@ -61,7 +65,61 @@ function readNotes() {
   }
 }
 
+function truncateRef(text, n = 700) {
+  const s = String(text || '').replace(/\r/g, '').trim();
+  return [...s].slice(0, n).join('');
+}
+
+function readWordRef() {
+  const map = new Map();
+  if (!fs.existsSync(REF_WORD)) {
+    console.log(`参考词典未找到（跳过）：${REF_WORD}`);
+    return map;
+  }
+  try {
+    const data = JSON.parse(fs.readFileSync(REF_WORD, 'utf8'));
+    for (const x of data) {
+      if (x && x.word) {
+        map.set(x.word, {
+          pinyin: x.pinyin || '',
+          text: truncateRef(x.explanation || ''),
+          source: '新华字典数据库（参考，不进包）'
+        });
+      }
+    }
+    console.log(`参考词典：${map.size} 字（${path.basename(REF_WORD)}，仅本地核对）`);
+  } catch (err) {
+    console.log(`参考词典读取失败（跳过）：${err.message}`);
+  }
+  return map;
+}
+
+function readMiniRef() {
+  const map = new Map();
+  if (!fs.existsSync(REF_MINI)) {
+    return map;
+  }
+  try {
+    const data = JSON.parse(fs.readFileSync(REF_MINI, 'utf8'));
+    for (const x of data) {
+      if (x && x['单字']) {
+        map.set(x['单字'], {
+          pinyin: x['拼音'] || '',
+          text: truncateRef(x['解释'] || ''),
+          source: 'dict_mini（参考，不进包）'
+        });
+      }
+    }
+    console.log(`参考词典：${map.size} 字（${path.basename(REF_MINI)}，仅本地核对）`);
+  } catch (err) {
+    console.log(`dict_mini 读取失败（跳过）：${err.message}`);
+  }
+  return map;
+}
+
 const unihan = readUnihan();
+const wordRef = readWordRef();
+const miniRef = readMiniRef();
 let notes = readNotes();
 let prefix = [];
 let rows = [];
@@ -134,6 +192,10 @@ function compute() {
     r.note = n && n.note ? n.note : '';
     r.flagged = !!(n && n.flagged);
     r.unihan = unihan.get(r.char) || '';
+    const ref = wordRef.get(r.char) || miniRef.get(r.char);
+    r.refPinyin = ref ? ref.pinyin : '';
+    r.refText = ref ? ref.text : '';
+    r.refSource = ref ? ref.source : '';
   }
 }
 
@@ -147,7 +209,8 @@ function stats() {
     trad: rows.filter((r) => r.reasons.includes('TRAD_CLAIM')).length,
     generic: rows.filter((r) => r.reasons.includes('GENERIC')).length,
     dup: rows.filter((r) => r.reasons.includes('DUP_GLOSS')).length,
-    flagged: rows.filter((r) => r.flagged).length
+    flagged: rows.filter((r) => r.flagged).length,
+    withRef: rows.filter((r) => r.refText).length
   };
 }
 

@@ -82,6 +82,21 @@ node tools/lexicon-review.mjs
 - 备注在 `tools/.cache/lexicon/review-notes.json`，不进仓库/包；
 - 端口被占用时：`PORT=8788 node tools/lexicon-review.mjs`。
 
+### 本地参考词典（只核对，不发布）
+
+审核页会尝试读取本机这两套参考词典，在详情页并排显示：
+
+- `~/NutstoreFiles/8-MyData/ChineseToken/chinese-xinhua/data/word.json`（14,810 字，
+  覆盖默认档 4,025 字；其中 111 个无源字可查）；
+- `.../dict_mini_20260929/dict_mini_2019_20260929_simplified_pinyin_readable.json`
+  （4,159 个繁体字，覆盖 743 字）。
+
+可用 `LEXICON_REF_WORD` / `LEXICON_REF_MINI` 换路径；找不到就跳过。
+
+**许可边界**：`chinese-xinhua` 仓库是 MIT，但数据是字典站整理/抓取，版权状态不适合随包；
+`dict_mini` 也没有明确再分发许可。它们只放在本机 `tools/.cache` 或 Nutstore 里作核对，
+**不复制原句、不改写原句、不进仓库、不进安装包**。参考释义只用来确认义项，最终简释仍自己写。
+
 ## 批量流程
 
 每批 100 字，共 35 批；每批审查脚本标记的条目，再随机抽 20%；每 5 批提交一次。
