@@ -1,7 +1,8 @@
 # tools/data/lexicon — 一级字简释与组词
 
 字苗 1.1.0 起，详情页在拼音、部首、笔画之外，再显示一张「意思」卡和一组
-「组词」。数据只覆盖《通用规范汉字表》一级字 3,500 字；二级、三级字暂不显示。
+「组词」。一级字 3,500 条已审；1.4.3 起补默认档其余字，目标 **9,574 字都有简释**
+（工作单见下，进行中）。二级、三级字暂不配组词。
 
 ## 文件
 
@@ -41,6 +42,27 @@ char	pinyin	gloss	words	reviewed
   参考词典只用来核对读音/义项、找候选词；简释必须自己写，不能照抄或改写原句。
   `--ref` 指定的词典也按同样规则处理，**不要提交到仓库**。
 - 详情页「关于」里的数据来源说明需要补一行：组词由 jieba 词典（MIT）辅助筛选。
+
+## 全字字义工作单（9,574，进行中）
+
+目标：默认档 9,574 = 一级 3,500 + 工作单 6,074。只补「简释」，不补组词；
+167 个 Unihan 无定义的字最终标「暂无简释」。
+
+| 文件 | 说明 |
+|---|---|
+| `beyond-level1.tsv` | 6,074 行工作单；列 `char / pinyin / gloss / reviewed / source` |
+| `tools/lexicon-plan.mjs` | 生成/合并工作单；保留已填 `gloss`/`reviewed`；`--check` 只校验 |
+| `tools/.cache/lexicon/beyond-level1-reference.tsv` | Unihan kDefinition 英文参考，不进仓库/包 |
+
+```bash
+node tools/lexicon-plan.mjs --check   # 校验 9,574 口径、长度、本字
+node tools/lexicon-plan.mjs           # 重建工作单（已填内容不丢）
+```
+
+- `source=unihan`：有 Unihan 英文义项可作语义锚；`source=none`：无定义；
+- `reviewed=0` 草稿，`1` 才进发布包；
+- 简释仍是原创中文，Unihan 只用于核对义项，不直接把英文句子机翻进包；
+- 2026-11-26 首批 29 条二级字样张（`reviewed=0`），语气确认后按 100 条/批推进。
 
 ## 批量流程
 
