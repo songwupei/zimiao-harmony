@@ -117,6 +117,20 @@ node tools/seed-risks.mjs   # 幂等写入，同 char/field/reason 不重复
 - 签字只记录已知风险，不修改内容/字形的审校状态；
 - 目标版本 `v1.5.1`，后续可按版本重新开风险。
 
+## 导出 App JSON（P1）
+
+```bash
+node tools/export-lexicon.mjs --check   # 只统计
+node tools/export-lexicon.mjs           # 写 tools/.cache/lexicon/export/
+node tools/export-lexicon.mjs --write-raw  # 直接写 rawfile/lexicon/
+```
+
+- `all.json`：9,574 字按 `chars` 对齐；只输出 `reviewed/draft` 的意思和组词，
+  `na/pending` 为空；`draft=true` 表示还不是正式全量；
+- `poem-lines.json`：从 `quote` 表按字分组，`poemId=db-<id>`；课本句仍带 `tag=必学`；
+- 当前导出：意思 reviewed 3,502、组词 reviewed 3,500、名句 1,283 字/2,059 句；
+- `--write-raw` 会覆盖 `poem-lines.json`（tracked），`all.json` 是生成物（ignored）。
+
 `lexicon-review.mjs` 是旧的 TSV 单栏审核工具，已不推荐使用。
 
 > 注意：DB 是主数据后，不要再通过旧工具改 `beyond-level1.tsv`；旧 TSV 只作
