@@ -283,7 +283,7 @@ function renderDetail(r) {
           '<div class="py">' + esc(r.pinyin || '（无拼音）') + '</div>' +
           '<div class="badges">' +
             '<span class="badge">' + (r.reviewed ? '<span style="color:var(--green)">已审</span>' : '未审') + '</span>' +
-            '<span class="badge">' + (r.source === 'none' ? 'source=none' : 'source=unihan') + '</span>' +
+            '<span class="badge">' + (r.source === 'none' ? 'source=none' : r.source === 'ref' ? 'source=ref（参考改写）' : 'source=unihan') + '</span>' +
             (reason ? '<span class="badge ' + ((r.reasons||[]).includes('NO_SOURCE') ? 'none' : (r.reasons||[]).includes('TRAD_CLAIM') ? 'trad' : 'generic') + '">' + esc(reason) + '</span>' : '') +
             (r.flagged ? '<span class="badge flag">存疑</span>' : '') +
           '</div>' +

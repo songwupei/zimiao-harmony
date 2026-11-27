@@ -94,8 +94,8 @@ for (const line of lines) {
     errors.push(`${char} reviewed 只能是 0/1`);
     continue;
   }
-  if (source !== 'unihan' && source !== 'none') {
-    errors.push(`${char} source 只能是 unihan/none`);
+  if (source !== 'unihan' && source !== 'none' && source !== 'ref') {
+    errors.push(`${char} source 只能是 unihan/none/ref`);
   }
   if (reviewedRaw === '1') {
     reviewed++;

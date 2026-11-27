@@ -59,7 +59,8 @@ node tools/lexicon-plan.mjs --check   # 校验 9,574 口径、长度、本字
 node tools/lexicon-plan.mjs           # 重建工作单（已填内容不丢）
 ```
 
-- `source=unihan`：有 Unihan 英文义项可作语义锚；`source=none`：无定义；
+- `source=unihan`：有 Unihan 英文义项可作语义锚；`source=ref`：参考 10-dicts/新华后
+  自己改写的草稿；`source=none`：无定义/占位；
 - `reviewed=0` 草稿，`1` 才进发布包；
 - 简释仍是原创中文，Unihan 只用于核对义项，不直接把英文句子机翻进包；
 - 2026-11-26 全量 6,074 条已填完（含 167 条「生僻字，暂时没有简释」），
