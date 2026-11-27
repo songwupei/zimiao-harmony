@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 把内容/字形的高风险落进 risk 表（按版本 v1.5.0，目标 v1.5.1）。
+// 把内容/字形的高风险落进 risk 表（按版本 v1.4.3，目标 v1.4.4）。
 //
 // 用法：
 //   node tools/seed-risks.mjs --check    只统计
@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DB_PATH = path.join(ROOT, 'tools/data/lexicon/lexicon.db');
 const VARIANTS = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes/variants-region.json');
-const VERSION = 'v1.5.0';
-const TARGET = 'v1.5.1';
+const VERSION = 'v1.4.3';
+const TARGET = 'v1.4.4';
 const CHECK = process.argv.includes('--check');
 
 const db = new DatabaseSync(DB_PATH);
@@ -95,5 +95,5 @@ for (const row of db.prepare(
 ).all()) console.log(` ${row.severity} ${row.status}: ${row.n}`);
 
 const no = db.prepare("SELECT COUNT(*) n FROM risk WHERE opened_version=? AND status='open'").get(VERSION);
-console.log(`v1.5.0 open: ${no.n}`);
+console.log(`v1.4.3 open: ${no.n}`);
 db.close();

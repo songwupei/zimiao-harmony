@@ -254,7 +254,7 @@
 <div class="qa-overlay" id="qaOverlay" hidden>
   <section class="qa-panel" role="dialog" aria-modal="true" aria-label="质检风险">
     <div class="qa-head">
-      <div><h2>质检 · 风险</h2><div class="hint" id="qaVersion">v1.5.0 → v1.5.1</div></div>
+      <div><h2>质检 · 风险</h2><div class="hint" id="qaVersion">v1.4.3 → v1.4.4</div></div>
       <button id="qaClose" class="qa-close">关闭</button>
     </div>
     <div class="qa-summary" id="qaSummary"></div>
@@ -384,7 +384,7 @@ async function loadRisks() {
 
 function renderQaSummary(sum) {
   if (!sum) return;
-  $('qaVersion').textContent = `${sum.version || 'v1.5.0'} → v1.5.1 · 共 ${sum.open + sum.acknowledged} 条`;
+  $('qaVersion').textContent = `${sum.version || 'v1.4.3'} → v1.4.4 · 共 ${sum.open + sum.acknowledged} 条`;
   $('qaSummary').innerHTML =
     '<div class="qa-stat high"><b>' + esc(sum.highOpen) + '</b><span>高风险待签</span></div>' +
     '<div class="qa-stat"><b>' + esc(sum.mediumOpen) + '</b><span>中风险待签</span></div>' +

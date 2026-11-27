@@ -98,7 +98,7 @@ node tools/build-poem-candidates.mjs
 - 候选只供编辑选，不自动进 `quote` 表；诗文本身公版，但 `chinese-poetry`
   的整理/知名度数据仅作排序参考。
 
-## 质检 / 风险（v1.5.0）
+## 质检 / 风险（v1.4.3）
 
 工作台右上角「质检」打开风险面板；风险在 `risk` 表，按版本维护：
 
@@ -107,7 +107,7 @@ node tools/seed-risks.mjs --check
 node tools/seed-risks.mjs   # 幂等写入，同 char/field/reason 不重复
 ```
 
-- v1.5.0 共 **1,311** 条：高 **857**、中 **454**；内容 552、字形 759；
+- v1.4.3 共 **1,311** 条：高 **857**、中 **454**；内容 552、字形 759；
 - 内容：`NO_SOURCE`（无源/占位，高）、`TRAD_CLAIM`（称繁体/异体，高）、
   `GENERIC`（泛化释义，中）、`DUP_GLOSS`（重复简释，中）；
 - 字形：`REGION_CLASS` / `REGION_GLYPH` / `TW_ONLY`（高）、
@@ -115,7 +115,7 @@ node tools/seed-risks.mjs   # 幂等写入，同 char/field/reason 不重复
 - `reviewed` 或 `N/A` **不会自动关闭风险**；高风险可带风险发布，但必须在
   质检面板逐条签字（`status=acknowledged`、`signed_off_by`、`note`）；
 - 签字只记录已知风险，不修改内容/字形的审校状态；
-- 目标版本 `v1.5.1`，后续可按版本重新开风险。
+- 目标版本 `v1.4.4`，后续可按版本重新开风险。
 
 ## 导出 App JSON（P1）
 

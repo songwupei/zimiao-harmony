@@ -27,7 +27,7 @@ const DICTS_DB = process.env.LEXICON_DICTS_DB
 const POEMS_DB = process.env.LEXICON_POEMS_DB
   || path.join(ROOT, 'tools/data/lexicon/poem-candidates.db');
 const PORT = Number(process.env.PORT || 8787);
-const VERSION = 'v1.5.0';
+const VERSION = 'v1.4.3';
 const MIN_GLOSS = 10;
 const MAX_GLOSS = 30;
 const NA_REASONS = new Set(['虚词', '联绵词', '专名', '生僻无常用词', '部件字', '待考', '其他']);
