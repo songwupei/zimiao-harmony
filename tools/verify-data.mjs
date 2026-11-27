@@ -401,8 +401,9 @@ for (const [, shard] of shards) {
 }
 
 // ---- 一级字简释/组词与名句 ----
-// 这两份数据是 1.1.0 新增的：level1.json 在批量起草期间可能还没收满，
+// level1.json 在批量起草期间可能还没收满；
 // poem-lines.json 只是详情页的增强卡，缺文件时只报告，不判失败。
+// 名句现在可覆盖全量可见字（不只一级），用 all.json 的 chars 校验。
 const level1Set = new Set(fs.readFileSync(path.join(ROOT, 'tools/data/tghz-level-1.txt'), 'utf8')
   .split('\n').map((s) => s.trim()).filter(Boolean));
 if (level1Set.size !== 3500) fail(`一级字表应为 3500 字，实际 ${level1Set.size}`);
@@ -437,6 +438,12 @@ if (!fs.existsSync(poemPath)) {
   console.log('名句：尚未生成（可选）');
 } else {
   const poem = JSON.parse(fs.readFileSync(poemPath, 'utf8'));
+  const allLexPath = path.join(ROOT, 'entry/src/main/resources/rawfile/lexicon/all.json');
+  let poemChars = level1Set;
+  if (fs.existsSync(allLexPath)) {
+    const allLex = JSON.parse(fs.readFileSync(allLexPath, 'utf8'));
+    if (Array.isArray(allLex.chars) && allLex.chars.length) poemChars = new Set(allLex.chars);
+  }
   if (poem.count !== poem.chars.length || poem.lines.length !== poem.count) {
     fail(`poem-lines 长度不一致：count=${poem.count} chars=${poem.chars.length} lines=${poem.lines.length}`);
   }
@@ -446,7 +453,7 @@ if (!fs.existsSync(poemPath)) {
     const ch = poem.chars[i];
     if (seen.has(ch)) fail(`poem-lines.chars 重复：「${ch}」`);
     seen.add(ch);
-    if (!level1Set.has(ch)) fail(`名句关联了非一级字：「${ch}」`);
+    if (!poemChars.has(ch)) fail(`名句关联了默认字表外的字：「${ch}」`);
     const entries = poem.lines[i];
     if (!Array.isArray(entries) || entries.length < 1 || entries.length > 2) {
       fail(`「${ch}」应有 1–2 句名句，实际 ${Array.isArray(entries) ? entries.length : '非数组'}`);
@@ -463,7 +470,7 @@ if (!fs.existsSync(poemPath)) {
       if (han < 3 || han > 16) fail(`「${ch}」名句 ${han} 个汉字，超出 3–16：${item.text}`);
     }
   }
-  console.log(`名句：${poem.count}/3500 字，${totalLines} 句（覆盖 ${(poem.count / 3500 * 100).toFixed(1)}%）`);
+  console.log(`名句：${poem.count}/${poemChars.size} 字，${totalLines} 句（覆盖 ${(poem.count / poemChars.size * 100).toFixed(1)}%）`);
 }
 
 // ---- 简繁对照 ----

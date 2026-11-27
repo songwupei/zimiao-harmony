@@ -128,8 +128,10 @@ node tools/export-lexicon.mjs --write-raw  # 直接写 rawfile/lexicon/
 - `all.json`：9,574 字按 `chars` 对齐；只输出 `reviewed/draft` 的意思和组词，
   `na/pending` 为空；`draft=true` 表示还不是正式全量；
 - `poem-lines.json`：从 `quote` 表按字分组，`poemId=db-<id>`；课本句仍带 `tag=必学`；
-- 当前导出：意思 reviewed 3,502、组词 reviewed 3,500、名句 1,283 字/2,059 句；
-- `--write-raw` 会覆盖 `poem-lines.json`（tracked），`all.json` 是生成物（ignored）。
+- 当前导出：意思 reviewed 3,502、组词 reviewed 3,500、名句 1,285 字/2,062 句
+  （含用户新增的鼙/鼗）；
+- `--write-raw` 会覆盖 `poem-lines.json`（tracked），`all.json` 是生成物（ignored）；
+- 写完跑 `node tools/verify-data.mjs`，再 `tools/build-and-sign.sh --unsigned`。
 
 `lexicon-review.mjs` 是旧的 TSV 单栏审核工具，已不推荐使用。
 
