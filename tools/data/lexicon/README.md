@@ -77,8 +77,9 @@ node tools/lexicon-workbench.mjs
 # 打开 http://127.0.0.1:8787；端口占用：PORT=8788 ...
 ```
 
-四栏、四灯、N/A/待考、10-dicts 多源参考、参考建议都在里面；`lexicon-review.mjs`
-是旧的 TSV 单栏审核工具，已不推荐使用。
+四栏、四灯、N/A/待考、10-dicts 多源参考、参考建议都在里面；支持暖纸/深色
+主题（右上角切换，`localStorage` 记住）；组词 tab 有 10-dicts + jieba 词频候选。
+`lexicon-review.mjs` 是旧的 TSV 单栏审核工具，已不推荐使用。
 
 > 注意：DB 是主数据后，不要再通过旧工具改 `beyond-level1.tsv`；旧 TSV 只作
 > 建库导入/导出。P0 还没做 App JSON 导出，App 仍读旧的 `all.json`/`poem-lines.json`。

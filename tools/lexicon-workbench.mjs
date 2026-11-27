@@ -77,6 +77,42 @@ for (const row of tradData.chars) {
   });
 }
 
+function readJieba() {
+  if (jiebaFreq) return jiebaFreq;
+  jiebaFreq = new Map();
+  const file = path.join(ROOT, 'tools/.cache/py/jieba/dict.txt');
+  if (!fs.existsSync(file)) return jiebaFreq;
+  try {
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const c = line.split(' ');
+      if (c.length >= 2) {
+        const n = Number(c[1]);
+        if (Number.isFinite(n)) jiebaFreq.set(c[0], n);
+      }
+    }
+  } catch {}
+  return jiebaFreq;
+}
+
+function wordCandidates(ch) {
+  if (!dictsDb || !candStmt) return [];
+  if (wordCache.has(ch)) return wordCache.get(ch);
+  const freq = readJieba();
+  const seen = new Set();
+  const out = [];
+  for (const r of candStmt.all(ch)) {
+    const w = String(r.word || '').trim();
+    if (seen.has(w) || !w.includes(ch)) continue;
+    if (!/^[\u3400-\u9fff]+$/.test(w)) continue;
+    seen.add(w);
+    out.push({ word: w, source: r.source, freq: freq.get(w) || 0 });
+  }
+  out.sort((a, b) => (b.freq - a.freq) || (a.word.length - b.word.length) || a.word.localeCompare(b.word));
+  const top = out.slice(0, 24);
+  wordCache.set(ch, top);
+  return top;
+}
+
 function glyphView(ch) {
   const out = [];
   const e = variantByStandard.get(ch);
@@ -107,7 +143,10 @@ const unihan = readUnihan();
 
 let dictsDb = null;
 let dictStmt = null;
+let candStmt = null;
 const dictCache = new Map();
+const wordCache = new Map();
+let jiebaFreq = null;
 const DICT_LABELS = {
   'moe-concised': '教育部·簡編本',
   'moe-revised': '教育部·重編本',
@@ -122,6 +161,12 @@ if (fs.existsSync(DICTS_DB)) {
     dictStmt = dictsDb.prepare(
       "SELECT source, pinyin, definition, quality FROM entry " +
       "WHERE headword = ? AND kind = 'char' AND definition <> ''"
+    );
+    candStmt = dictsDb.prepare(
+      "SELECT e.headword word, e.source source FROM entry_char ec " +
+      "JOIN entry e ON e.id = ec.entry_id " +
+      "WHERE ec.ch = ? AND e.kind = 'word' AND e.source IN ('xinhua-ci','cedict') " +
+      "AND length(e.headword) BETWEEN 2 AND 4"
     );
   } catch (err) {
     console.log(`10-dicts 打开失败：${err.message}`);
@@ -461,6 +506,12 @@ const server = http.createServer(async (req, res) => {
       const ch = url.searchParams.get('char') || '';
       const py = url.searchParams.get('pinyin') || '';
       json(res, 200, dictRefs(ch, py));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/word-candidates') {
+      const ch = url.searchParams.get('char') || '';
+      if ([...ch].length !== 1) return json(res, 400, { error: 'char 必须是单个字' });
+      json(res, 200, { candidates: wordCandidates(ch) });
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/update') {

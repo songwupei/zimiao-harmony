@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>字苗 · 字条工作台</title>
+<script>
+(function(){
+  try {
+    var q = new URLSearchParams(location.search).get('theme');
+    var saved = q || localStorage.getItem('zimiao-theme');
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+})();
+</script>
 <style>
   :root{
     --paper:#f5efe2; --surface:#fffaf0; --surface2:#fbf4e7; --ink:#211d18;
@@ -13,6 +23,12 @@
     --sans:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
     --serif:"Noto Serif CJK SC","Songti SC","STSong",serif;
     --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  [data-theme="dark"]{
+    --paper:#1a1815; --surface:#22201b; --surface2:#28251f; --ink:#efe7d8;
+    --muted:#aa9f8d; --line:#3a342b; --line2:#312c25;
+    --gold:#d2a45a; --gold2:#dcb66d; --teal:#7db0a8;
+    --green:#8fb887; --amber:#d3a14f; --red:#d47a70; --violet:#b49bc6;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -27,6 +43,8 @@
   .savepill{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface2)}
   .savepill.dirty{color:var(--amber);border-color:#d9bf95;background:#fbf1dd}
   .savepill.error{color:var(--red);border-color:#d9b3ae;background:#fbebe8}
+  .theme{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:8px;width:34px;height:34px;min-width:34px;font-size:16px;line-height:1}
+  .theme:hover{color:var(--ink);border-color:#b9a98e}
   .primary{background:var(--gold);border:1px solid var(--gold);color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;min-height:36px}
   .primary:hover{background:#966a29}
   .primary:disabled{opacity:.5;cursor:not-allowed}
@@ -92,6 +110,9 @@
   .addrow{display:flex;gap:6px;margin-top:8px}
   .addrow input{flex:1}
   .addrow button{border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:7px 10px;min-height:32px}
+  .cand{border:1px dashed #cdbb9d;background:transparent;border-radius:999px;padding:4px 9px;font-size:12px;color:var(--ink);min-height:28px}
+  .cand:hover{border-color:var(--gold);background:#fbf2df}
+  .cand small{color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
   .quote{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--surface);margin-bottom:8px}
   .quote .qtext{font-size:15px;line-height:1.7}
   .quote .qmeta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -113,12 +134,34 @@
   .ghostcard h4{margin:0 0 4px;font-size:13px}
   .ghostcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
   .tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 6px;color:var(--muted);background:var(--surface2)}
+  [data-theme="dark"] .item:hover{background:#29251f}
+  [data-theme="dark"] .item.sel{background:#322a20}
+  [data-theme="dark"] .item .gl{color:#b8ad9c}
+  [data-theme="dark"] .lamp{border-color:#6b6255}
+  [data-theme="dark"] .lamp.auto{background:#4a4439}
+  [data-theme="dark"] .savepill.dirty{background:#332a1b;border-color:#6b5838;color:var(--amber)}
+  [data-theme="dark"] .savepill.error{background:#3a2422;border-color:#633c37;color:var(--red)}
+  [data-theme="dark"] .badge.gold{background:#332a1b;border-color:#6b5838}
+  [data-theme="dark"] .badge.teal{background:#1e302d;border-color:#3e5a55}
+  [data-theme="dark"] .ref .en{color:#bdb2a1}
+  [data-theme="dark"] .suggest{background:#2e271b;border-color:#5a4a2e;color:#e7d6b5}
+  [data-theme="dark"] .cand:hover{background:#332a1b}
+  [data-theme="dark"] .statusbar button[data-st=reviewed].on{background:#22301f;border-color:#4d6a47}
+  [data-theme="dark"] .statusbar button[data-st=flagged].on{background:#35221f;border-color:#6a403a}
+  [data-theme="dark"] .statusbar button[data-st=na].on{background:#2e2a23;border-color:#5a5245;color:#c9c0b1}
+  [data-theme="dark"] .statusbar button[data-st=pending].on{background:#2c2433;border-color:#554363;color:#cbb7d9}
+  [data-theme="dark"] .toast{background:#efe7d8;color:#1a1815}
+  [data-theme="dark"] .toast.err{background:#5a2b28;color:#ffd7d2}
+  [data-theme="dark"] .toast.ok{background:#2b4529;color:#d8efd2}
+  [data-theme="dark"] .primary{color:#211a10}
+  [data-theme="dark"] .theme:hover{border-color:#8b7a62}
   @media(max-width:900px){
     .top{gap:8px;padding:0 10px}
     .brand{font-size:16px;white-space:nowrap}
     .brand small{display:none}
     .context{display:none}
     .savepill{font-size:10px;padding:3px 6px;white-space:nowrap}
+    .theme{width:30px;height:30px;min-width:30px;font-size:14px}
     .primary{padding:7px 9px;font-size:12px;white-space:nowrap}
     .primary span{display:none}
     main{grid-template-columns:1fr;height:auto}
@@ -133,6 +176,7 @@
 <header class="top">
   <div class="brand">字苗 · 字条工作台 <small>四栏 · SQLite</small></div>
   <div class="context" id="context">内容模式 · 加载中</div>
+  <button class="theme" id="themeToggle" aria-label="切换深色模式" aria-pressed="false" title="切换深色/浅色">☾</button>
   <div class="savepill" id="savepill">已保存</div>
   <button class="primary" id="topSave">保存并下一条 <span style="font-size:10px;opacity:.8">Ctrl+Enter</span></button>
 </header>
@@ -163,10 +207,13 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
+const params = new URLSearchParams(location.search);
 const state = {
-  rows: [], stats: null, current: null, entry: null, tab: 'gloss',
+  rows: [], stats: null, current: null, entry: null,
+  tab: ['glyph','gloss','words','quotes'].includes(params.get('tab')) ? params.get('tab') : 'gloss',
   filter: 'all', query: '', limit: 100, dirty: false, status: 'missing',
-  saving: false, editWords: [], editQuotes: [], refLoadedFor: null
+  saving: false, editWords: [], editQuotes: [], refLoadedFor: null,
+  wordCandidatesFor: null, wordCandidates: []
 };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +246,8 @@ async function load() {
     const data = await res.json();
     state.rows = data.rows; state.stats = data.stats;
     renderStats(); renderList();
-    const first = filtered()[0];
+    const requested = params.get('char');
+    const first = (requested && state.rows.find((r) => r.char === requested)) || filtered()[0];
     if (first) selectChar(first.char, true);
   } catch (err) {
     $('detail').innerHTML = '<div class="empty">加载失败：' + esc(err.message) + '</div>';
@@ -254,6 +302,7 @@ async function selectChar(ch, force=false) {
     if (!state.tab) state.tab = 'gloss';
     state.status = state.tab === 'glyph' ? entry.glyph.status : entry.statuses[state.tab];
     state.refLoadedFor = null;
+    state.wordCandidatesFor = null;
     setDirty(false);
     renderList(); renderDetail();
   } catch (err) { toast(err.message, 'err'); }
@@ -359,6 +408,9 @@ function renderPanel() {
       '<div class="chips" id="wordChips">' + (state.editWords.length ? state.editWords.map((w, i) =>
         '<span class="chip">' + esc(w) + '<button data-del-word="' + i + '" aria-label="删除">×</button></span>').join('') : '<span class="hint">还没有组词。</span>') + '</div>' +
       '<div class="addrow"><input id="newWord" placeholder="加一个 2–4 字词，含本字"><button id="addWord">添加</button></div>' +
+      '<div class="field" style="margin-top:14px"><div class="label"><b>候选</b><span>10-dicts + jieba 词频 · 仅供参考</span></div>' +
+        '<div class="chips" id="wordCandidates"><span class="hint">加载候选…</span></div>' +
+        '<div class="hint">点候选加入草稿；候选不会自动通过，也不等于审定词表。</div></div>' +
       '<div class="statusbar" id="statusbar">' +
         ['draft','reviewed','flagged','na','pending'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + STATUS_LABEL[x] + '</button>').join('') +
       '</div>' +
@@ -412,7 +464,10 @@ function renderPanel() {
     state.refLoadedFor = null;
     loadRefs(e.char, e.pinyin);
   }
-  if (state.tab === 'words') bindWords();
+  if (state.tab === 'words') {
+    bindWords();
+    loadWordCandidates(e.char);
+  }
   if (state.tab === 'quotes') bindQuotes();
 }
 
@@ -429,6 +484,48 @@ function bindWords() {
     state.editWords.push(w); setDirty(true); renderPanel();
   });
 }
+async function loadWordCandidates(ch) {
+  const box = $('wordCandidates');
+  if (!box) return;
+  if (state.wordCandidatesFor === ch) {
+    renderWordCandidates();
+    return;
+  }
+  box.innerHTML = '<span class="hint">加载候选…</span>';
+  try {
+    const res = await fetch('/api/word-candidates?char=' + encodeURIComponent(ch), {cache:'no-store'});
+    const data = await res.json();
+    if (state.current !== ch) return;
+    state.wordCandidatesFor = ch;
+    state.wordCandidates = data.candidates || [];
+    renderWordCandidates();
+  } catch {
+    if (box) box.innerHTML = '<span class="hint">候选加载失败，可手输。</span>';
+  }
+}
+
+function renderWordCandidates() {
+  const box = $('wordCandidates');
+  if (!box) return;
+  const have = new Set(state.editWords);
+  const list = state.wordCandidates.filter((c) => !have.has(c.word));
+  if (!list.length) {
+    box.innerHTML = '<span class="hint">没有更多候选，可手输。</span>';
+    return;
+  }
+  box.innerHTML = list.slice(0, 16).map((c) =>
+    '<button class="cand" data-cand="' + esc(c.word) + '">' + esc(c.word) +
+    '<small>' + (c.freq ? c.freq : '') + '</small></button>').join('');
+  box.querySelectorAll('[data-cand]').forEach((b) => b.addEventListener('click', () => {
+    if (state.editWords.length >= 4) { toast('最多 4 个组词', 'err'); return; }
+    const w = b.dataset.cand;
+    if (state.editWords.includes(w)) return;
+    state.editWords.push(w);
+    setDirty(true);
+    renderPanel();
+  }));
+}
+
 function bindQuotes() {
   document.querySelectorAll('[data-del-quote]').forEach((b) => b.addEventListener('click', () => {
     state.editQuotes.splice(Number(b.dataset.delQuote), 1); setDirty(true); renderPanel();
@@ -541,6 +638,22 @@ $('more').addEventListener('click', () => { state.limit += 100; renderList(); })
 window.addEventListener('beforeunload', (e) => {
   if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
 });
+function renderThemeButton() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const b = $('themeToggle');
+  if (!b) return;
+  b.textContent = dark ? '☀' : '☾';
+  b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  b.title = dark ? '切换到浅色' : '切换到深色';
+}
+$('themeToggle').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('zimiao-theme', next); } catch {}
+  renderThemeButton();
+});
+renderThemeButton();
 $('topSave').addEventListener('click', () => save(true));
 document.addEventListener('keydown', (e) => {
   const inField = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
