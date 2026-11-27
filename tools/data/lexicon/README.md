@@ -77,6 +77,8 @@ node tools/lexicon-review.mjs
 ```
 
 - 「确认无误」写 `reviewed=1`；「保存改正」只改 `gloss`；「存疑」只记备注、不确认；
+- 参考词典下方会抽 1–3 条「参考建议」，可一键填入草稿；它只是头脑风暴材料，
+  必须改写。直接保存参考原句/建议会被服务端拒绝（按标点归一化比对）；
 - 每次保存直接原子写回 `beyond-level1.tsv`，并在
   `tools/.cache/lexicon/` 留 `.bak-时间戳` 备份；
 - 备注在 `tools/.cache/lexicon/review-notes.json`，不进仓库/包；

@@ -75,6 +75,7 @@
   #gloss{min-height:92px;font-size:16px}
   #note{min-height:54px;font-size:13px;color:#d7d5cd}
   .en{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--muted);font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap}
+  .suggest{background:#2a261c;border:1px solid #4a3f28;border-radius:9px;padding:10px 12px;color:#e8d9b8;font-size:15px;line-height:1.6}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
   .actions button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:9px 14px}
   .actions button:hover{border-color:#555866}
@@ -296,6 +297,18 @@ function renderDetail(r) {
       '<div class="field">' +
         '<div class="label"><span>本地参考词典（仅供核对，不可复制/改写原句）</span><span>' + esc(r.refSource || '无') + '</span></div>' +
         '<div class="en">' + (r.refText ? ('【' + esc(r.refPinyin || '—') + '】\n' + esc(r.refText)) : '本地参考词典没有这个字（可能是扩展区、异体或部件）。') + '</div>' +
+        (r.refSuggestions && r.refSuggestions.length ? (
+          '<div class="field" style="margin-top:10px">' +
+            '<div class="label"><span>参考建议（机器摘录，仅供头脑风暴）</span><span style="color:#d6b36a">必须改写</span></div>' +
+            '<div class="suggest" id="suggest">' + esc(r.refSuggestions[0]) + '</div>' +
+            '<div class="actions" style="margin-top:8px">' +
+              '<button id="fillSuggest">填入草稿 <span class="kbd">F</span></button>' +
+              '<button id="copySuggest">复制建议</button>' +
+              (r.refSuggestions.length > 1 ? '<button id="cycleSuggest">换一条</button>' : '') +
+            '</div>' +
+            '<div class="hint">填入只是放进草稿框，不会保存；直接保存参考原句会被服务端拒绝。请用自己的话重写。</div>' +
+          '</div>'
+        ) : '') +
       '</div>' +
       '<div class="field">' +
         '<div class="label"><span>存疑备注（可选，随「存疑」保存）</span></div>' +
@@ -317,6 +330,25 @@ function renderDetail(r) {
     $('count').textContent = [...gloss.value].length + ' 字';
     $('err').textContent = '';
   });
+  let suggestIndex = 0;
+  const suggestText = () => (r.refSuggestions && r.refSuggestions[suggestIndex]) || '';
+  const fillSuggest = () => {
+    if (!suggestText()) return;
+    const el = $('gloss');
+    el.value = suggestText();
+    el.dispatchEvent(new Event('input'));
+    el.focus();
+    toast('已填入草稿，请改写成自己的话再保存', 'ok');
+  };
+  if ($('fillSuggest')) $('fillSuggest').onclick = fillSuggest;
+  if ($('cycleSuggest')) $('cycleSuggest').onclick = () => {
+    suggestIndex = (suggestIndex + 1) % r.refSuggestions.length;
+    $('suggest').textContent = suggestText();
+  };
+  if ($('copySuggest')) $('copySuggest').onclick = async () => {
+    try { await navigator.clipboard.writeText(suggestText()); toast('参考建议已复制', 'ok'); }
+    catch { toast('复制失败，请手动选中', 'err'); }
+  };
   $('confirm').onclick = () => save(true, false);
   $('save').onclick = () => save(r.reviewed, false);
   $('saveConfirm').onclick = () => save(true, false);
@@ -394,6 +426,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === '1') { e.preventDefault(); save(true, false); }
+  else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); const b = $('fillSuggest'); if (b) b.click(); }
   else if (e.key === '2') { e.preventDefault(); save(getRow(state.current)?.reviewed || false, false); }
   else if (e.key === '3') { e.preventDefault(); save(false, true); }
   else if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); nextRow(); }

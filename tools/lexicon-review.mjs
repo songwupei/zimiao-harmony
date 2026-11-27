@@ -70,6 +70,49 @@ function truncateRef(text, n = 700) {
   return [...s].slice(0, n).join('');
 }
 
+// 从参考释义里抽 1–3 条短建议，只用于头脑风暴；不是发布文案。
+function suggestFromRef(text, char) {
+  const raw = String(text || '').replace(/\r/g, '').replace(/\u3000/g, ' ');
+  const bad = /--|《|》|郑码|U\+|五笔/;
+  const lines = raw.split('\n').map((x) => x.trim()).filter(Boolean).filter((x) => !bad.test(x));
+  const escaped = String(char || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const head = new RegExp('^' + escaped + '\\s*[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüɡńňǹ]*\\s*');
+  const number = /(?:^|[。；\s])(?:[⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑]|[①②③④⑤⑥⑦⑧⑨⑩]|\d+[.、])\s*/;
+  const clean = (s) => {
+    let x = String(s || '')
+      .replace(number, '')
+      .replace(/^[〈<][^〉>]*[〉>]\s*/, '')
+      .replace(/（[^）]*）|\([^)]*\)/g, '')
+      .replace(/[～~].*$/, '')
+      .split('。')[0]
+      .replace(/\s+/g, ' ')
+      .replace(/^[；;，,、\s]+|[；;，,、\s]+$/g, '')
+      .trim();
+    return [...x].slice(0, 34).join('');
+  };
+  const out = [];
+  const push = (x) => {
+    if (x && !/^(如|例|见|又|另见|同[「"])/.test(x) && !out.includes(x)) out.push(x);
+  };
+  // 先找形如「⒈…」「1.…」的义项段
+  for (const line of lines) {
+    const body = line.replace(head, '').trim();
+    if (!number.test(body) && !/^[⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑①②③④⑤⑥⑦⑧⑨⑩]/.test(body)) continue;
+    const parts = body.split(/(?=[⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑①②③④⑤⑥⑦⑧⑨⑩]|(?:^|\s)\d+[.、])/);
+    for (const p of parts) push(clean(p));
+    if (out.length >= 3) break;
+  }
+  if (out.length === 0) {
+    for (const line of lines) {
+      const body = line.replace(head, '').trim();
+      if (!body || /^[（(]|本义|象形|会意|形声|假借/.test(body)) continue;
+      push(clean(body));
+      if (out.length >= 3) break;
+    }
+  }
+  return out.slice(0, 3);
+}
+
 function readWordRef() {
   const map = new Map();
   if (!fs.existsSync(REF_WORD)) {
@@ -82,6 +125,7 @@ function readWordRef() {
       if (x && x.word) {
         map.set(x.word, {
           pinyin: x.pinyin || '',
+          full: String(x.explanation || ''),
           text: truncateRef(x.explanation || ''),
           source: '新华字典数据库（参考，不进包）'
         });
@@ -105,6 +149,7 @@ function readMiniRef() {
       if (x && x['单字']) {
         map.set(x['单字'], {
           pinyin: x['拼音'] || '',
+          full: String(x['解释'] || ''),
           text: truncateRef(x['解释'] || ''),
           source: 'dict_mini（参考，不进包）'
         });
@@ -196,6 +241,8 @@ function compute() {
     r.refPinyin = ref ? ref.pinyin : '';
     r.refText = ref ? ref.text : '';
     r.refSource = ref ? ref.source : '';
+    r.refSuggestions = ref ? suggestFromRef(ref.full, r.char) : [];
+    r.refSuggest = r.refSuggestions[0] || '';
   }
 }
 
@@ -210,7 +257,8 @@ function stats() {
     generic: rows.filter((r) => r.reasons.includes('GENERIC')).length,
     dup: rows.filter((r) => r.reasons.includes('DUP_GLOSS')).length,
     flagged: rows.filter((r) => r.flagged).length,
-    withRef: rows.filter((r) => r.refText).length
+    withRef: rows.filter((r) => r.refText).length,
+    withSuggest: rows.filter((r) => r.refSuggest).length
   };
 }
 
@@ -288,6 +336,14 @@ function validateUpdate(body) {
   const note = String(body.note ?? '').trim();
   if ([...note].length > 500) {
     return { error: '备注最多 500 字' };
+  }
+  // 防止直接使用参考原文（可以看、可以当草稿，但必须改写）
+  if ((row.refSuggestions || []).includes(gloss)) {
+    return { error: '这是参考摘录，请改写成自己的话再保存' };
+  }
+  const normalize = (x) => String(x || '').replace(/[\s，。；、,.;:：!?！？"'“”‘’（）()【】\[\]]/g, '');
+  if ([...gloss].length >= 15 && row.refText && normalize(row.refText).includes(normalize(gloss))) {
+    return { error: '简释直接用了参考原文，请改写成自己的话' };
   }
   return { row, gloss, note };
 }
