@@ -45,6 +45,44 @@
   .savepill.error{color:var(--red);border-color:#d9b3ae;background:#fbebe8}
   .theme{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:8px;width:34px;height:34px;min-width:34px;font-size:16px;line-height:1}
   .theme:hover{color:var(--ink);border-color:#b9a98e}
+  .qa{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:8px;padding:7px 9px;font-size:12px;min-height:34px;white-space:nowrap}
+  .qa:hover{color:var(--ink);border-color:#b9a98e}
+  .qa .mini{display:none}
+  .qa #qaBadge{display:inline-block;min-width:17px;padding:0 4px;border-radius:999px;background:#f0dfc0;color:var(--amber);font-size:10px;font-variant-numeric:tabular-nums}
+  .qa #qaBadge.zero{display:none}
+  .qa-overlay{position:fixed;inset:0;z-index:50;background:rgba(28,20,10,.45);display:flex;justify-content:flex-end}
+  .qa-overlay[hidden]{display:none}
+  .qa-panel{width:min(820px,96vw);height:100%;background:var(--paper);border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(40,28,12,.18);display:flex;flex-direction:column;padding:16px 18px;min-height:0}
+  .qa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .qa-head h2{font-family:var(--serif);font-size:20px;margin:0}
+  .qa-close{border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:6px 10px;min-height:32px;color:var(--muted)}
+  .qa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+  .qa-stat{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 9px}
+  .qa-stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .qa-stat span{font-size:11px;color:var(--muted)}
+  .qa-stat.high b{color:var(--red)}
+  .qa-filters{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+  .qa-filters select{width:auto;min-width:110px}
+  .qa-list{overflow:auto;flex:1;min-height:0;border-top:1px solid var(--line);padding-top:8px}
+  .risk-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line2)}
+  .risk-row .rc{font-family:var(--serif);font-size:26px;min-width:30px;line-height:1.1;background:transparent;border:0;color:var(--ink);padding:0;cursor:pointer}
+  .risk-row .rc:hover{color:var(--gold)}
+  .risk-main{flex:1;min-width:0}
+  .risk-title{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
+  .risk-reason{font-weight:700}
+  .risk-meta{font-size:11px;color:var(--muted);margin-top:2px}
+  .risk-actions{display:flex;gap:4px;align-items:center;flex-shrink:0}
+  .risk-actions button{border:1px solid var(--line);background:var(--surface2);border-radius:6px;padding:4px 7px;font-size:11px;color:var(--gold)}
+  .risk-actions button:disabled{opacity:.45;color:var(--muted);cursor:default}
+  .sev{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line)}
+  .sev.high{color:var(--red);border-color:#d9b3ae;background:#fbebe8}
+  .sev.medium{color:var(--amber);border-color:#d9bf95;background:#fbf1dd}
+  .risk-signed{font-size:10px;color:var(--green)}
+  .qa-foot{padding:8px 0 0}
+  [data-theme="dark"] .qa #qaBadge{background:#332a1b;color:var(--amber)}
+  [data-theme="dark"] .sev.high{background:#35221f;border-color:#6a403a}
+  [data-theme="dark"] .sev.medium{background:#332a1b;border-color:#6b5838}
+  [data-theme="dark"] .qa-panel{box-shadow:-14px 0 40px rgba(0,0,0,.4)}
   .primary{background:var(--gold);border:1px solid var(--gold);color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;min-height:36px}
   .primary:hover{background:#966a29}
   .primary:disabled{opacity:.5;cursor:not-allowed}
@@ -164,6 +202,11 @@
     .context{display:none}
     .savepill{font-size:10px;padding:3px 6px;white-space:nowrap}
     .theme{width:30px;height:30px;min-width:30px;font-size:14px}
+    .qa{padding:6px 7px;font-size:11px;min-height:30px}
+    .qa .lbl{display:none}
+    .qa .mini{display:inline}
+    .qa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .qa-panel{width:100%;padding:12px}
     .primary{padding:7px 9px;font-size:12px;white-space:nowrap}
     .primary span{display:none}
     main{grid-template-columns:1fr;height:auto}
@@ -179,6 +222,7 @@
   <div class="brand">字苗 · 字条工作台 <small>四栏 · SQLite</small></div>
   <div class="context" id="context">内容模式 · 加载中</div>
   <button class="theme" id="themeToggle" aria-label="切换深色模式" aria-pressed="false" title="切换深色/浅色">☾</button>
+  <button class="qa" id="qaBtn" aria-label="打开质检风险"><span class="lbl">质检</span><span class="mini">检</span> <span id="qaBadge">0</span></button>
   <div class="savepill" id="savepill">已保存</div>
   <button class="primary" id="topSave">保存并下一条 <span style="font-size:10px;opacity:.8">Ctrl+Enter</span></button>
 </header>
@@ -207,6 +251,34 @@
     <div class="empty">左侧选一个字开始；或从「缺意思 / 缺组词 / 缺名句」进入。</div>
   </section>
 </main>
+<div class="qa-overlay" id="qaOverlay" hidden>
+  <section class="qa-panel" role="dialog" aria-modal="true" aria-label="质检风险">
+    <div class="qa-head">
+      <div><h2>质检 · 风险</h2><div class="hint" id="qaVersion">v1.5.0 → v1.5.1</div></div>
+      <button id="qaClose" class="qa-close">关闭</button>
+    </div>
+    <div class="qa-summary" id="qaSummary"></div>
+    <div class="qa-filters">
+      <select id="riskSeverity" aria-label="严重度">
+        <option value="">全部严重度</option>
+        <option value="high" selected>高风险</option>
+        <option value="medium">中风险</option>
+      </select>
+      <select id="riskField" aria-label="字段">
+        <option value="">全部字段</option>
+        <option value="gloss">意思</option>
+        <option value="glyph">字形</option>
+      </select>
+      <select id="riskStatus" aria-label="状态">
+        <option value="open" selected>待签</option>
+        <option value="acknowledged">已签</option>
+        <option value="all">全部</option>
+      </select>
+    </div>
+    <div class="qa-list" id="qaList"><div class="hint">加载中…</div></div>
+    <div class="hint qa-foot">高风险可带风险发布，但必须逐条签字；签字只记录已知风险，不修改数据状态。</div>
+  </section>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 const params = new URLSearchParams(location.search);
@@ -222,6 +294,14 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUS_LABEL = {missing:'缺',draft:'草',reviewed:'审',flagged:'疑',na:'N/A',pending:'待考'};
 const GLYPH_LABEL = {auto:'自动',reviewed:'已核',flagged:'存疑'};
+const RISK_LABEL = {
+  NO_SOURCE:'无来源/占位', TRAD_CLAIM:'简释称繁体/异体', GENERIC:'泛化释义',
+  DUP_GLOSS:'重复简释', REGION_CLASS:'两岸分类不同', REGION_GLYPH:'两岸字形不同',
+  TW_ONLY:'台湾 only', TRAD_VARIANT:'繁异关系', REGION_PARTIAL:'部分对应',
+  CN_ONLY:'大陆 only'
+};
+const FIELD_LABEL = {gloss:'意思', glyph:'字形'};
+let qaOpen = false;
 
 function toast(msg, kind='') {
   const el = $('toast'); el.textContent = msg; el.className = 'toast show ' + kind;
@@ -261,7 +341,112 @@ function renderStats() {
   const f = s.fields || {};
   const n = (x) => (x && x.reviewed) || 0;
   $('context').textContent = `内容模式 · 已审意思 ${n(f.gloss)} · 组词 ${n(f.words)} · 名句 ${n(f.quotes)} · 三栏全审 ${s.contentReviewed || 0} / ${s.total || 0} · N/A ${s.na || 0} · 待考 ${s.pending || 0}`;
+  const high = (s.risks && s.risks.highOpen) || 0;
+  const badge = $('qaBadge');
+  if (badge) {
+    badge.textContent = high;
+    badge.className = high ? '' : 'zero';
+  }
 }
+function openQa() {
+  qaOpen = true;
+  $('qaOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+  loadRisks();
+}
+function closeQa() {
+  qaOpen = false;
+  $('qaOverlay').hidden = true;
+  document.body.style.overflow = '';
+}
+
+async function loadRisks() {
+  const sev = $('riskSeverity').value;
+  const field = $('riskField').value;
+  const status = $('riskStatus').value;
+  const q = new URLSearchParams({limit:'500'});
+  if (sev) q.set('severity', sev);
+  if (field) q.set('field', field);
+  if (status) q.set('status', status);
+  $('qaList').innerHTML = '<div class="hint">加载中…</div>';
+  try {
+    const res = await fetch('/api/risks?' + q.toString(), {cache:'no-store'});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '加载失败');
+    renderQaSummary(data.summary);
+    renderRisks(data.risks || []);
+    if (state.stats) state.stats.risks = data.summary;
+    renderStats();
+  } catch (err) {
+    $('qaList').innerHTML = '<div class="hint">' + esc(err.message) + '</div>';
+  }
+}
+
+function renderQaSummary(sum) {
+  if (!sum) return;
+  $('qaVersion').textContent = `${sum.version || 'v1.5.0'} → v1.5.1 · 共 ${sum.open + sum.acknowledged} 条`;
+  $('qaSummary').innerHTML =
+    '<div class="qa-stat high"><b>' + esc(sum.highOpen) + '</b><span>高风险待签</span></div>' +
+    '<div class="qa-stat"><b>' + esc(sum.mediumOpen) + '</b><span>中风险待签</span></div>' +
+    '<div class="qa-stat"><b>' + esc(sum.acknowledged) + '</b><span>已签字</span></div>' +
+    '<div class="qa-stat"><b>' + esc(sum.open + sum.acknowledged) + '</b><span>风险总数</span></div>';
+}
+
+function renderRisks(risks) {
+  if (!risks.length) {
+    $('qaList').innerHTML = '<div class="hint">没有符合条件的风险。</div>';
+    return;
+  }
+  $('qaList').innerHTML = risks.map((r) => {
+    const ack = r.status === 'acknowledged';
+    return '<div class="risk-row">' +
+      '<button class="rc" data-open-char="' + esc(r.char) + '" title="打开字条">' + esc(r.char) + '</button>' +
+      '<div class="risk-main">' +
+        '<div class="risk-title">' +
+          '<span class="sev ' + esc(r.severity) + '">' + (r.severity === 'high' ? '高' : '中') + '</span>' +
+          '<span class="tag">' + esc(FIELD_LABEL[r.field] || r.field) + '</span>' +
+          '<span class="risk-reason">' + esc(RISK_LABEL[r.reason] || r.reason) + '</span>' +
+          (ack ? '<span class="risk-signed">已签 · ' + esc(r.signed_off_by) + '</span>' : '') +
+        '</div>' +
+        '<div class="risk-meta">' + esc(r.pinyin || '—') + ' · ' + esc(r.opened_version) +
+          ' → ' + esc(r.target_version) + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
+      '</div>' +
+      '<div class="risk-actions">' +
+        '<button data-open-char="' + esc(r.char) + '">字条</button>' +
+        (ack ? '<button disabled>已签</button>' : '<button data-sign="' + r.id + '">签字</button>') +
+      '</div></div>';
+  }).join('');
+  $('qaList').querySelectorAll('[data-open-char]').forEach((b) => b.addEventListener('click', () => {
+    const ch = b.dataset.openChar;
+    closeQa();
+    state.tab = 'gloss';
+    selectChar(ch, true);
+  }));
+  $('qaList').querySelectorAll('[data-sign]').forEach((b) => b.addEventListener('click', async () => {
+    const id = Number(b.dataset.sign);
+    let who = '';
+    try { who = localStorage.getItem('zimiao-reviewer') || ''; } catch {}
+    who = (prompt('签字人（姓名/代号）', who) || '').trim();
+    if (!who) return;
+    try { localStorage.setItem('zimiao-reviewer', who); } catch {}
+    const note = (prompt('签字备注（可空）', '') || '').trim();
+    b.disabled = true;
+    try {
+      const res = await fetch('/api/risk/signoff', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({id, signed_off_by: who, note})
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '签字失败');
+      toast('已签风险 #' + id, 'ok');
+      await loadRisks();
+    } catch (err) {
+      b.disabled = false;
+      toast(err.message, 'err');
+    }
+  }));
+}
+
 function filtered() {
   const q = state.query.trim().toLowerCase();
   return state.rows.filter((r) => {
@@ -721,8 +906,15 @@ $('themeToggle').addEventListener('click', () => {
   renderThemeButton();
 });
 renderThemeButton();
+$('qaBtn').addEventListener('click', openQa);
+$('qaClose').addEventListener('click', closeQa);
+$('qaOverlay').addEventListener('click', (e) => { if (e.target === $('qaOverlay')) closeQa(); });
+$('riskSeverity').addEventListener('change', loadRisks);
+$('riskField').addEventListener('change', loadRisks);
+$('riskStatus').addEventListener('change', loadRisks);
 $('topSave').addEventListener('click', () => save(true));
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && qaOpen) { e.preventDefault(); closeQa(); return; }
   const inField = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); save(true); return; }
   if (inField) return;
@@ -731,7 +923,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '3') switchTab('words');
   if (e.key === '4') switchTab('quotes');
 });
-load();
+load().then(() => {
+  if (params.get('qa') === '1') openQa();
+});
 </script>
 </body>
 </html>

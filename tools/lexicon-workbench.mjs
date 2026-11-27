@@ -416,8 +416,62 @@ function stats() {
     total: allRows.length,
     contentReviewed,
     fields, glyph, na, pending,
+    risks: riskSummary(),
     version: VERSION
   };
+}
+
+function riskSummary() {
+  const out = {
+    open: 0, acknowledged: 0, highOpen: 0, mediumOpen: 0,
+    byField: {}, byReason: {}, version: VERSION
+  };
+  for (const r of db.prepare(
+    'SELECT severity,status,field,reason,COUNT(*) n FROM risk WHERE opened_version=? ' +
+    'GROUP BY severity,status,field,reason'
+  ).all(VERSION)) {
+    if (r.status === 'acknowledged') out.acknowledged += r.n;
+    else {
+      out.open += r.n;
+      if (r.severity === 'high') out.highOpen += r.n;
+      if (r.severity === 'medium') out.mediumOpen += r.n;
+    }
+    out.byField[r.field] = (out.byField[r.field] || 0) + r.n;
+    out.byReason[r.reason] = (out.byReason[r.reason] || 0) + r.n;
+  }
+  return out;
+}
+
+function riskList(status, severity, field, limit) {
+  let sql = 'SELECT r.id,r.char,e.pinyin,r.field,r.reason,r.severity,r.status,' +
+    'r.opened_version,r.target_version,r.note,r.signed_off_by,r.updated_at ' +
+    'FROM risk r LEFT JOIN entry e ON e.char=r.char WHERE r.opened_version=?';
+  const args = [VERSION];
+  if (status && status !== 'all') { sql += ' AND r.status=?'; args.push(status); }
+  if (severity) { sql += ' AND r.severity=?'; args.push(severity); }
+  if (field) { sql += ' AND r.field=?'; args.push(field); }
+  sql += " ORDER BY CASE r.severity WHEN 'high' THEN 0 ELSE 1 END, r.id DESC LIMIT ?";
+  args.push(Math.min(1000, Math.max(1, Number(limit) || 500)));
+  return db.prepare(sql).all(...args);
+}
+
+function signOffRisk(body) {
+  const id = Number(body.id);
+  const who = String(body.signed_off_by || '').trim();
+  const note = String(body.note || '').trim().slice(0, 500);
+  if (!Number.isInteger(id) || id <= 0) throw new Error('risk id 不合法');
+  if (!who) throw new Error('签字人不能为空');
+  const row = db.prepare('SELECT * FROM risk WHERE id=?').get(id);
+  if (!row) throw new Error('风险记录不存在');
+  if (row.status === 'acknowledged' && row.signed_off_by === who) {
+    return { id, already: true };
+  }
+  db.prepare('UPDATE risk SET status=?,signed_off_by=?,note=?,updated_at=? WHERE id=?')
+    .run('acknowledged', who, note || row.note, nowIso(), id);
+  audit(row.char, row.field, 'risk-signoff',
+    { status: row.status, signed_off_by: row.signed_off_by },
+    { status: 'acknowledged', signed_off_by: who, note: note || row.note });
+  return { id, already: false };
 }
 
 function refresh() {
@@ -594,6 +648,30 @@ const server = http.createServer(async (req, res) => {
       const entry = db.prepare('SELECT tghz FROM entry WHERE char=?').get(ch);
       const candidates = wordCandidates(ch);
       json(res, 200, { candidates, target: wordTarget(entry ? entry.tghz : '0', candidates) });
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/risks') {
+      const status = url.searchParams.get('status') || 'open';
+      const severity = url.searchParams.get('severity') || '';
+      const field = url.searchParams.get('field') || '';
+      const limit = url.searchParams.get('limit') || '500';
+      json(res, 200, {
+        risks: riskList(status, severity, field, limit),
+        summary: riskSummary(),
+        version: VERSION
+      });
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/risk/signoff') {
+      const raw = await readBody(req);
+      let body;
+      try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'JSON 解析失败' }); }
+      try {
+        const out = signOffRisk(body);
+        json(res, 200, { ok: true, ...out, summary: riskSummary() });
+      } catch (err) {
+        json(res, 400, { error: err.message });
+      }
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/update') {
