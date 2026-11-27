@@ -422,6 +422,18 @@ function saveField(body) {
   if (status === 'na' && !NA_REASONS.has(naReason)) throw new Error('N/A 必须选理由');
   if (status === 'pending' && !pendingReason) throw new Error('待考必须写原因');
 
+  let finalStatus = status;
+  if (field === 'gloss') {
+    const t = String(body.text || '').trim();
+    if (t && finalStatus === 'missing') finalStatus = 'draft';
+  } else if (field === 'words') {
+    const w = Array.isArray(body.words) ? body.words.filter(Boolean) : [];
+    if (w.length && finalStatus === 'missing') finalStatus = 'draft';
+  } else if (field === 'quotes') {
+    const q = Array.isArray(body.quotes) ? body.quotes : [];
+    if (q.length && finalStatus === 'missing') finalStatus = 'draft';
+  }
+
   const tx = db.prepare('BEGIN');
   tx.run();
   try {
@@ -438,8 +450,8 @@ function saveField(body) {
       }
       db.prepare('UPDATE gloss SET text=?,note=? WHERE char=?').run(text, note, ch);
       db.prepare('UPDATE field_status SET status=?,na_reason=?,pending_reason=?,note=?,updated_at=? WHERE char=? AND field=?')
-        .run(status, naReason, pendingReason, note, nowIso(), ch, field);
-      audit(ch, field, 'gloss', old.gloss, { text, status, naReason, pendingReason });
+        .run(finalStatus, naReason, pendingReason, note, nowIso(), ch, field);
+      audit(ch, field, 'gloss', old.gloss, { text, status: finalStatus, naReason, pendingReason });
     } else if (field === 'words') {
       const words = Array.isArray(body.words) ? body.words.map((x) => String(x).trim()).filter(Boolean) : [];
       if (words.length > 4) throw new Error('组词最多 4 个');
@@ -453,7 +465,7 @@ function saveField(body) {
       const ins = db.prepare('INSERT INTO word(char,word,rank,source,risk,note) VALUES (?,?,?,?,?,\'\')');
       words.forEach((w, i) => ins.run(ch, w, i, 'manual', ''));
       db.prepare('UPDATE field_status SET status=?,na_reason=?,pending_reason=?,note=?,updated_at=? WHERE char=? AND field=?')
-        .run(status, naReason, pendingReason, note, nowIso(), ch, field);
+        .run(finalStatus, naReason, pendingReason, note, nowIso(), ch, field);
       audit(ch, field, 'words', old.words.map((x) => x.word), words);
     } else {
       const quotes = Array.isArray(body.quotes) ? body.quotes : [];
@@ -475,7 +487,7 @@ function saveField(body) {
           String(q.tag || '').trim(), 'manual');
       }
       db.prepare('UPDATE field_status SET status=?,na_reason=?,pending_reason=?,note=?,updated_at=? WHERE char=? AND field=?')
-        .run(status, naReason, pendingReason, note, nowIso(), ch, field);
+        .run(finalStatus, naReason, pendingReason, note, nowIso(), ch, field);
       audit(ch, field, 'quotes', old.quotes, quotes);
     }
     db.prepare('COMMIT').run();

@@ -466,6 +466,7 @@ function renderPanel() {
     glossEl.addEventListener('input', () => {
       $('count').textContent = [...glossEl.value].length + ' 字';
       $('err').textContent = '';
+      if (state.status === 'missing' && glossEl.value.trim()) state.status = 'draft';
       setDirty(true);
     });
     state.refLoadedFor = null;
@@ -491,7 +492,9 @@ function bindWords() {
     if ([...w].length < 2 || [...w].length > 4) { toast('组词要 2–4 字', 'err'); return; }
     if (!w.includes(state.entry.char)) { toast('组词要含本字', 'err'); return; }
     if (state.editWords.includes(w)) { toast('重复组词', 'err'); return; }
-    state.editWords.push(w); setDirty(true); renderPanel();
+    state.editWords.push(w);
+    if (state.status === 'missing') state.status = 'draft';
+    setDirty(true); renderPanel();
   });
 }
 async function loadWordCandidates(ch) {
@@ -531,6 +534,7 @@ function renderWordCandidates() {
     const w = b.dataset.cand;
     if (state.editWords.includes(w)) return;
     state.editWords.push(w);
+    if (state.status === 'missing') state.status = 'draft';
     setDirty(true);
     renderPanel();
   }));
@@ -546,6 +550,7 @@ function bindQuotes() {
     if (state.editQuotes.length >= 2) { toast('最多 2 句', 'err'); return; }
     state.editQuotes.push({text, title:$('qTitle').value.trim(), author:$('qAuthor').value.trim(),
       dynasty:$('qDynasty').value.trim(), tag:$('qTag').checked ? '必学' : ''});
+    if (state.status === 'missing') state.status = 'draft';
     setDirty(true); renderPanel();
   });
 }
@@ -619,6 +624,7 @@ function renderQuoteCandidates() {
       text: q.text, title: q.title, author: q.author, dynasty: q.dynasty,
       tag: q.mustLearn ? '必学' : ''
     });
+    if (state.status === 'missing') state.status = 'draft';
     setDirty(true);
     renderPanel();
   }));
