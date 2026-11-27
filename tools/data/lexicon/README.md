@@ -112,10 +112,19 @@ node tools/seed-risks.mjs   # 幂等写入，同 char/field/reason 不重复
   `GENERIC`（泛化释义，中）、`DUP_GLOSS`（重复简释，中）；
 - 字形：`REGION_CLASS` / `REGION_GLYPH` / `TW_ONLY`（高）、
   `TRAD_VARIANT` / `REGION_PARTIAL` / `CN_ONLY`（中）；
-- `reviewed` 或 `N/A` **不会自动关闭风险**；高风险可带风险发布，但必须在
-  质检面板逐条签字（`status=acknowledged`、`signed_off_by`、`note`）；
+- `reviewed` 或 `N/A` **不会自动关闭风险**；高风险可带风险发布，签字可逐条
+  或版本级（`release_signoff` 表，绑定 HAP/app/APK 哈希）；
 - 签字只记录已知风险，不修改内容/字形的审校状态；
 - 目标版本 `v1.4.4`，后续可按版本重新开风险。
+
+### 1.4.3 版本签字
+
+- 签字人：`songwupei`；时间：2026-11-27；
+- 范围：内容高风险 322、draft 6,072、中风险 454；字形高风险 535 按
+  「字形 auto 可接受」政策纳入；
+- 绑定：HAP `4a800454…` / app `1c7689d…` / APK `5da88634…`；
+- 逐条风险仍为 `open`，留给 1.4.4；
+- 完整文件：`releases/1.4.3/RELEASE-SIGNOFF.md`、`.json`。
 
 ## 导出 App JSON（P1）
 

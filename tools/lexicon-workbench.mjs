@@ -417,8 +417,21 @@ function stats() {
     contentReviewed,
     fields, glyph, na, pending,
     risks: riskSummary(),
+    signoff: latestSignoff(),
     version: VERSION
   };
+}
+
+function latestSignoff() {
+  try {
+    return db.prepare(
+      'SELECT version,signed_off_by,signed_at,note,high_content,high_glyph,' +
+      'medium_open,drafts,hap_sha256,app_sha256,apk_sha256,build_commit ' +
+      'FROM release_signoff ORDER BY signed_at DESC LIMIT 1'
+    ).get() || null;
+  } catch {
+    return null;
+  }
 }
 
 function riskSummary() {
@@ -648,6 +661,10 @@ const server = http.createServer(async (req, res) => {
       const entry = db.prepare('SELECT tghz FROM entry WHERE char=?').get(ch);
       const candidates = wordCandidates(ch);
       json(res, 200, { candidates, target: wordTarget(entry ? entry.tghz : '0', candidates) });
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/release-signoff') {
+      json(res, 200, { signoff: latestSignoff() });
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/risks') {

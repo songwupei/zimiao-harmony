@@ -56,6 +56,8 @@
   .qa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .qa-head h2{font-family:var(--serif);font-size:20px;margin:0}
   .qa-close{border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:6px 10px;min-height:32px;color:var(--muted)}
+  .qa-signoff{margin-top:6px;font-size:11px;color:var(--green);background:#eef4ea;border:1px solid #c9dcc2;border-radius:6px;padding:4px 7px;display:inline-block}
+  .qa-signoff.unsigned{color:var(--amber);background:#fbf1dd;border-color:#d9bf95}
   .qa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 10px}
   .qa-stat{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 9px}
   .qa-stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
@@ -83,6 +85,8 @@
   [data-theme="dark"] .sev.high{background:#35221f;border-color:#6a403a}
   [data-theme="dark"] .sev.medium{background:#332a1b;border-color:#6b5838}
   [data-theme="dark"] .qa-panel{box-shadow:-14px 0 40px rgba(0,0,0,.4)}
+  [data-theme="dark"] .qa-signoff{background:#22301f;border-color:#4d6a47}
+  [data-theme="dark"] .qa-signoff.unsigned{background:#332a1b;border-color:#6b5838}
   .primary{background:var(--gold);border:1px solid var(--gold);color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;min-height:36px}
   .primary:hover{background:#966a29}
   .primary:disabled{opacity:.5;cursor:not-allowed}
@@ -254,7 +258,8 @@
 <div class="qa-overlay" id="qaOverlay" hidden>
   <section class="qa-panel" role="dialog" aria-modal="true" aria-label="质检风险">
     <div class="qa-head">
-      <div><h2>质检 · 风险</h2><div class="hint" id="qaVersion">v1.4.3 → v1.4.4</div></div>
+      <div><h2>质检 · 风险</h2><div class="hint" id="qaVersion">v1.4.3 → v1.4.4</div>
+        <div class="qa-signoff" id="qaSignoff">版本未签</div></div>
       <button id="qaClose" class="qa-close">关闭</button>
     </div>
     <div class="qa-summary" id="qaSummary"></div>
@@ -346,6 +351,18 @@ function renderStats() {
   if (badge) {
     badge.textContent = high;
     badge.className = high ? '' : 'zero';
+  }
+  const sg = s.signoff;
+  const sgEl = $('qaSignoff');
+  if (sgEl) {
+    if (sg && sg.version === '1.4.3') {
+      sgEl.className = 'qa-signoff';
+      sgEl.textContent = `1.4.3 已签 · ${sg.signed_off_by} · ${String(sg.signed_at).slice(0, 10)} · ` +
+        `内容高 ${sg.high_content} / 字形高 ${sg.high_glyph} / draft ${sg.drafts}`;
+    } else {
+      sgEl.className = 'qa-signoff unsigned';
+      sgEl.textContent = '版本未签';
+    }
   }
 }
 function openQa() {

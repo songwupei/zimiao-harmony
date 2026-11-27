@@ -196,6 +196,20 @@ CREATE TABLE audit (
   new_value TEXT NOT NULL DEFAULT '',
   at TEXT NOT NULL
 );
+CREATE TABLE release_signoff (
+  version TEXT PRIMARY KEY,
+  signed_off_by TEXT NOT NULL,
+  signed_at TEXT NOT NULL,
+  note TEXT NOT NULL,
+  high_content INTEGER NOT NULL DEFAULT 0,
+  high_glyph INTEGER NOT NULL DEFAULT 0,
+  medium_open INTEGER NOT NULL DEFAULT 0,
+  drafts INTEGER NOT NULL DEFAULT 0,
+  hap_sha256 TEXT NOT NULL DEFAULT '',
+  app_sha256 TEXT NOT NULL DEFAULT '',
+  apk_sha256 TEXT NOT NULL DEFAULT '',
+  build_commit TEXT NOT NULL DEFAULT ''
+);
 CREATE INDEX idx_field_status ON field_status(field, status);
 CREATE INDEX idx_word_char ON word(char);
 CREATE INDEX idx_quote_char ON quote(char);

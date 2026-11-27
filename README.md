@@ -26,6 +26,37 @@
 繁/正/异/台和「规范字 / 繁体 / 异体 / 台湾异体」筛选。列表有浏览 / 笔画 /
 部首三种模式；滚动时导航栏「字苗」收起，回顶恢复。字形标准只存本机。
 
+## 1.4.3 发布签字（2026-11-27）
+
+1.4.3 是字义数据版：**9,574 字全量简释**、名句 **1,285 字 / 2,062 句**，
+新增「鼙」「鼗」等字的组词与名句；UI、权限、网络行为不变。发布产物在
+`../releases/1.4.3/`。
+
+版本级签字已记录（签字人 `songwupei`）：
+
+> 我接受 1.4.3 当前包：6,072 条 draft 简释、322 条内容高风险，
+> 允许带风险发布；后续 1.4.4 继续修。
+
+签字范围与处置：
+
+- 内容高风险 322 条、draft 简释 6,072 条：接受带风险发布；
+- 中风险 454 条：作为已知问题带入发布；
+- 字形高风险 535 条：按既有「字形 auto 可接受」政策纳入本次发布，
+  不逐条签字，风险记录保留；
+- 没有把 draft 改成 `reviewed`，也没有把风险改成已修复；
+- 风险目标版本 1.4.4，后续继续处理。
+
+绑定产物：
+
+| 产物 | SHA256 |
+|---|---|
+| `字苗-1.4.3.hap` | `4a8004543ead3502905d85c2f788c3b0df91c4af3e7ec229a703acb1be88f8f1` |
+| `字苗-1.4.3.app` | `1c7689d2c871a6bd27055431caecccf10c245972c63504132906670b26676542` |
+| `android/字苗-1.4.3.android.apk` | `5da886349917192db5b0bdf7427595d9cfa740fa6714db8cb458f909f94557f9` |
+
+完整签字文件：`../releases/1.4.3/RELEASE-SIGNOFF.md`、`RELEASE-SIGNOFF.json`。
+重新打包后必须重新签字。
+
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
   展开态按窗口尺寸走响应式布局）
@@ -46,7 +77,7 @@ entry/src/main/ets/
 │   ├── utils/PathParser.ets            # SVG path（M/L/Q/C/Z）→ Path2D；中线采样
 │   ├── utils/StrokeScorer.ets          # 练习评分 v2：结构硬门（端点/覆盖/涂画/方向）+ 软分
 │   ├── utils/StrokeDataLoader.ets      # 分档字表 + rawfile 分片加载 + LRU 缓存
-│   ├── utils/LexiconLoader.ets         # 一级字简释/组词（读 rawfile/lexicon）
+│   ├── utils/LexiconLoader.ets         # 全量简释/组词（优先 all.json，回退 level1）
 │   ├── utils/VariantLoader.ets         # 简繁对照（读 rawfile/strokes/variants.json）
 │   ├── utils/DictSettings.ets          # 字库范围开关（preferences 持久化）
 │   ├── utils/ThemeSettings.ets         # 主题三档（preferences + setColorMode）
@@ -85,7 +116,8 @@ entry/src/main/resources/rawfile/
 ├── strokes/index.json                  # 管线中间产物：9574 字 + 笔画数（extract-dict 输入）
 ├── strokes/meta.json                   # 管线中间产物：拼音 + GF0012 部首（同上）
 ├── strokes/b<hex>.json                 # 按 64 码点分桶的笔画数据（9574 字）
-├── lexicon/level1.json                 # 一级字简释/组词（目标 3,500 条；draft=true 不进发布包）
+├── lexicon/all.json                    # 全量简释/组词（生成物；1.4.3 起优先加载）
+├── lexicon/level1.json                 # 一级字简释/组词（回退数据）
 └── licenses/                           # Arphic / Unicode / LGPL 许可 + 数据改动说明
 tools/
 ├── data/lexicon/                       # 简释/组词 TSV（说明与样例见该目录 README）
