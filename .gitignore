@@ -28,3 +28,9 @@ entry/src/main/resources/rawfile/lexicon/all.json
 tools/data/lexicon/lexicon.db-wal
 tools/data/lexicon/lexicon.db-shm
 tools/data/lexicon/lexicon.db-journal
+
+# 诗词候选库的备份与 WAL
+tools/data/lexicon/poem-candidates.db.bak-*
+tools/data/lexicon/poem-candidates.db-wal
+tools/data/lexicon/poem-candidates.db-shm
+tools/data/lexicon/lexicon.db.bak-*

@@ -24,6 +24,8 @@ const TRADITIONAL = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes/tr
 const REF = path.join(ROOT, 'tools/.cache/lexicon/beyond-level1-reference.tsv');
 const DICTS_DB = process.env.LEXICON_DICTS_DB
   || '/home/songwp/NutstoreFiles/Knowledge/HANZI/10-dicts/02-db/dicts.db';
+const POEMS_DB = process.env.LEXICON_POEMS_DB
+  || path.join(ROOT, 'tools/data/lexicon/poem-candidates.db');
 const PORT = Number(process.env.PORT || 8787);
 const VERSION = 'v1.5.0';
 const MIN_GLOSS = 10;
@@ -142,6 +144,9 @@ function readUnihan() {
 const unihan = readUnihan();
 
 let dictsDb = null;
+let poemDb = null;
+let poemStmt = null;
+const poemCache = new Map();
 let dictStmt = null;
 let candStmt = null;
 const dictCache = new Map();
@@ -171,6 +176,37 @@ if (fs.existsSync(DICTS_DB)) {
   } catch (err) {
     console.log(`10-dicts 打开失败：${err.message}`);
   }
+}
+
+if (fs.existsSync(POEMS_DB)) {
+  try {
+    poemDb = new DatabaseSync(POEMS_DB, { readOnly: true });
+    poemStmt = poemDb.prepare(
+      'SELECT text,title,author,dynasty,poem_id,source,rank FROM candidate ' +
+      'WHERE char = ? ORDER BY rank LIMIT 20'
+    );
+    console.log(`公版名句：${POEMS_DB}`);
+  } catch (err) {
+    console.log(`公版名句库打开失败：${err.message}`);
+    poemDb = null;
+  }
+}
+
+function quoteCandidates(ch) {
+  if (!poemDb || !poemStmt) return [];
+  if (poemCache.has(ch)) return poemCache.get(ch);
+  const existing = new Set();
+  for (const q of quoteStmt.all(ch)) existing.add(q.text);
+  const out = [];
+  for (const r of poemStmt.all(ch)) {
+    out.push({
+      text: r.text, title: r.title, author: r.author, dynasty: r.dynasty,
+      poemId: r.poem_id, source: r.source,
+      mustLearn: existing.has(r.text)
+    });
+  }
+  poemCache.set(ch, out);
+  return out;
 }
 
 function normalizePy(x) {
@@ -506,6 +542,12 @@ const server = http.createServer(async (req, res) => {
       const ch = url.searchParams.get('char') || '';
       const py = url.searchParams.get('pinyin') || '';
       json(res, 200, dictRefs(ch, py));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/quote-candidates') {
+      const ch = url.searchParams.get('char') || '';
+      if ([...ch].length !== 1) return json(res, 400, { error: 'char 必须是单个字' });
+      json(res, 200, { candidates: quoteCandidates(ch) });
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/word-candidates') {

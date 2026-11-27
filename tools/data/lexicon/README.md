@@ -78,7 +78,26 @@ node tools/lexicon-workbench.mjs
 ```
 
 四栏、四灯、N/A/待考、10-dicts 多源参考、参考建议都在里面；支持暖纸/深色
-主题（右上角切换，`localStorage` 记住）；组词 tab 有 10-dicts + jieba 词频候选。
+主题（右上角切换，`localStorage` 记住）；组词 tab 有 10-dicts + jieba 词频候选；
+名句 tab 有公版诗词候选。
+
+### 公版名句候选
+
+```bash
+node tools/build-poem-candidates.mjs --check
+node tools/build-poem-candidates.mjs
+```
+
+- 源：`/home/songwp/NutstoreFiles/8-MyData/Poems/canonical/poems.jsonl`
+  （chinese-poetry，MIT；78,768 首公版诗词）；
+- 输出：`tools/data/lexicon/poem-candidates.db`（每字最多 12 句）；
+- 覆盖：6,097 / 9,574 字，62,528 条；
+- 排序：唐诗三百首/宋词三百首/水墨唐诗 + 课本句 + 名家 + 搜索知名度 + 句长；
+- 课本句仍只从 `poem-lines.json` 迁移，`tag=必学`；候选默认 `tag=''`，
+  只有和已选课本句完全相同的才在 UI 标「必学」；
+- 候选只供编辑选，不自动进 `quote` 表；诗文本身公版，但 `chinese-poetry`
+  的整理/知名度数据仅作排序参考。
+
 `lexicon-review.mjs` 是旧的 TSV 单栏审核工具，已不推荐使用。
 
 > 注意：DB 是主数据后，不要再通过旧工具改 `beyond-level1.tsv`；旧 TSV 只作

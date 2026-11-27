@@ -117,6 +117,8 @@
   .quote .qtext{font-size:15px;line-height:1.7}
   .quote .qmeta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .quote .del{float:right;border:0;background:transparent;color:var(--muted)}
+  .quote .add{border:1px solid var(--line);background:var(--surface2);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--gold)}
+  .quote .add:hover{border-color:var(--gold)}
   .ref{border:1px solid var(--line);border-radius:8px;background:var(--surface2);margin-top:6px;overflow:hidden}
   .ref summary{cursor:pointer;padding:7px 10px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:baseline}
   .ref summary b{color:var(--ink)}
@@ -213,7 +215,8 @@ const state = {
   tab: ['glyph','gloss','words','quotes'].includes(params.get('tab')) ? params.get('tab') : 'gloss',
   filter: 'all', query: '', limit: 100, dirty: false, status: 'missing',
   saving: false, editWords: [], editQuotes: [], refLoadedFor: null,
-  wordCandidatesFor: null, wordCandidates: []
+  wordCandidatesFor: null, wordCandidates: [],
+  quoteCandidatesFor: null, quoteCandidates: []
 };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -303,6 +306,7 @@ async function selectChar(ch, force=false) {
     state.status = state.tab === 'glyph' ? entry.glyph.status : entry.statuses[state.tab];
     state.refLoadedFor = null;
     state.wordCandidatesFor = null;
+    state.quoteCandidatesFor = null;
     setDirty(false);
     renderList(); renderDetail();
   } catch (err) { toast(err.message, 'err'); }
@@ -434,6 +438,9 @@ function renderPanel() {
         '<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px"><input type="checkbox" id="qTag"> 必学（课本）</label>' +
         '<div class="addrow"><button id="addQuote">添加名句</button></div>' +
       '</details>' +
+      '<div class="field" style="margin-top:14px"><div class="label"><b>公版名句候选</b><span>chinese-poetry · 只选不改</span></div>' +
+        '<div id="quoteCandidates"><span class="hint">加载候选…</span></div>' +
+        '<div class="hint">候选来自公版诗词库；「必学」表示该句已在课本句里。点「加入」才会进草稿。</div></div>' +
       '<div class="statusbar" id="statusbar">' +
         ['draft','reviewed','flagged','na','pending'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + STATUS_LABEL[x] + '</button>').join('') +
       '</div>' +
@@ -468,7 +475,10 @@ function renderPanel() {
     bindWords();
     loadWordCandidates(e.char);
   }
-  if (state.tab === 'quotes') bindQuotes();
+  if (state.tab === 'quotes') {
+    bindQuotes();
+    loadQuoteCandidates(e.char);
+  }
 }
 
 function bindWords() {
@@ -565,6 +575,53 @@ async function loadRefs(ch, pinyin) {
       si = (si + 1) % data.suggestions.length; $('sugText').textContent = data.suggestions[si];
     });
   } catch { box.innerHTML = '<div class="hint">参考加载失败。</div>'; }
+}
+
+async function loadQuoteCandidates(ch) {
+  const box = $('quoteCandidates');
+  if (!box) return;
+  if (state.quoteCandidatesFor === ch) {
+    renderQuoteCandidates();
+    return;
+  }
+  box.innerHTML = '<span class="hint">加载候选…</span>';
+  try {
+    const res = await fetch('/api/quote-candidates?char=' + encodeURIComponent(ch), {cache:'no-store'});
+    const data = await res.json();
+    if (state.current !== ch) return;
+    state.quoteCandidatesFor = ch;
+    state.quoteCandidates = data.candidates || [];
+    renderQuoteCandidates();
+  } catch {
+    if (box) box.innerHTML = '<span class="hint">候选加载失败，可手输。</span>';
+  }
+}
+
+function renderQuoteCandidates() {
+  const box = $('quoteCandidates');
+  if (!box) return;
+  const have = new Set(state.editQuotes.map((q) => q.text));
+  const list = state.quoteCandidates.filter((q) => !have.has(q.text));
+  if (!list.length) {
+    box.innerHTML = '<span class="hint">没有更多候选，可手输。</span>';
+    return;
+  }
+  box.innerHTML = list.slice(0, 10).map((q, i) =>
+    '<div class="quote"><div class="qtext">' + esc(q.text) + '</div>' +
+    '<div class="qmeta">' + (q.mustLearn ? '<span class="badge gold">必学</span>' : '') +
+      '<span>《' + esc(q.title || '—') + '》 ' + esc(q.author || '') + ' ' + esc(q.dynasty || '') + '</span>' +
+      '<button class="add" data-add-quote="' + i + '">加入</button></div></div>').join('');
+  box.querySelectorAll('[data-add-quote]').forEach((b) => b.addEventListener('click', () => {
+    if (state.editQuotes.length >= 2) { toast('最多 2 句', 'err'); return; }
+    const q = list[Number(b.dataset.addQuote)];
+    if (!q || state.editQuotes.some((x) => x.text === q.text)) return;
+    state.editQuotes.push({
+      text: q.text, title: q.title, author: q.author, dynasty: q.dynasty,
+      tag: q.mustLearn ? '必学' : ''
+    });
+    setDirty(true);
+    renderPanel();
+  }));
 }
 
 function payload() {
