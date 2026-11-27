@@ -1,0 +1,495 @@
+#!/usr/bin/env node
+// 字苗 · 四栏字条工作台（SQLite 真源）
+//
+// 用法：node tools/lexicon-workbench.mjs
+// 打开：http://127.0.0.1:8787
+//
+// 数据：tools/data/lexicon/lexicon.db
+// 内容字段：意思 / 组词 / 名句；字形是独立质量状态（auto/reviewed/flagged）。
+// N/A 与「待考」都不算完成；高风险按版本另表。
+
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DB_PATH = process.env.LEXICON_DB
+  ? path.resolve(process.env.LEXICON_DB)
+  : path.join(ROOT, 'tools/data/lexicon/lexicon.db');
+const HTML = path.join(ROOT, 'tools/lexicon-workbench.html');
+const VARIANTS = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes/variants-region.json');
+const TRADITIONAL = path.join(ROOT, 'entry/src/main/resources/rawfile/strokes/traditional-library.json');
+const REF = path.join(ROOT, 'tools/.cache/lexicon/beyond-level1-reference.tsv');
+const DICTS_DB = process.env.LEXICON_DICTS_DB
+  || '/home/songwp/NutstoreFiles/Knowledge/HANZI/10-dicts/02-db/dicts.db';
+const PORT = Number(process.env.PORT || 8787);
+const VERSION = 'v1.5.0';
+const MIN_GLOSS = 10;
+const MAX_GLOSS = 30;
+const NA_REASONS = new Set(['虚词', '联绵词', '专名', '生僻无常用词', '部件字', '待考', '其他']);
+const STATUSES = new Set(['missing', 'draft', 'reviewed', 'flagged', 'na', 'pending']);
+
+if (!fs.existsSync(DB_PATH)) {
+  console.error(`找不到 ${DB_PATH}；先跑 node tools/build-lexicon-db.mjs`);
+  process.exit(1);
+}
+if (!fs.existsSync(HTML)) {
+  console.error(`找不到页面 ${HTML}`);
+  process.exit(1);
+}
+
+const db = new DatabaseSync(DB_PATH);
+db.exec('PRAGMA foreign_keys = ON');
+db.exec('PRAGMA journal_mode = DELETE');
+
+const nowIso = () => new Date().toISOString();
+const json = (res, code, data) => {
+  const body = JSON.stringify(data);
+  res.writeHead(code, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Content-Length': Buffer.byteLength(body)
+  });
+  res.end(body);
+};
+
+const variantData = JSON.parse(fs.readFileSync(VARIANTS, 'utf8'));
+const tradData = JSON.parse(fs.readFileSync(TRADITIONAL, 'utf8'));
+const variantByStandard = new Map();
+const variantByRelated = new Map();
+for (const e of variantData.entries) {
+  variantByStandard.set(e.standard, e);
+  for (const key of ['cnTrad', 'cnVariants', 'cnAliases', 'twStandard']) {
+    for (const x of e[key] || []) {
+      if (!variantByRelated.has(x.char)) variantByRelated.set(x.char, []);
+      variantByRelated.get(x.char).push(e);
+    }
+  }
+}
+const tradByChar = new Map();
+for (const row of tradData.chars) {
+  tradByChar.set(row[0], {
+    cnRoles: row[1], twRoles: row[2], twVariant: row[3] === 1,
+    simplifiedCn: row[5], simplifiedTw: row[6],
+    hasGloss: row[7] === 1
+  });
+}
+
+function glyphView(ch) {
+  const out = [];
+  const e = variantByStandard.get(ch);
+  if (e) {
+    out.push(e);
+  }
+  for (const x of variantByRelated.get(ch) || []) {
+    if (!out.includes(x)) out.push(x);
+  }
+  return {
+    entries: out.slice(0, 3),
+    roles: tradByChar.get(ch) || null,
+    twOnly: (variantData.twOnly || []).includes(ch)
+  };
+}
+
+function readUnihan() {
+  const map = new Map();
+  if (!fs.existsSync(REF)) return map;
+  for (const line of fs.readFileSync(REF, 'utf8').split(/\r?\n/)) {
+    if (!line || line.startsWith('#')) continue;
+    const c = line.split('\t');
+    if (c.length >= 3) map.set(c[0], c[2]);
+  }
+  return map;
+}
+const unihan = readUnihan();
+
+let dictsDb = null;
+let dictStmt = null;
+const dictCache = new Map();
+const DICT_LABELS = {
+  'moe-concised': '教育部·簡編本',
+  'moe-revised': '教育部·重編本',
+  'moe-mini': '教育部·小字典',
+  'xinhua-zi': '新华字典·汉字',
+  'cedict': 'CC-CEDICT（英文）'
+};
+const DICT_PRIORITY = { 'moe-concised': 0, 'moe-revised': 1, 'xinhua-zi': 2, 'moe-mini': 3, 'cedict': 4 };
+if (fs.existsSync(DICTS_DB)) {
+  try {
+    dictsDb = new DatabaseSync(DICTS_DB, { readOnly: true });
+    dictStmt = dictsDb.prepare(
+      "SELECT source, pinyin, definition, quality FROM entry " +
+      "WHERE headword = ? AND kind = 'char' AND definition <> ''"
+    );
+  } catch (err) {
+    console.log(`10-dicts 打开失败：${err.message}`);
+  }
+}
+
+function normalizePy(x) {
+  return String(x || '').replace(/ɡ/g, 'g').replace(/\s+/g, '').toLowerCase();
+}
+function pyMatch(item, py) {
+  const want = normalizePy(py);
+  if (!want) return true;
+  const have = normalizePy(item.pinyin);
+  return !!have && (have.includes(want) || want.includes(have));
+}
+function dictRefs(ch, py) {
+  if (!dictsDb || !dictStmt) return { refs: [], suggestions: [] };
+  let refs = dictCache.get(ch);
+  if (!refs) {
+    refs = [];
+    const seen = new Set();
+    for (const r of dictStmt.all(ch)) {
+      const text = String(r.definition || '').replace(/\r/g, '').trim().slice(0, 800);
+      const key = r.source + '\u0000' + text;
+      if (!text || seen.has(key)) continue;
+      seen.add(key);
+      refs.push({
+        source: r.source, label: DICT_LABELS[r.source] || r.source,
+        pinyin: r.pinyin || '', text
+      });
+    }
+    refs.sort((a, b) => (DICT_PRIORITY[a.source] ?? 99) - (DICT_PRIORITY[b.source] ?? 99));
+    dictCache.set(ch, refs);
+  }
+  const all = refs.slice().sort((a, b) => {
+    const pa = pyMatch(a, py) ? 1 : 0;
+    const pb = pyMatch(b, py) ? 1 : 0;
+    return (pb - pa) || ((DICT_PRIORITY[a.source] ?? 99) - (DICT_PRIORITY[b.source] ?? 99));
+  });
+  const suggestions = [];
+  for (const src of ['moe-concised', 'moe-revised', 'xinhua-zi', 'moe-mini']) {
+    const item = all.find((r) => r.source === src && pyMatch(r, py));
+    if (item) {
+      const parts = suggest(item.text, ch);
+      if (parts.length) { suggestions.push(...parts); break; }
+    }
+  }
+  return { refs: all.slice(0, 5), suggestions: suggestions.slice(0, 3) };
+}
+
+function suggest(text, ch) {
+  const raw = String(text || '').replace(/\r/g, '').replace(/\u3000/g, ' ');
+  const bad = /--|《|》|郑码|U\+|五笔/;
+  const lines = raw.split('\n').map((x) => x.trim()).filter(Boolean).filter((x) => !bad.test(x));
+  const esc = String(ch || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const head = new RegExp('^' + esc + '\\s*[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüɡńňǹ]*\\s*');
+  const num = /(?:^|[。；\s])(?:[⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑]|[①②③④⑤⑥⑦⑧⑨⑩]|\d+[.、])\s*/;
+  const clean = (s) => {
+    let x = String(s || '')
+      .replace(num, '')
+      .replace(/^\[[^\]]+\]\s*/, '')
+      .replace(/^[〈<][^〉>]*[〉>]\s*/, '')
+      .replace(/（[^）]*）|\([^)]*\)/g, '')
+      .replace(/[～~].*$/, '')
+      .split('。')[0]
+      .replace(/\s+/g, ' ')
+      .replace(/^[；;，,、\s]+|[；;，,、\s]+$/g, '')
+      .trim();
+    return [...x].slice(0, 34).join('');
+  };
+  const out = [];
+  const push = (x) => {
+    if (x && !/^(如|例|见|又|另见|同[「"])/.test(x) && !out.includes(x)) out.push(x);
+  };
+  for (const line of lines) {
+    const body = line.replace(head, '').trim();
+    if (!num.test(body) && !/^[⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑①②③④⑤⑥⑦⑧⑨⑩]/.test(body)) continue;
+    for (const p of body.split(/(?=[⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑①②③④⑤⑥⑦⑧⑨⑩]|(?:^|\s)\d+[.、])/)) push(clean(p));
+    if (out.length >= 3) break;
+  }
+  if (!out.length) {
+    for (const line of lines) {
+      const body = line.replace(head, '').trim();
+      if (!body || /^[（(]|本义|象形|会意|形声|假借/.test(body)) continue;
+      push(clean(body));
+      if (out.length >= 3) break;
+    }
+  }
+  return out;
+}
+
+const fieldStmt = db.prepare('SELECT field,status,na_reason,pending_reason,note FROM field_status WHERE char=?');
+const glossStmt = db.prepare('SELECT text,source,risk,note FROM gloss WHERE char=?');
+const wordStmt = db.prepare('SELECT word,rank,source,risk,note FROM word WHERE char=? ORDER BY rank,id');
+const quoteStmt = db.prepare('SELECT text,title,author,dynasty,tag,source,risk,note FROM quote WHERE char=? ORDER BY id');
+const glyphStmt = db.prepare('SELECT status,note FROM glyph_status WHERE char=?');
+
+function statusMap(ch) {
+  const m = { gloss: 'missing', words: 'missing', quotes: 'missing' };
+  const extra = {};
+  for (const r of fieldStmt.all(ch)) {
+    m[r.field] = r.status;
+    extra[r.field] = { na_reason: r.na_reason, pending_reason: r.pending_reason, note: r.note };
+  }
+  return { statuses: m, extra };
+}
+
+function entryPayload(ch) {
+  const e = db.prepare('SELECT char,pinyin,tghz,data_version FROM entry WHERE char=?').get(ch);
+  if (!e) return null;
+  const { statuses, extra } = statusMap(ch);
+  const gloss = glossStmt.get(ch) || { text: '', source: '', risk: '', note: '' };
+  const words = wordStmt.all(ch);
+  const quotes = quoteStmt.all(ch);
+  const glyph = glyphStmt.get(ch) || { status: 'auto', note: '' };
+  return {
+    ...e,
+    statuses,
+    extra,
+    gloss,
+    words,
+    quotes,
+    glyph,
+    glyphView: glyphView(ch),
+    unihan: unihan.get(ch) || ''
+  };
+}
+
+function listRows() {
+  const entries = db.prepare(
+    'SELECT e.char,e.pinyin,e.tghz,g.text gloss FROM entry e LEFT JOIN gloss g ON g.char=e.char ORDER BY e.char'
+  ).all();
+  const fsMap = new Map();
+  for (const r of db.prepare('SELECT char,field,status,na_reason,pending_reason FROM field_status').all()) {
+    if (!fsMap.has(r.char)) fsMap.set(r.char, {});
+    fsMap.get(r.char)[r.field] = { status: r.status, na_reason: r.na_reason, pending_reason: r.pending_reason };
+  }
+  const gsMap = new Map();
+  for (const r of db.prepare('SELECT char,status FROM glyph_status').all()) gsMap.set(r.char, r.status);
+  return entries.map((e) => {
+    const s = fsMap.get(e.char) || {};
+    return {
+      char: e.char, pinyin: e.pinyin, tghz: e.tghz,
+      glossPreview: String(e.gloss || '').slice(0, 56),
+      statuses: {
+        gloss: (s.gloss && s.gloss.status) || 'missing',
+        words: (s.words && s.words.status) || 'missing',
+        quotes: (s.quotes && s.quotes.status) || 'missing'
+      },
+      na: {
+        gloss: (s.gloss && s.gloss.na_reason) || '',
+        words: (s.words && s.words.na_reason) || '',
+        quotes: (s.quotes && s.quotes.na_reason) || ''
+      },
+      pending: {
+        gloss: (s.gloss && s.gloss.pending_reason) || '',
+        words: (s.words && s.words.pending_reason) || '',
+        quotes: (s.quotes && s.quotes.pending_reason) || ''
+      },
+      glyph: gsMap.get(e.char) || 'auto'
+    };
+  });
+}
+
+let allRows = listRows();
+
+function stats() {
+  const fields = { gloss: {}, words: {}, quotes: {} };
+  let contentReviewed = 0;
+  for (const r of allRows) {
+    for (const f of ['gloss', 'words', 'quotes']) {
+      fields[f][r.statuses[f]] = (fields[f][r.statuses[f]] || 0) + 1;
+    }
+    if (r.statuses.gloss === 'reviewed' &&
+        r.statuses.words === 'reviewed' &&
+        r.statuses.quotes === 'reviewed') {
+      contentReviewed++;
+    }
+  }
+  const glyph = {};
+  for (const r of allRows) glyph[r.glyph] = (glyph[r.glyph] || 0) + 1;
+  const na = allRows.filter((r) => Object.values(r.statuses).includes('na')).length;
+  const pending = allRows.filter((r) => Object.values(r.statuses).includes('pending')).length;
+  return {
+    total: allRows.length,
+    contentReviewed,
+    fields, glyph, na, pending,
+    version: VERSION
+  };
+}
+
+function refresh() {
+  allRows = listRows();
+}
+
+function audit(ch, field, action, oldValue, newValue) {
+  db.prepare('INSERT INTO audit(char,field,action,old_value,new_value,at) VALUES (?,?,?,?,?,?)')
+    .run(ch, field, action, JSON.stringify(oldValue), JSON.stringify(newValue), nowIso());
+}
+
+function saveField(body) {
+  const ch = String(body.char || '');
+  const field = String(body.field || '');
+  const status = String(body.status || '');
+  if (!['gloss', 'words', 'quotes', 'glyph'].includes(field)) throw new Error('field 不合法');
+  if (field === 'glyph') {
+    if (!['auto', 'reviewed', 'flagged'].includes(status)) throw new Error('字形 status 不合法');
+  } else if (!STATUSES.has(status)) {
+    throw new Error('status 不合法');
+  }
+  const entry = db.prepare('SELECT char FROM entry WHERE char=?').get(ch);
+  if (!entry) throw new Error(`找不到字：${ch}`);
+  const old = entryPayload(ch);
+  const naReason = String(body.na_reason || '').trim();
+  const pendingReason = String(body.pending_reason || '').trim();
+  const note = String(body.note || '').trim().slice(0, 500);
+  if (status === 'na' && !NA_REASONS.has(naReason)) throw new Error('N/A 必须选理由');
+  if (status === 'pending' && !pendingReason) throw new Error('待考必须写原因');
+
+  const tx = db.prepare('BEGIN');
+  tx.run();
+  try {
+    if (field === 'glyph') {
+      db.prepare('UPDATE glyph_status SET status=?,note=?,updated_at=? WHERE char=?')
+        .run(status, note, nowIso(), ch);
+      audit(ch, field, 'glyph', { status: old.glyph.status }, { status, note });
+    } else if (field === 'gloss') {
+      const text = String(body.text || '').replace(/[\t\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (status === 'reviewed' || status === 'draft') {
+        const len = [...text].length;
+        if (len < MIN_GLOSS || len > MAX_GLOSS) throw new Error(`简释 ${len} 字，应为 ${MIN_GLOSS}–${MAX_GLOSS}`);
+        if (text.includes(ch)) throw new Error('简释不能含本字');
+      }
+      db.prepare('UPDATE gloss SET text=?,note=? WHERE char=?').run(text, note, ch);
+      db.prepare('UPDATE field_status SET status=?,na_reason=?,pending_reason=?,note=?,updated_at=? WHERE char=? AND field=?')
+        .run(status, naReason, pendingReason, note, nowIso(), ch, field);
+      audit(ch, field, 'gloss', old.gloss, { text, status, naReason, pendingReason });
+    } else if (field === 'words') {
+      const words = Array.isArray(body.words) ? body.words.map((x) => String(x).trim()).filter(Boolean) : [];
+      if (words.length > 4) throw new Error('组词最多 4 个');
+      for (const w of words) {
+        const len = [...w].length;
+        if (len < 2 || len > 4) throw new Error(`组词「${w}」应为 2–4 字`);
+        if (!w.includes(ch)) throw new Error(`组词「${w}」不含本字`);
+      }
+      if (status === 'reviewed' && words.length === 0) throw new Error('已审组词至少要有 1 个');
+      db.prepare('DELETE FROM word WHERE char=?').run(ch);
+      const ins = db.prepare('INSERT INTO word(char,word,rank,source,risk,note) VALUES (?,?,?,?,?,\'\')');
+      words.forEach((w, i) => ins.run(ch, w, i, 'manual', ''));
+      db.prepare('UPDATE field_status SET status=?,na_reason=?,pending_reason=?,note=?,updated_at=? WHERE char=? AND field=?')
+        .run(status, naReason, pendingReason, note, nowIso(), ch, field);
+      audit(ch, field, 'words', old.words.map((x) => x.word), words);
+    } else {
+      const quotes = Array.isArray(body.quotes) ? body.quotes : [];
+      if (quotes.length > 2) throw new Error('名句最多 2 句');
+      for (const q of quotes) {
+        const text = String(q.text || '').trim();
+        if (!text.includes(ch)) throw new Error('名句必须含本字');
+        const tag = String(q.tag || '').trim();
+        if (tag && tag !== '必学') throw new Error('名句标签只能是「必学」');
+      }
+      if (status === 'reviewed' && quotes.length === 0) throw new Error('已审名句至少要有 1 句');
+      db.prepare('DELETE FROM quote WHERE char=?').run(ch);
+      const ins = db.prepare(
+        'INSERT INTO quote(char,text,title,author,dynasty,tag,source,risk,note) VALUES (?,?,?,?,?,?,?,\'\',\'\')'
+      );
+      for (const q of quotes) {
+        ins.run(ch, String(q.text || '').trim(), String(q.title || '').trim(),
+          String(q.author || '').trim(), String(q.dynasty || '').trim(),
+          String(q.tag || '').trim(), 'manual');
+      }
+      db.prepare('UPDATE field_status SET status=?,na_reason=?,pending_reason=?,note=?,updated_at=? WHERE char=? AND field=?')
+        .run(status, naReason, pendingReason, note, nowIso(), ch, field);
+      audit(ch, field, 'quotes', old.quotes, quotes);
+    }
+    db.prepare('COMMIT').run();
+    refresh();
+    return entryPayload(ch);
+  } catch (err) {
+    db.prepare('ROLLBACK').run();
+    throw err;
+  }
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let s = '';
+    req.on('data', (c) => {
+      s += c;
+      if (s.length > 1_000_000) { reject(new Error('请求太大')); req.destroy(); }
+    });
+    req.on('end', () => resolve(s));
+    req.on('error', reject);
+  });
+}
+
+function glyphPayload(ch) {
+  const v = glyphView(ch);
+  return {
+    entries: v.entries.map((e) => ({
+      standard: e.standard, conflict: e.conflict || '', status: e.status || '',
+      cnTrad: e.cnTrad || [], cnVariants: e.cnVariants || [],
+      cnAliases: e.cnAliases || [], twStandard: e.twStandard || [],
+      twShared: !!e.twShared
+    })),
+    roles: v.roles,
+    twOnly: v.twOnly
+  };
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
+    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+      const html = fs.readFileSync(HTML);
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Length': html.length
+      });
+      res.end(html);
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/rows') {
+      json(res, 200, { rows: allRows, stats: stats() });
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/entry') {
+      const ch = url.searchParams.get('char') || '';
+      const data = entryPayload(ch);
+      if (!data) return json(res, 404, { error: 'not found' });
+      data.glyphView = glyphPayload(ch);
+      json(res, 200, data);
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/ref') {
+      const ch = url.searchParams.get('char') || '';
+      const py = url.searchParams.get('pinyin') || '';
+      json(res, 200, dictRefs(ch, py));
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/update') {
+      const raw = await readBody(req);
+      let body;
+      try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'JSON 解析失败' }); }
+      try {
+        const entry = saveField(body);
+        json(res, 200, { ok: true, entry, stats: stats() });
+      } catch (err) {
+        json(res, 400, { error: err.message });
+      }
+      return;
+    }
+    json(res, 404, { error: 'not found' });
+  } catch (err) {
+    console.error(err);
+    json(res, 500, { error: err.message || 'server error' });
+  }
+});
+
+process.on('SIGINT', () => {
+  try { db.close(); } catch {}
+  process.exit(0);
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log('字苗 · 四栏工作台');
+  console.log(`  库：${path.relative(ROOT, DB_PATH)}`);
+  console.log(`  打开：http://127.0.0.1:${PORT}`);
+  console.log(`  条目：${allRows.length}；内容三栏全审：${stats().contentReviewed}`);
+});

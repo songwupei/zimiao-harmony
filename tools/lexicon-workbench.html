@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字苗 · 字条工作台</title>
+<style>
+  :root{
+    --paper:#f5efe2; --surface:#fffaf0; --surface2:#fbf4e7; --ink:#211d18;
+    --muted:#6b6255; --line:#ded2be; --line2:#eadfcd;
+    --gold:#a9772f; --gold2:#c09243; --teal:#2f6f68;
+    --green:#4f7a4a; --amber:#a8742a; --red:#a64d45; --violet:#6e5a7a;
+    --sans:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+    --serif:"Noto Serif CJK SC","Songti SC","STSong",serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .top{height:60px;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:10}
+  .brand{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.04em}
+  .brand small{font-family:var(--sans);font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+  .context{color:var(--muted);font-size:12px;flex:1}
+  .savepill{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface2)}
+  .savepill.dirty{color:var(--amber);border-color:#d9bf95;background:#fbf1dd}
+  .savepill.error{color:var(--red);border-color:#d9b3ae;background:#fbebe8}
+  .primary{background:var(--gold);border:1px solid var(--gold);color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;min-height:36px}
+  .primary:hover{background:#966a29}
+  .primary:disabled{opacity:.5;cursor:not-allowed}
+  main{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100vh - 60px)}
+  .side{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+  .filters{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .filters .row{display:flex;gap:6px}
+  select,input[type=text],input[type=search]{background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;min-height:32px;width:100%}
+  .list{overflow:auto;flex:1;min-height:0}
+  .item{width:100%;display:flex;gap:9px;align-items:center;padding:9px 11px;border:0;border-bottom:1px solid var(--line2);background:transparent;text-align:left}
+  .item:hover{background:#f9f1e2}
+  .item.sel{background:#f4e7cf;box-shadow:inset 3px 0 0 var(--gold)}
+  .item .ch{font-family:var(--serif);font-size:22px;min-width:27px}
+  .item .meta{min-width:0;flex:1}
+  .item .py{font-size:11px;color:var(--muted)}
+  .item .gl{font-size:11px;color:#5e5548;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lamps{display:flex;gap:4px;flex-shrink:0}
+  .lamp{width:9px;height:9px;border-radius:50%;border:1px solid #b9ac96;background:transparent;display:inline-block}
+  .lamp.glyph{border-radius:2px;transform:rotate(45deg)}
+  .lamp.reviewed{background:var(--green);border-color:var(--green)}
+  .lamp.draft{background:var(--amber);border-color:var(--amber)}
+  .lamp.flagged{background:var(--red);border-color:var(--red)}
+  .lamp.na{background:#c9c0b1;border-color:#b9ac96}
+  .lamp.pending{background:var(--violet);border-color:var(--violet)}
+  .lamp.auto{background:#d8ccb8;border-color:#b9ac96}
+  .more{padding:9px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:center}
+  .more button{background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:var(--muted)}
+  .detail{overflow:auto;min-height:0;padding:18px 24px 40px}
+  .card{max-width:980px;margin:0 auto}
+  .charhead{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .big{font-family:var(--serif);font-size:72px;line-height:1;min-width:96px}
+  .headinfo{flex:1;min-width:240px}
+  .pyline{font-size:20px;letter-spacing:.03em}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+  .badge{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+  .badge.gold{color:var(--gold);border-color:#dcc49d;background:#fbf2df}
+  .badge.teal{color:var(--teal);border-color:#b8d3ce;background:#eef6f3}
+  .badges .lamps{margin-left:6px}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:12px;position:sticky;top:60px;background:var(--paper);z-index:5}
+  .tab{appearance:none;border:0;background:transparent;padding:10px 14px;color:var(--muted);border-bottom:2px solid transparent;font-size:13px;min-height:40px}
+  .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold);font-weight:700}
+  .tab .st{display:inline-block;margin-left:6px;font-size:10px;color:var(--muted);font-weight:400}
+  .panel{padding-top:16px}
+  .field{margin-bottom:16px}
+  .label{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .label b{color:var(--ink);font-size:13px}
+  textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.7;resize:vertical}
+  #gloss{min-height:92px;font-size:16px}
+  .statusbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .statusbar button{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted);min-height:30px}
+  .statusbar button.on{border-color:var(--gold);color:var(--gold);background:#fbf2df;font-weight:700}
+  .statusbar button[data-st=reviewed].on{border-color:var(--green);color:var(--green);background:#eef4ea}
+  .statusbar button[data-st=flagged].on{border-color:var(--red);color:var(--red);background:#fbebe8}
+  .statusbar button[data-st=na].on{border-color:#9c917f;color:#6f6557;background:#f0eadd}
+  .statusbar button[data-st=pending].on{border-color:var(--violet);color:var(--violet);background:#f2ecf5}
+  .reason{display:none;margin-top:8px;grid-template-columns:150px 1fr;gap:8px}
+  .reason.show{display:grid}
+  .hint{font-size:11px;color:var(--muted);line-height:1.6}
+  .err{color:var(--red);font-size:12px;min-height:16px;margin-top:5px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .chip{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .chip button{border:0;background:transparent;color:var(--muted);padding:0 2px;font-size:16px;line-height:1}
+  .addrow{display:flex;gap:6px;margin-top:8px}
+  .addrow input{flex:1}
+  .addrow button{border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:7px 10px;min-height:32px}
+  .quote{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--surface);margin-bottom:8px}
+  .quote .qtext{font-size:15px;line-height:1.7}
+  .quote .qmeta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .quote .del{float:right;border:0;background:transparent;color:var(--muted)}
+  .ref{border:1px solid var(--line);border-radius:8px;background:var(--surface2);margin-top:6px;overflow:hidden}
+  .ref summary{cursor:pointer;padding:7px 10px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+  .ref summary b{color:var(--ink)}
+  .ref .en{padding:9px 11px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;line-height:1.6;color:#5c5347;max-height:180px;overflow:auto}
+  .suggest{background:#fbf2df;border:1px solid #dcc49d;border-radius:8px;padding:9px 11px;font-size:15px;color:#443521;line-height:1.6}
+  .footbar{display:flex;gap:8px;align-items:center;padding:10px 0 0;background:transparent;flex-wrap:wrap}
+  .footbar .savehint{font-size:11px;color:var(--muted);flex:1}
+  .footbar button{border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:8px 11px;min-height:34px}
+  .footbar .primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .toast{position:fixed;right:20px;bottom:20px;max-width:520px;background:var(--ink);color:#fff;padding:9px 13px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:.16s;pointer-events:none;z-index:30}
+  .toast.show{opacity:1;transform:none}
+  .toast.err{background:#7d342f}.toast.ok{background:#3c5c3a}
+  .empty{padding:40px 20px;color:var(--muted);text-align:center}
+  .ghostcard{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:var(--surface);margin-bottom:8px}
+  .ghostcard h4{margin:0 0 4px;font-size:13px}
+  .ghostcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 6px;color:var(--muted);background:var(--surface2)}
+  @media(max-width:900px){
+    .top{gap:8px;padding:0 10px}
+    .brand{font-size:16px;white-space:nowrap}
+    .brand small{display:none}
+    .context{display:none}
+    .savepill{font-size:10px;padding:3px 6px;white-space:nowrap}
+    .primary{padding:7px 9px;font-size:12px;white-space:nowrap}
+    .primary span{display:none}
+    main{grid-template-columns:1fr;height:auto}
+    .side{max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}
+    .detail{padding:14px}
+    .big{font-size:56px}
+    .tabs{top:60px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">字苗 · 字条工作台 <small>四栏 · SQLite</small></div>
+  <div class="context" id="context">内容模式 · 加载中</div>
+  <div class="savepill" id="savepill">已保存</div>
+  <button class="primary" id="topSave">保存并下一条 <span style="font-size:10px;opacity:.8">Ctrl+Enter</span></button>
+</header>
+<main>
+  <aside class="side">
+    <div class="filters">
+      <div class="row">
+        <select id="filter" aria-label="筛选">
+          <option value="all">全部字</option>
+          <option value="missingGloss">缺意思</option>
+          <option value="missingWords">缺组词</option>
+          <option value="missingQuotes">缺名句</option>
+          <option value="draft">有草稿</option>
+          <option value="allReviewed">三栏全审</option>
+          <option value="glyphAuto">字形待核（auto）</option>
+          <option value="na">不适用</option>
+          <option value="pending">待考</option>
+        </select>
+      </div>
+      <div class="row"><input type="search" id="search" placeholder="搜字 / 拼音 / 简释" autocomplete="off"></div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="more"><button id="more">加载更多</button></div>
+  </aside>
+  <section class="detail" id="detail">
+    <div class="empty">左侧选一个字开始；或从「缺意思 / 缺组词 / 缺名句」进入。</div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const state = {
+  rows: [], stats: null, current: null, entry: null, tab: 'gloss',
+  filter: 'all', query: '', limit: 100, dirty: false, status: 'missing',
+  saving: false, editWords: [], editQuotes: [], refLoadedFor: null
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS_LABEL = {missing:'缺',draft:'草',reviewed:'审',flagged:'疑',na:'N/A',pending:'待考'};
+const GLYPH_LABEL = {auto:'自动',reviewed:'已核',flagged:'存疑'};
+
+function toast(msg, kind='') {
+  const el = $('toast'); el.textContent = msg; el.className = 'toast show ' + kind;
+  clearTimeout(el._t); el._t = setTimeout(() => el.className = 'toast ' + kind, 2600);
+}
+function setDirty(v) {
+  state.dirty = v;
+  const p = $('savepill');
+  p.className = 'savepill' + (v ? ' dirty' : '');
+  p.textContent = v ? '未保存' : '已保存';
+}
+function lamp(status, glyph=false) {
+  return '<span class="lamp' + (glyph ? ' glyph' : '') + ' ' + esc(status) + '" title="' + esc(status) + '"></span>';
+}
+function statusText(s) { return STATUS_LABEL[s] || GLYPH_LABEL[s] || s; }
+function targetWords(tghz) {
+  if (tghz === '1' || tghz === '2') return '3–4 个';
+  if (tghz === '3') return '0–2 个';
+  return '按词频动态（0–4）';
+}
+
+async function load() {
+  try {
+    const res = await fetch('/api/rows', {cache:'no-store'});
+    const data = await res.json();
+    state.rows = data.rows; state.stats = data.stats;
+    renderStats(); renderList();
+    const first = filtered()[0];
+    if (first) selectChar(first.char, true);
+  } catch (err) {
+    $('detail').innerHTML = '<div class="empty">加载失败：' + esc(err.message) + '</div>';
+  }
+}
+function renderStats() {
+  const s = state.stats || {};
+  const f = s.fields || {};
+  const n = (x) => (x && x.reviewed) || 0;
+  $('context').textContent = `内容模式 · 已审意思 ${n(f.gloss)} · 组词 ${n(f.words)} · 名句 ${n(f.quotes)} · 三栏全审 ${s.contentReviewed || 0} / ${s.total || 0} · N/A ${s.na || 0} · 待考 ${s.pending || 0}`;
+}
+function filtered() {
+  const q = state.query.trim().toLowerCase();
+  return state.rows.filter((r) => {
+    if (state.filter === 'missingGloss' && r.statuses.gloss !== 'missing') return false;
+    if (state.filter === 'missingWords' && r.statuses.words !== 'missing') return false;
+    if (state.filter === 'missingQuotes' && r.statuses.quotes !== 'missing') return false;
+    if (state.filter === 'draft' && !Object.values(r.statuses).includes('draft')) return false;
+    if (state.filter === 'allReviewed' && !(r.statuses.gloss === 'reviewed' && r.statuses.words === 'reviewed' && r.statuses.quotes === 'reviewed')) return false;
+    if (state.filter === 'glyphAuto' && r.glyph !== 'auto') return false;
+    if (state.filter === 'na' && !Object.values(r.statuses).includes('na')) return false;
+    if (state.filter === 'pending' && !Object.values(r.statuses).includes('pending')) return false;
+    if (q && !(r.char + ' ' + r.pinyin + ' ' + r.glossPreview).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderList() {
+  const arr = filtered();
+  const show = arr.slice(0, state.limit);
+  $('list').innerHTML = show.map((r) => {
+    const active = r.char === state.current;
+    return '<button class="item ' + (active ? 'sel' : '') + '" data-ch="' + esc(r.char) + '">' +
+      '<span class="ch">' + esc(r.char) + '</span>' +
+      '<span class="meta"><span class="py">' + esc(r.pinyin || '—') + ' · ' + esc(r.glossPreview || '（无简释）') + '</span>' +
+      '<span class="lamps">' + lamp(r.statuses.gloss) + lamp(r.statuses.words) + lamp(r.statuses.quotes) + lamp(r.glyph, true) + '</span></span></button>';
+  }).join('') || '<div class="empty">没有符合条件的字</div>';
+  $('more').style.display = arr.length > state.limit ? '' : 'none';
+  $('list').querySelectorAll('.item').forEach((el) => {
+    el.addEventListener('click', () => selectChar(el.dataset.ch));
+  });
+}
+
+async function selectChar(ch, force=false) {
+  if (!force && state.dirty && !confirm('当前有未保存修改，仍然切换吗？')) return;
+  try {
+    const res = await fetch('/api/entry?char=' + encodeURIComponent(ch), {cache:'no-store'});
+    if (!res.ok) throw new Error('加载字条失败');
+    const entry = await res.json();
+    state.current = ch; state.entry = entry;
+    state.editWords = (entry.words || []).map((w) => w.word);
+    state.editQuotes = (entry.quotes || []).map((q) => ({...q}));
+    if (!state.tab) state.tab = 'gloss';
+    state.status = state.tab === 'glyph' ? entry.glyph.status : entry.statuses[state.tab];
+    state.refLoadedFor = null;
+    setDirty(false);
+    renderList(); renderDetail();
+  } catch (err) { toast(err.message, 'err'); }
+}
+
+function renderDetail() {
+  const e = state.entry;
+  if (!e) return;
+  const st = e.statuses;
+  const tabs = [
+    ['glyph', '字形', e.glyph.status],
+    ['gloss', '意思', st.gloss],
+    ['words', '组词', st.words],
+    ['quotes', '名句', st.quotes]
+  ];
+  $('detail').innerHTML = '<div class="card">' +
+    '<div class="charhead">' +
+      '<div class="big">' + esc(e.char) + '</div>' +
+      '<div class="headinfo">' +
+        '<div class="pyline">' + esc(e.pinyin || '—') + '</div>' +
+        '<div class="badges">' +
+          '<span class="badge">' + (e.tghz === '0' ? '表外' : e.tghz + ' 级') + '</span>' +
+          '<span class="badge teal">' + esc(e.data_version) + '</span>' +
+          '<span class="badges lamps">' + lamp(st.gloss) + lamp(st.words) + lamp(st.quotes) + lamp(e.glyph.status, true) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tabs" role="tablist">' +
+      tabs.map(([k, label, s]) => '<button class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' +
+        label + '<span class="st">' + esc(statusText(s)) + '</span></button>').join('') +
+    '</div>' +
+    '<div class="panel" id="panel"></div>' +
+    '<div class="footbar">' +
+      '<div class="savehint" id="savehint">编辑后按顶部「保存并下一条」，或 Ctrl+Enter</div>' +
+      '<button id="saveOnly">只保存</button>' +
+    '</div>' +
+  '</div>';
+  document.querySelectorAll('.tab').forEach((el) => {
+    el.addEventListener('click', () => switchTab(el.dataset.tab));
+  });
+  $('saveOnly').addEventListener('click', () => save(false));
+  renderPanel();
+}
+
+function switchTab(tab) {
+  if (tab === state.tab) return;
+  if (state.dirty && !confirm('当前栏有未保存修改，切换 tab 会丢失，继续？')) return;
+  state.tab = tab;
+  state.status = tab === 'glyph' ? state.entry.glyph.status : state.entry.statuses[tab];
+  state.dirty = false;
+  setDirty(false);
+  renderDetail();
+}
+
+function renderPanel() {
+  const e = state.entry;
+  const box = $('panel');
+  if (!box) return;
+  const extra = e.extra || {};
+  const ex = extra[state.tab] || {};
+  const status = state.status;
+  const reason = ex.na_reason || '';
+  const pending = ex.pending_reason || '';
+  const note = ex.note || '';
+  let body = '';
+
+  if (state.tab === 'glyph') {
+    const gv = e.glyphView || {entries: [], roles: null, twOnly: false};
+    body = '<div class="field"><div class="label"><b>字形关系</b><span>数据层生成 · 不计内容完成度</span></div>' +
+      (gv.entries.length ? gv.entries.map((x) =>
+        '<div class="ghostcard"><h4>' + esc(x.standard) + (x.conflict ? ' · ' + esc(x.conflict) : '') + '</h4>' +
+        '<div class="tags">' +
+          (x.cnTrad || []).map((v) => '<span class="tag">大陆繁 ' + esc(v.char) + '</span>').join('') +
+          (x.cnVariants || []).map((v) => '<span class="tag">大陆异 ' + esc(v.char) + '</span>').join('') +
+          (x.cnAliases || []).map((v) => '<span class="tag">别名 ' + esc(v.char) + '</span>').join('') +
+          (x.twStandard || []).map((v) => '<span class="tag">台湾正 ' + esc(v.char) + '</span>').join('') +
+          (x.twOnly ? '<span class="tag">台湾 only</span>' : '') +
+        '</div></div>').join('') : '<div class="hint">没有两岸关系记录。</div>') +
+      (gv.roles ? '<div class="hint">大陆角色：' + esc((gv.roles.cnRoles || []).join(' / ') || '无') +
+        '；台湾角色：' + esc((gv.roles.twRoles || []).join(' / ') || '无') + '</div>' : '') +
+      (gv.twOnly ? '<div class="hint">台湾 only 字头，没有大陆标准字对应。</div>' : '') +
+      '</div>' +
+      '<div class="field"><div class="label"><b>数据质量状态</b><span>只记录字形质量</span></div>' +
+      '<div class="statusbar" id="statusbar">' +
+        ['auto','reviewed','flagged'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + GLYPH_LABEL[x] + '</button>').join('') +
+      '</div></div>';
+  } else if (state.tab === 'gloss') {
+    body = '<div class="field"><div class="label"><b>简释</b><span id="count">' + [...(e.gloss.text || '')].length + ' 字</span></div>' +
+      '<textarea id="gloss" spellcheck="false">' + esc(e.gloss.text || '') + '</textarea>' +
+      '<div class="err" id="err"></div>' +
+      '<div class="statusbar" id="statusbar">' +
+        ['draft','reviewed','flagged','na','pending'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + STATUS_LABEL[x] + '</button>').join('') +
+      '</div>' +
+      '<div class="reason ' + (status === 'na' || status === 'pending' ? 'show' : '') + '" id="reason">' +
+        (status === 'na'
+          ? '<select id="naReason">' + ['','虚词','联绵词','专名','生僻无常用词','部件字','待考','其他'].map((x) => '<option ' + (reason === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select><div class="hint">N/A 不计完成，会进长期复核。</div>'
+          : '<input type="text" id="pendingReason" placeholder="待考原因" value="' + esc(pending) + '"><div class="hint">待考不计完成，留在缺口队列。</div>') +
+      '</div>' +
+      '<div class="field"><div class="label"><b>本条备注</b><span>可选</span></div><textarea id="note" style="min-height:48px">' + esc(note) + '</textarea></div>' +
+      '<div class="field"><div class="label"><b>参考</b><span>10-dicts / 只核对，不发布</span></div><div id="refBox"><div class="hint">加载参考…</div></div></div>';
+  } else if (state.tab === 'words') {
+    body = '<div class="field"><div class="label"><b>组词</b><span>目标：' + targetWords(e.tghz) + '</span></div>' +
+      '<div class="chips" id="wordChips">' + (state.editWords.length ? state.editWords.map((w, i) =>
+        '<span class="chip">' + esc(w) + '<button data-del-word="' + i + '" aria-label="删除">×</button></span>').join('') : '<span class="hint">还没有组词。</span>') + '</div>' +
+      '<div class="addrow"><input id="newWord" placeholder="加一个 2–4 字词，含本字"><button id="addWord">添加</button></div>' +
+      '<div class="statusbar" id="statusbar">' +
+        ['draft','reviewed','flagged','na','pending'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + STATUS_LABEL[x] + '</button>').join('') +
+      '</div>' +
+      '<div class="reason ' + (status === 'na' || status === 'pending' ? 'show' : '') + '" id="reason">' +
+        (status === 'na'
+          ? '<select id="naReason">' + ['','虚词','联绵词','专名','生僻无常用词','部件字','待考','其他'].map((x) => '<option ' + (reason === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select><div class="hint">N/A 不计完成。</div>'
+          : '<input type="text" id="pendingReason" placeholder="待考原因" value="' + esc(pending) + '"><div class="hint">待考不计完成。</div>') +
+      '</div>' +
+      '<div class="field"><div class="label"><b>本条备注</b></div><textarea id="note" style="min-height:44px">' + esc(note) + '</textarea></div>';
+  } else {
+    body = '<div class="field"><div class="label"><b>名句</b><span>最多 2 句 · 优先必学</span></div>' +
+      (state.editQuotes.length ? state.editQuotes.map((q, i) =>
+        '<div class="quote"><button class="del" data-del-quote="' + i + '" aria-label="删除">×</button>' +
+        '<div class="qtext">' + esc(q.text) + '</div>' +
+        '<div class="qmeta">' + (q.tag === '必学' ? '<span class="badge gold">必学</span>' : '') +
+        '<span>《' + esc(q.title || '—') + '》 ' + esc(q.author || '') + ' ' + esc(q.dynasty || '') + '</span></div></div>').join('')
+        : '<div class="hint">还没有名句。</div>') +
+      '<details class="ghostcard"><summary>加一句</summary>' +
+        '<div class="field"><textarea id="newQuote" placeholder="诗句/文句，必须含本字"></textarea></div>' +
+        '<div class="addrow"><input id="qTitle" placeholder="篇名"><input id="qAuthor" placeholder="作者"><input id="qDynasty" placeholder="朝代"></div>' +
+        '<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px"><input type="checkbox" id="qTag"> 必学（课本）</label>' +
+        '<div class="addrow"><button id="addQuote">添加名句</button></div>' +
+      '</details>' +
+      '<div class="statusbar" id="statusbar">' +
+        ['draft','reviewed','flagged','na','pending'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + STATUS_LABEL[x] + '</button>').join('') +
+      '</div>' +
+      '<div class="reason ' + (status === 'na' || status === 'pending' ? 'show' : '') + '" id="reason">' +
+        (status === 'na'
+          ? '<select id="naReason">' + ['','虚词','联绵词','专名','生僻无常用词','部件字','待考','其他'].map((x) => '<option ' + (reason === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select><div class="hint">N/A 不计完成。</div>'
+          : '<input type="text" id="pendingReason" placeholder="待考原因" value="' + esc(pending) + '"><div class="hint">待考不计完成。</div>') +
+      '</div>' +
+      '<div class="field"><div class="label"><b>本条备注</b></div><textarea id="note" style="min-height:44px">' + esc(note) + '</textarea></div>';
+  }
+
+  box.innerHTML = body;
+  document.querySelectorAll('#statusbar button').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.status = b.dataset.st;
+      setDirty(true);
+      renderPanel();
+    });
+  });
+  const noteEl = $('note'); if (noteEl) noteEl.addEventListener('input', () => setDirty(true));
+  const glossEl = $('gloss');
+  if (glossEl) {
+    glossEl.addEventListener('input', () => {
+      $('count').textContent = [...glossEl.value].length + ' 字';
+      $('err').textContent = '';
+      setDirty(true);
+    });
+    state.refLoadedFor = null;
+    loadRefs(e.char, e.pinyin);
+  }
+  if (state.tab === 'words') bindWords();
+  if (state.tab === 'quotes') bindQuotes();
+}
+
+function bindWords() {
+  document.querySelectorAll('[data-del-word]').forEach((b) => b.addEventListener('click', () => {
+    state.editWords.splice(Number(b.dataset.delWord), 1); setDirty(true); renderPanel();
+  }));
+  $('addWord').addEventListener('click', () => {
+    const w = $('newWord').value.trim();
+    if (!w) return;
+    if ([...w].length < 2 || [...w].length > 4) { toast('组词要 2–4 字', 'err'); return; }
+    if (!w.includes(state.entry.char)) { toast('组词要含本字', 'err'); return; }
+    if (state.editWords.includes(w)) { toast('重复组词', 'err'); return; }
+    state.editWords.push(w); setDirty(true); renderPanel();
+  });
+}
+function bindQuotes() {
+  document.querySelectorAll('[data-del-quote]').forEach((b) => b.addEventListener('click', () => {
+    state.editQuotes.splice(Number(b.dataset.delQuote), 1); setDirty(true); renderPanel();
+  }));
+  $('addQuote').addEventListener('click', () => {
+    const text = $('newQuote').value.trim();
+    if (!text.includes(state.entry.char)) { toast('名句要含本字', 'err'); return; }
+    if (state.editQuotes.length >= 2) { toast('最多 2 句', 'err'); return; }
+    state.editQuotes.push({text, title:$('qTitle').value.trim(), author:$('qAuthor').value.trim(),
+      dynasty:$('qDynasty').value.trim(), tag:$('qTag').checked ? '必学' : ''});
+    setDirty(true); renderPanel();
+  });
+}
+
+async function loadRefs(ch, pinyin) {
+  if (state.refLoadedFor === ch) return;
+  state.refLoadedFor = ch;
+  const box = $('refBox'); if (!box) return;
+  try {
+    const res = await fetch('/api/ref?char=' + encodeURIComponent(ch) + '&pinyin=' + encodeURIComponent(pinyin || ''), {cache:'no-store'});
+    const data = await res.json();
+    if (state.current !== ch || !$('refBox')) return;
+    if (!data.refs || !data.refs.length) { box.innerHTML = '<div class="hint">本地参考没有这个字。</div>'; return; }
+    box.innerHTML = data.refs.map((r, i) =>
+      '<details class="ref" ' + (i === 0 ? 'open' : '') + '><summary><b>' + esc(r.label) + '</b><span>' + esc(r.pinyin || '—') + '</span></summary>' +
+      '<div class="en">' + esc(r.text) + '</div></details>').join('') +
+      (data.suggestions && data.suggestions.length ? '<div class="field" style="margin-top:10px"><div class="label"><span>参考建议（机器摘录，必须改写）</span><span id="sugHint"></span></div>' +
+        '<div class="suggest" id="sugText">' + esc(data.suggestions[0]) + '</div>' +
+        '<div class="addrow"><button id="fillSug">填入草稿</button>' + (data.suggestions.length > 1 ? '<button id="cycleSug">换一条</button>' : '') + '</div></div>' : '');
+    let si = 0;
+    if ($('fillSug')) $('fillSug').addEventListener('click', () => {
+      const el = $('gloss'); if (!el) return;
+      el.value = data.suggestions[si]; el.dispatchEvent(new Event('input')); el.focus();
+      toast('已填入草稿，请改写后再保存', 'ok');
+    });
+    if ($('cycleSug')) $('cycleSug').addEventListener('click', () => {
+      si = (si + 1) % data.suggestions.length; $('sugText').textContent = data.suggestions[si];
+    });
+  } catch { box.innerHTML = '<div class="hint">参考加载失败。</div>'; }
+}
+
+function payload() {
+  const status = state.status;
+  const note = ($('note') && $('note').value.trim()) || '';
+  const na = ($('naReason') && $('naReason').value) || '';
+  const pending = ($('pendingReason') && $('pendingReason').value.trim()) || '';
+  if (state.tab === 'glyph') return {char: state.current, field: 'glyph', status, note};
+  if (state.tab === 'gloss') return {
+    char: state.current, field: 'gloss', status,
+    text: $('gloss') ? $('gloss').value.trim() : state.entry.gloss.text,
+    note, na_reason: na, pending_reason: pending
+  };
+  if (state.tab === 'words') return {char: state.current, field: 'words', status, words: state.editWords, note, na_reason: na, pending_reason: pending};
+  return {char: state.current, field: 'quotes', status, quotes: state.editQuotes, note, na_reason: na, pending_reason: pending};
+}
+
+async function save(next) {
+  if (state.saving || !state.entry) return;
+  const p = payload();
+  if (p.field === 'gloss' && (p.status === 'draft' || p.status === 'reviewed')) {
+    const len = [...p.text].length;
+    if (len < 10 || len > 30) { $('err').textContent = '简释 ' + len + ' 字，应为 10–30'; return; }
+    if (p.text.includes(state.current)) { $('err').textContent = '简释不能含本字'; return; }
+  }
+  state.saving = true;
+  const pill = $('savepill'); pill.className = 'savepill dirty'; pill.textContent = '保存中…';
+  try {
+    const res = await fetch('/api/update', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(p)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '保存失败');
+    state.entry = data.entry;
+    state.status = state.tab === 'glyph' ? data.entry.glyph.status : data.entry.statuses[state.tab];
+    state.stats = data.stats;
+    state.editWords = (data.entry.words || []).map((w) => w.word);
+    state.editQuotes = (data.entry.quotes || []).map((q) => ({...q}));
+    setDirty(false); renderStats();
+    const idx = state.rows.findIndex((r) => r.char === state.current);
+    if (idx >= 0) {
+      state.rows[idx].statuses = data.entry.statuses;
+      state.rows[idx].glyph = data.entry.glyph.status;
+    }
+    renderList();
+    toast('已保存 ' + state.current, 'ok');
+    if (next) {
+      const arr = filtered();
+      const i = arr.findIndex((r) => r.char === state.current);
+      const n = arr[(i + 1) % arr.length];
+      if (n && n.char !== state.current) await selectChar(n.char, true);
+      else renderDetail();
+    } else {
+      renderDetail();
+    }
+  } catch (err) {
+    pill.className = 'savepill error'; pill.textContent = '保存失败';
+    toast(err.message, 'err');
+  } finally {
+    state.saving = false;
+  }
+}
+
+$('filter').addEventListener('change', () => { state.filter = $('filter').value; state.limit = 100; renderList(); });
+let searchT = null;
+$('search').addEventListener('input', () => {
+  clearTimeout(searchT);
+  searchT = setTimeout(() => { state.query = $('search').value; state.limit = 100; renderList(); }, 160);
+});
+$('more').addEventListener('click', () => { state.limit += 100; renderList(); });
+window.addEventListener('beforeunload', (e) => {
+  if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
+});
+$('topSave').addEventListener('click', () => save(true));
+document.addEventListener('keydown', (e) => {
+  const inField = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); save(true); return; }
+  if (inField) return;
+  if (e.key === '1') switchTab('glyph');
+  if (e.key === '2') switchTab('gloss');
+  if (e.key === '3') switchTab('words');
+  if (e.key === '4') switchTab('quotes');
+});
+load();
+</script>
+</body>
+</html>

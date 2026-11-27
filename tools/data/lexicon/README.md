@@ -43,6 +43,46 @@ char	pinyin	gloss	words	reviewed
   `--ref` 指定的词典也按同样规则处理，**不要提交到仓库**。
 - 详情页「关于」里的数据来源说明需要补一行：组词由 jieba 词典（MIT）辅助筛选。
 
+## 四栏工作台（P0，SQLite 真源）
+
+2026-11-27 起，四栏（字形 / 意思 / 组词 / 名句）的主数据在：
+
+```
+tools/data/lexicon/lexicon.db
+```
+
+字段状态：
+
+```
+missing / draft / reviewed / flagged / na / pending（待考）
+```
+
+- 内容完成度只统计 `gloss` / `words` / `quotes` 的 `reviewed`；
+- `na` 和 `pending` 都不算完成；`na` 进长期复核，`pending` 留在缺口队列；
+- 字形单独 `glyph_status`：`auto / reviewed / flagged`，不计内容完成度；
+- 名句 `tag='必学'` 表示中小学语文课本；公版诗词 `tag=''`；
+- 高风险按版本在 `risk` 表维护，可带风险发布但必须签字。
+
+建库/重建（会用现有 TSV/JSON 覆盖 DB，先备份）：
+
+```bash
+node tools/build-lexicon-db.mjs --check   # 只校验
+node tools/build-lexicon-db.mjs           # 建库，旧库自动备份
+```
+
+工作台：
+
+```bash
+node tools/lexicon-workbench.mjs
+# 打开 http://127.0.0.1:8787；端口占用：PORT=8788 ...
+```
+
+四栏、四灯、N/A/待考、10-dicts 多源参考、参考建议都在里面；`lexicon-review.mjs`
+是旧的 TSV 单栏审核工具，已不推荐使用。
+
+> 注意：DB 是主数据后，不要再通过旧工具改 `beyond-level1.tsv`；旧 TSV 只作
+> 建库导入/导出。P0 还没做 App JSON 导出，App 仍读旧的 `all.json`/`poem-lines.json`。
+
 ## 全字字义工作单（9,574，进行中）
 
 目标：默认档 9,574 = 一级 3,500 + 工作单 6,074。只补「简释」，不补组词；

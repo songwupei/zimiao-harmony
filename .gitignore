@@ -23,3 +23,8 @@ keystore.properties
 
 # 全字字义生成物：由 tools/build-lexicon-all.mjs 生成，审核前不进仓库
 entry/src/main/resources/rawfile/lexicon/all.json
+
+# 四栏工作台 SQLite 的 WAL/SHM 临时文件
+tools/data/lexicon/lexicon.db-wal
+tools/data/lexicon/lexicon.db-shm
+tools/data/lexicon/lexicon.db-journal
