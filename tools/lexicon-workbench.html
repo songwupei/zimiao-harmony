@@ -276,7 +276,7 @@
       </select>
     </div>
     <div class="qa-list" id="qaList"><div class="hint">加载中…</div></div>
-    <div class="hint qa-foot">高风险可带风险发布，但必须逐条签字；签字只记录已知风险，不修改数据状态。</div>
+    <div class="hint qa-foot">用法：点「字条」看原字 → 修内容/字形 → 回到质检点「签字」，填签字人/备注。签字只记录已知风险，不修改内容状态；高风险可带风险发布，但必须签字。</div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -400,7 +400,7 @@ function renderRisks(risks) {
   $('qaList').innerHTML = risks.map((r) => {
     const ack = r.status === 'acknowledged';
     return '<div class="risk-row">' +
-      '<button class="rc" data-open-char="' + esc(r.char) + '" title="打开字条">' + esc(r.char) + '</button>' +
+      '<button class="rc" data-open-char="' + esc(r.char) + '" data-open-field="' + esc(r.field) + '" title="打开字条">' + esc(r.char) + '</button>' +
       '<div class="risk-main">' +
         '<div class="risk-title">' +
           '<span class="sev ' + esc(r.severity) + '">' + (r.severity === 'high' ? '高' : '中') + '</span>' +
@@ -412,14 +412,15 @@ function renderRisks(risks) {
           ' → ' + esc(r.target_version) + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
       '</div>' +
       '<div class="risk-actions">' +
-        '<button data-open-char="' + esc(r.char) + '">字条</button>' +
+        '<button data-open-char="' + esc(r.char) + '" data-open-field="' + esc(r.field) + '">字条</button>' +
         (ack ? '<button disabled>已签</button>' : '<button data-sign="' + r.id + '">签字</button>') +
       '</div></div>';
   }).join('');
   $('qaList').querySelectorAll('[data-open-char]').forEach((b) => b.addEventListener('click', () => {
     const ch = b.dataset.openChar;
+    const field = b.dataset.openField || 'gloss';
     closeQa();
-    state.tab = 'gloss';
+    state.tab = field === 'glyph' ? 'glyph' : 'gloss';
     selectChar(ch, true);
   }));
   $('qaList').querySelectorAll('[data-sign]').forEach((b) => b.addEventListener('click', async () => {
