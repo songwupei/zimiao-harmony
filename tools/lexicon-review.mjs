@@ -337,7 +337,8 @@ function stats() {
     flagged: rows.filter((r) => r.flagged).length,
     withRef: rows.filter((r) => r.refText).length,
     withSuggest: rows.filter((r) => r.refSuggest).length,
-    withDicts: rows.filter((r) => dictCharSet.has(r.char)).length
+    withDicts: rows.filter((r) => dictCharSet.has(r.char)).length,
+    refCount: rows.filter((r) => r.source === 'ref').length
   };
 }
 

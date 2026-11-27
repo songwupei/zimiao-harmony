@@ -119,6 +119,7 @@
         <option value="all">全部</option>
         <option value="reviewed">已审</option>
         <option value="none">无源/占位</option>
+        <option value="ref">参考改写草稿</option>
         <option value="trad">繁体/异体</option>
         <option value="generic">泛化表述</option>
         <option value="dup">重复简释</option>
@@ -203,6 +204,7 @@ function renderStats() {
     '<span>存疑 <b>' + (s.flagged||0) + '</b></span>' +
     '<span>有参考 <b>' + (s.withRef||0) + '</b></span>' +
     '<span>10-dicts <b>' + (s.withDicts||0) + '</b></span>' +
+    '<span>参考改写 <b>' + (s.refCount||0) + '</b></span>' +
     '<span>一级字已审 <b>3500</b></span>';
 }
 
@@ -212,6 +214,7 @@ function matches(r) {
   if (f === 'unreviewed' && r.reviewed) return false;
   if (f === 'reviewed' && !r.reviewed) return false;
   if (f === 'none' && !(r.reasons||[]).includes('NO_SOURCE')) return false;
+  if (f === 'ref' && r.source !== 'ref') return false;
   if (f === 'trad' && !(r.reasons||[]).includes('TRAD_CLAIM')) return false;
   if (f === 'generic' && !(r.reasons||[]).includes('GENERIC')) return false;
   if (f === 'dup' && !(r.reasons||[]).includes('DUP_GLOSS')) return false;
