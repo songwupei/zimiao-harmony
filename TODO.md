@@ -492,10 +492,10 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [x] P1 第四块：`export-lexicon.mjs` 从 DB 导 `all.json` / `poem-lines.json`
       （当前 9,574 / 3,502 reviewed / 1,283 字名句；默认写缓存，`--write-raw` 覆盖）
 - [x] P1 第五块：`--write-raw` 写入 rawfile，`verify-data` 全部断言通过，
-      unsigned HAP 构建成功（38MB，HAP 内 all.json 699KB / poem-lines 310KB）；
-      名句扩到 1,285 字/2,062 句（含鼙/鼗用户新增）
-- [ ] P1 后续：签名 HAP/真机回归；版本级发布清单/签字汇总；
-      表外组词阈值继续按实际候选校准
+      unsigned/signed HAP 均构建成功（38MB，HAP 内 all.json 699KB /
+      poem-lines 310KB）；名句扩到 1,285 字/2,062 句（含鼙/鼗用户新增）
+- [ ] P1 后续：真机/模拟器安装回归（当前 `hdc list targets` 为空）；
+      版本级发布清单/签字汇总；表外组词阈值继续按实际候选校准
 - [ ] 人工审校 6,074 条（按批过 `reviewed=1`）；167 条确认是否保留占位
 - [ ] 审校完成后生成正式 `all.json`（draft=false）、版本/商店文案/详情页回归
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案

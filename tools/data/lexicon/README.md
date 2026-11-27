@@ -131,7 +131,8 @@ node tools/export-lexicon.mjs --write-raw  # 直接写 rawfile/lexicon/
 - 当前导出：意思 reviewed 3,502、组词 reviewed 3,500、名句 1,285 字/2,062 句
   （含用户新增的鼙/鼗）；
 - `--write-raw` 会覆盖 `poem-lines.json`（tracked），`all.json` 是生成物（ignored）；
-- 写完跑 `node tools/verify-data.mjs`，再 `tools/build-and-sign.sh --unsigned`。
+- 写完跑 `node tools/verify-data.mjs`，再 `tools/build-and-sign.sh`（签名）或
+  `--unsigned`；当前签名 HAP 已构建成功，设备未连接。
 
 `lexicon-review.mjs` 是旧的 TSV 单栏审核工具，已不推荐使用。
 
