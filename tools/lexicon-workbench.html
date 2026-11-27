@@ -215,7 +215,7 @@ const state = {
   tab: ['glyph','gloss','words','quotes'].includes(params.get('tab')) ? params.get('tab') : 'gloss',
   filter: 'all', query: '', limit: 100, dirty: false, status: 'missing',
   saving: false, editWords: [], editQuotes: [], refLoadedFor: null,
-  wordCandidatesFor: null, wordCandidates: [],
+  wordCandidatesFor: null, wordCandidates: [], wordTarget: null,
   quoteCandidatesFor: null, quoteCandidates: []
 };
 const $ = (id) => document.getElementById(id);
@@ -306,6 +306,7 @@ async function selectChar(ch, force=false) {
     state.status = state.tab === 'glyph' ? entry.glyph.status : entry.statuses[state.tab];
     state.refLoadedFor = null;
     state.wordCandidatesFor = null;
+    state.wordTarget = null;
     state.quoteCandidatesFor = null;
     setDirty(false);
     renderList(); renderDetail();
@@ -408,13 +409,13 @@ function renderPanel() {
       '<div class="field"><div class="label"><b>本条备注</b><span>可选</span></div><textarea id="note" style="min-height:48px">' + esc(note) + '</textarea></div>' +
       '<div class="field"><div class="label"><b>参考</b><span>10-dicts / 只核对，不发布</span></div><div id="refBox"><div class="hint">加载参考…</div></div></div>';
   } else if (state.tab === 'words') {
-    body = '<div class="field"><div class="label"><b>组词</b><span>目标：' + targetWords(e.tghz) + '</span></div>' +
+    body = '<div class="field"><div class="label"><b>组词</b><span>目标：<span id="wordTarget">' + (state.wordTarget ? state.wordTarget.label : targetWords(e.tghz)) + '</span></span></div>' +
       '<div class="chips" id="wordChips">' + (state.editWords.length ? state.editWords.map((w, i) =>
         '<span class="chip">' + esc(w) + '<button data-del-word="' + i + '" aria-label="删除">×</button></span>').join('') : '<span class="hint">还没有组词。</span>') + '</div>' +
       '<div class="addrow"><input id="newWord" placeholder="加一个 2–4 字词，含本字"><button id="addWord">添加</button></div>' +
       '<div class="field" style="margin-top:14px"><div class="label"><b>候选</b><span>10-dicts + jieba 词频 · 仅供参考</span></div>' +
         '<div class="chips" id="wordCandidates"><span class="hint">加载候选…</span></div>' +
-        '<div class="hint">点候选加入草稿；候选不会自动通过，也不等于审定词表。</div></div>' +
+        '<div class="hint" id="wordTargetReason">' + esc(state.wordTarget ? state.wordTarget.reason : '') + '</div></div>' +
       '<div class="statusbar" id="statusbar">' +
         ['draft','reviewed','flagged','na','pending'].map((x) => '<button data-st="' + x + '" class="' + (status === x ? 'on' : '') + '">' + STATUS_LABEL[x] + '</button>').join('') +
       '</div>' +
@@ -511,6 +512,9 @@ async function loadWordCandidates(ch) {
     if (state.current !== ch) return;
     state.wordCandidatesFor = ch;
     state.wordCandidates = data.candidates || [];
+    state.wordTarget = data.target || null;
+    if ($('wordTarget')) $('wordTarget').textContent = state.wordTarget ? state.wordTarget.label : targetWords((getRow(ch) || {}).tghz || '0');
+    if ($('wordTargetReason')) $('wordTargetReason').textContent = state.wordTarget ? state.wordTarget.reason : '';
     renderWordCandidates();
   } catch {
     if (box) box.innerHTML = '<span class="hint">候选加载失败，可手输。</span>';

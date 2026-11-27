@@ -96,6 +96,31 @@ function readJieba() {
   return jiebaFreq;
 }
 
+function isProperNounWord(word, definition) {
+  const w = String(word || '');
+  const d = String(definition || '');
+  if (/(县|市|区|镇|省|州|国|河|山|湖|港|岛|街|路|村)$/.test(w)) return true;
+  if (/\b(name|surname)\b/i.test(d)) return true;
+  if (/人名|地名|姓氏|县名|市名|国名|译名/.test(d)) return true;
+  if (/\b(composer|emperor|king|queen|dynasty|county|city|province|river|mountain)\b/i.test(d)) return true;
+  return false;
+}
+
+function wordTarget(tghz, candidates) {
+  if (tghz === '1' || tghz === '2') {
+    return { min: 3, max: 4, label: '3–4 个', reason: '一/二级常用字' };
+  }
+  if (tghz === '3') {
+    return { min: 0, max: 2, label: '0–2 个', reason: '三级生僻字' };
+  }
+  const max = candidates.length ? Number(candidates[0].freq || 0) : 0;
+  const top3 = candidates.slice(0, 3).reduce((sum, x) => sum + Number(x.freq || 0), 0);
+  if (max >= 1000 || top3 >= 1500) {
+    return { min: 2, max: 4, label: '2–4 个', reason: '表外但词频较高' };
+  }
+  return { min: 0, max: 2, label: '0–2 个', reason: '表外低频' };
+}
+
 function wordCandidates(ch) {
   if (!dictsDb || !candStmt) return [];
   if (wordCache.has(ch)) return wordCache.get(ch);
@@ -106,6 +131,7 @@ function wordCandidates(ch) {
     const w = String(r.word || '').trim();
     if (seen.has(w) || !w.includes(ch)) continue;
     if (!/^[\u3400-\u9fff]+$/.test(w)) continue;
+    if (isProperNounWord(w, r.definition)) continue;
     seen.add(w);
     out.push({ word: w, source: r.source, freq: freq.get(w) || 0 });
   }
@@ -168,7 +194,7 @@ if (fs.existsSync(DICTS_DB)) {
       "WHERE headword = ? AND kind = 'char' AND definition <> ''"
     );
     candStmt = dictsDb.prepare(
-      "SELECT e.headword word, e.source source FROM entry_char ec " +
+      "SELECT e.headword word, e.source source, e.definition definition FROM entry_char ec " +
       "JOIN entry e ON e.id = ec.entry_id " +
       "WHERE ec.ch = ? AND e.kind = 'word' AND e.source IN ('xinhua-ci','cedict') " +
       "AND length(e.headword) BETWEEN 2 AND 4"
@@ -565,7 +591,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/word-candidates') {
       const ch = url.searchParams.get('char') || '';
       if ([...ch].length !== 1) return json(res, 400, { error: 'char 必须是单个字' });
-      json(res, 200, { candidates: wordCandidates(ch) });
+      const entry = db.prepare('SELECT tghz FROM entry WHERE char=?').get(ch);
+      const candidates = wordCandidates(ch);
+      json(res, 200, { candidates, target: wordTarget(entry ? entry.tghz : '0', candidates) });
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/update') {
