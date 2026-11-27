@@ -31,6 +31,8 @@ const REF_WORD = process.env.LEXICON_REF_WORD
   || '/home/songwp/NutstoreFiles/8-MyData/ChineseToken/chinese-xinhua/data/word.json';
 const REF_MINI = process.env.LEXICON_REF_MINI
   || '/home/songwp/NutstoreFiles/8-MyData/ChineseToken/dict_mini_20260929/dict_mini_2019_20260929_simplified_pinyin_readable.json';
+const DICTS_DB = process.env.LEXICON_DICTS_DB
+  || '/home/songwp/NutstoreFiles/Knowledge/HANZI/10-dicts/02-db/dicts.db';
 const PORT = Number(process.env.PORT || 8787);
 const MIN_GLOSS = 10;
 const MAX_GLOSS = 30;
@@ -81,6 +83,7 @@ function suggestFromRef(text, char) {
   const clean = (s) => {
     let x = String(s || '')
       .replace(number, '')
+      .replace(/^\[[^\]]+\]\s*/, '')
       .replace(/^[〈<][^〉>]*[〉>]\s*/, '')
       .replace(/（[^）]*）|\([^)]*\)/g, '')
       .replace(/[～~].*$/, '')
@@ -165,6 +168,81 @@ function readMiniRef() {
 const unihan = readUnihan();
 const wordRef = readWordRef();
 const miniRef = readMiniRef();
+
+// 10-dicts 多源库（只读，按字实时查；不进仓库/包）
+let dictsDb = null;
+let dictStmt = null;
+let dictCharSet = new Set();
+const dictCache = new Map();
+const DICT_LABELS = {
+  'moe-concised': '教育部·簡編本',
+  'moe-revised': '教育部·重編本',
+  'moe-mini': '教育部·小字典',
+  'xinhua-zi': '新华字典·汉字',
+  'cedict': 'CC-CEDICT（英文）'
+};
+const DICT_PRIORITY = { 'moe-concised': 0, 'moe-revised': 1, 'xinhua-zi': 2, 'moe-mini': 3, 'cedict': 4 };
+
+async function openDictsDb() {
+  if (!fs.existsSync(DICTS_DB)) {
+    console.log(`10-dicts 未找到（跳过）：${DICTS_DB}`);
+    return;
+  }
+  try {
+    const { DatabaseSync } = await import('node:sqlite');
+    dictsDb = new DatabaseSync(DICTS_DB, { readOnly: true });
+    dictStmt = dictsDb.prepare(
+      "SELECT source, pinyin, definition, quality FROM entry " +
+      "WHERE headword = ? AND kind = 'char' AND definition <> ''"
+    );
+    const all = dictsDb.prepare(
+      "SELECT DISTINCT headword FROM entry WHERE kind = 'char' AND definition <> ''"
+    ).all();
+    dictCharSet = new Set(all.map((x) => x.headword));
+    console.log(`10-dicts：${DICTS_DB}（只读，多源核对）`);
+  } catch (err) {
+    console.log(`10-dicts 打开失败（跳过）：${err.message}`);
+    dictsDb = null;
+  }
+}
+
+function normalizePy(x) {
+  return String(x || '').replace(/ɡ/g, 'g').replace(/\s+/g, '').toLowerCase();
+}
+
+function pyMatch(item, py) {
+  const want = normalizePy(py);
+  if (!want) return true;
+  const have = normalizePy(item.pinyin);
+  return !!have && (have.includes(want) || want.includes(have));
+}
+
+function dictRefs(ch) {
+  if (!dictsDb || !dictStmt) return [];
+  if (dictCache.has(ch)) return dictCache.get(ch);
+  const rows = dictStmt.all(ch);
+  const seen = new Set();
+  const refs = [];
+  for (const r of rows) {
+    const text = truncateRef(r.definition, 800);
+    const key = r.source + '\u0000' + text;
+    if (!text || seen.has(key)) continue;
+    seen.add(key);
+    refs.push({
+      source: r.source,
+      label: DICT_LABELS[r.source] || r.source,
+      pinyin: r.pinyin || '',
+      text,
+      quality: r.quality || ''
+    });
+  }
+  refs.sort((a, b) =>
+    (DICT_PRIORITY[a.source] ?? 99) - (DICT_PRIORITY[b.source] ?? 99));
+  dictCache.set(ch, refs);
+  return refs;
+}
+
+await openDictsDb();
 let notes = readNotes();
 let prefix = [];
 let rows = [];
@@ -258,7 +336,8 @@ function stats() {
     dup: rows.filter((r) => r.reasons.includes('DUP_GLOSS')).length,
     flagged: rows.filter((r) => r.flagged).length,
     withRef: rows.filter((r) => r.refText).length,
-    withSuggest: rows.filter((r) => r.refSuggest).length
+    withSuggest: rows.filter((r) => r.refSuggest).length,
+    withDicts: rows.filter((r) => dictCharSet.has(r.char)).length
   };
 }
 
@@ -368,6 +447,42 @@ const server = http.createServer(async (req, res) => {
       json(res, 200, { rows, stats: stats() });
       return;
     }
+    if (req.method === 'GET' && url.pathname === '/api/ref') {
+      const ch = url.searchParams.get('char') || '';
+      if ([...ch].length !== 1) {
+        json(res, 400, { error: 'char 必须是单个字' });
+        return;
+      }
+      const py = url.searchParams.get('pinyin') || '';
+      const all = dictRefs(ch).slice();
+      // 同音条目优先，避免多音字把「亨」解释成「煮」
+      all.sort((a, b) => {
+        const pa = pyMatch(a, py) ? 1 : 0;
+        const pb = pyMatch(b, py) ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return (DICT_PRIORITY[a.source] ?? 99) - (DICT_PRIORITY[b.source] ?? 99);
+      });
+      const refs = all.slice(0, 5);
+      let suggestions = [];
+      for (const src of ['moe-concised', 'moe-revised', 'xinhua-zi', 'moe-mini']) {
+        const item = refs.find((r) => r.source === src && pyMatch(r, py));
+        if (item) {
+          suggestions = suggestFromRef(item.text, ch);
+          if (suggestions.length > 0) break;
+        }
+      }
+      if (suggestions.length === 0) {
+        for (const src of ['moe-concised', 'moe-revised', 'xinhua-zi', 'moe-mini']) {
+          const item = refs.find((r) => r.source === src);
+          if (item) {
+            suggestions = suggestFromRef(item.text, ch);
+            if (suggestions.length > 0) break;
+          }
+        }
+      }
+      json(res, 200, { refs, suggestions });
+      return;
+    }
     if (req.method === 'GET' && url.pathname === '/api/export') {
       const lines = prefix.slice();
       for (const r of rows) {
@@ -427,6 +542,11 @@ server.on('error', (err) => {
     console.error(err);
   }
   process.exit(1);
+});
+
+process.on('SIGINT', () => {
+  try { if (dictsDb) dictsDb.close(); } catch {}
+  process.exit(0);
 });
 
 server.listen(PORT, '127.0.0.1', () => {

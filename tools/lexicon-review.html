@@ -76,6 +76,10 @@
   #note{min-height:54px;font-size:13px;color:#d7d5cd}
   .en{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--muted);font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap}
   .suggest{background:#2a261c;border:1px solid #4a3f28;border-radius:9px;padding:10px 12px;color:#e8d9b8;font-size:15px;line-height:1.6}
+  .ref{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:6px;overflow:hidden}
+  .ref summary{cursor:pointer;padding:7px 10px;color:var(--muted);font-size:12px;display:flex;gap:8px;align-items:baseline}
+  .ref summary b{color:var(--text);font-size:13px}
+  .ref .en{border:0;border-top:1px solid var(--line);border-radius:0;max-height:220px;overflow:auto}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
   .actions button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:9px 14px}
   .actions button:hover{border-color:#555866}
@@ -198,6 +202,7 @@ function renderStats() {
     '<span>无源 <b>' + (s.noSource||0) + '</b></span>' +
     '<span>存疑 <b>' + (s.flagged||0) + '</b></span>' +
     '<span>有参考 <b>' + (s.withRef||0) + '</b></span>' +
+    '<span>10-dicts <b>' + (s.withDicts||0) + '</b></span>' +
     '<span>一级字已审 <b>3500</b></span>';
 }
 
@@ -309,6 +314,7 @@ function renderDetail(r) {
             '<div class="hint">填入只是放进草稿框，不会保存；直接保存参考原句会被服务端拒绝。请用自己的话重写。</div>' +
           '</div>'
         ) : '') +
+        '<div id="extraRefs"></div>' +
       '</div>' +
       '<div class="field">' +
         '<div class="label"><span>存疑备注（可选，随「存疑」保存）</span></div>' +
@@ -349,12 +355,64 @@ function renderDetail(r) {
     try { await navigator.clipboard.writeText(suggestText()); toast('参考建议已复制', 'ok'); }
     catch { toast('复制失败，请手动选中', 'err'); }
   };
+  loadExtraRefs(r.char);
   $('confirm').onclick = () => save(true, false);
   $('save').onclick = () => save(r.reviewed, false);
   $('saveConfirm').onclick = () => save(true, false);
   $('flag').onclick = () => save(false, true);
   $('next').onclick = nextRow;
   setTimeout(() => gloss.focus(), 30);
+}
+
+async function loadExtraRefs(ch) {
+  const el = $('extraRefs');
+  if (!el) return;
+  el.innerHTML = '<div class="hint">正在查 10-dicts 多源参考…</div>';
+  try {
+    const pinyin = (getRow(ch) || {}).pinyin || '';
+    const res = await fetch('/api/ref?char=' + encodeURIComponent(ch) + '&pinyin=' + encodeURIComponent(pinyin), {cache:'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (state.current !== ch) return;
+    if (!data.refs || data.refs.length === 0) {
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = '<div class="label" style="margin-top:14px"><span>10-dicts 多源参考（本地，只核对）</span><span>' +
+      data.refs.length + ' 个来源</span></div>' +
+      data.refs.map((r, i) =>
+        '<details class="ref" ' + (i === 0 ? 'open' : '') + '>' +
+          '<summary><b>' + esc(r.label) + '</b><span>' + esc(r.pinyin || '—') + '</span></summary>' +
+          '<div class="en">' + esc(r.text) + '</div>' +
+        '</details>').join('') +
+      (data.suggestions && data.suggestions.length ? (
+        '<div class="field" style="margin-top:12px">' +
+          '<div class="label"><span>10-dicts 参考建议（多源，机器摘录）</span><span style="color:#d6b36a">必须改写</span></div>' +
+          '<div class="suggest" id="dictSuggest">' + esc(data.suggestions[0]) + '</div>' +
+          '<div class="actions" style="margin-top:8px">' +
+            '<button id="fillDictSuggest">填入草稿</button>' +
+            (data.suggestions.length > 1 ? '<button id="cycleDictSuggest">换一条</button>' : '') +
+          '</div>' +
+          '<div class="hint">只填草稿，不保存；直接保存参考原句会被服务端拒绝。</div>' +
+        '</div>'
+      ) : '');
+    let di = 0;
+    const dictText = () => (data.suggestions && data.suggestions[di]) || '';
+    if ($('fillDictSuggest')) $('fillDictSuggest').onclick = () => {
+      if (!dictText()) return;
+      const box = $('gloss');
+      box.value = dictText();
+      box.dispatchEvent(new Event('input'));
+      box.focus();
+      toast('已填入 10-dicts 建议，请改写后再保存', 'ok');
+    };
+    if ($('cycleDictSuggest')) $('cycleDictSuggest').onclick = () => {
+      di = (di + 1) % data.suggestions.length;
+      $('dictSuggest').textContent = dictText();
+    };
+  } catch {
+    el.innerHTML = '';
+  }
 }
 
 function validate(gloss, ch) {

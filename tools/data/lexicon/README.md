@@ -95,6 +95,26 @@ node tools/lexicon-review.mjs
 
 可用 `LEXICON_REF_WORD` / `LEXICON_REF_MINI` 换路径；找不到就跳过。
 
+### 10-dicts 多源库（只读，推荐）
+
+`/home/songwp/NutstoreFiles/Knowledge/HANZI/10-dicts/02-db/dicts.db`
+（SQLite，715,316 条、19,848 字；`source` 分栏，不合并原文）。
+
+审核页按字实时查 `/api/ref?char=亨&pinyin=hēng`，显示：
+
+- `moe-concised` 教育部·簡編本（短、现代，优先）
+- `moe-revised` 教育部·重編本（全，带古例）
+- `xinhua-zi` 新华字典·汉字
+- `moe-mini` 教育部·小字典（注音混排）
+- `cedict` CC-CEDICT（英文）
+
+覆盖率：**5,990 / 6,074**（含 CEDICT）；纯中文源 **5,902**；167 个无源字中
+**128** 个能查到。按字的常用拼音优先选义项（避免把「亨 hēng」解释成「煮 pēng」），
+并抽 1–3 条短建议填草稿。可用 `LEXICON_DICTS_DB` 换路径。
+
+**许可**：教育部六源 CC BY-ND、CC-CEDICT BY-SA、新华 MIT（正文来源另算）。
+本机只读核对，原文不改、不复制、不进仓库/包；最终简释必须自己写。
+
 **许可边界**：`chinese-xinhua` 仓库是 MIT，但数据是字典站整理/抓取，版权状态不适合随包；
 `dict_mini` 也没有明确再分发许可。它们只放在本机 `tools/.cache` 或 Nutstore 里作核对，
 **不复制原句、不改写原句、不进仓库、不进安装包**。参考释义只用来确认义项，最终简释仍自己写。
