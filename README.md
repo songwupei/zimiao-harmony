@@ -61,6 +61,10 @@
 > `level1.json`，详情页只有 3,500 字简释。Android 改出 **1.4.4 / 1004104** 补上
 > 全量字义（`all.json` 优先、`level1.json` 兜底），鸿蒙 1.4.3 包不动。详见
 > `TODO.md`「Android 1.4.4 · 字义同步」。
+>
+> Android 1.4.4 已出包（2026-11-29）：`../releases/1.4.4/android/`
+> （release 签名、非 debuggable，SHA256 `33bc98ea…`）。版本级签字与
+> F-Droid/Codeberg 发布仍待 `songwupei` 确认/端源。
 
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
