@@ -68,7 +68,7 @@
 
 ---
 
-## Android 1.4.4 · 字义同步（2026-11-28）—— 出包待发
+## Android 1.4.4 · 字义同步（2026-11-28）—— 已出包，待签字/发布
 
 **背景**：鸿蒙 1.4.3 的 9,574 字字义（`lexicon/all.json`）虽然随
 `android/build.sh` 同步进了 APK，但 `LexiconRepository` 仍写死读
@@ -84,9 +84,16 @@
       167 占位），补 Unihan kDefinition 参考说明
 - [x] feature-matrix 补「字义数据」行；store/listing 版本与 9,574 文案；
       Android README 对齐 1.4.4
-- [ ] 构建 debug，模拟器验收「亨」「鼙」「苗」与冷启动
-- [ ] 出 release、验签、归档 `releases/1.4.4/android/`、写 BUILD-android.json
-- [ ] 1.4.4 版本级签字（新 APK 哈希；接受范围同 1.4.3 数据）
+- [x] 构建 debug + release；`LexiconParseTest` 2 项、`StrokeScorerTest` 9 项通过
+- [x] release 验签（`ec715dd3…`）、归档 `releases/1.4.4/android/`、
+      写 `BUILD-android.json` / `SHA256SUMS`
+      （APK `33bc98ea4fc8906240cb234ede644687cf21ce73153b642279d4827a6f7b8739`，
+      21,070,137 B，versionCode 1004104，非 debuggable）
+- [ ] 真机 / KVM 模拟器 UI 验收：本机无 `/dev/kvm`，TCG 下
+      `system_server` 在 `installd.createAppData` 阶段被 Watchdog 杀死，
+      APK 装不进去；需换有 KVM 的机器或真机补验「亨」「鼙」「苗」/冷启动
+- [ ] 1.4.4 版本级签字（`releases/1.4.4/RELEASE-SIGNOFF.*` 已建，待
+      `songwupei` 确认新哈希；接受范围同 1.4.3 数据）
 - [ ] F-Droid/Codeberg 发布（用户自己端源；先 `publish-android.sh --dry-run`）
 
 **注意**：鸿蒙 1.4.3 包内仍是旧版 DICTIONARY-NOTICE（一级 3500），1.4.3 已签、

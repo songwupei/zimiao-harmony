@@ -55,6 +55,17 @@ ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
 - 平板分栏：`wm density 160`（1080dp 宽）下左列表 300dp + 右详情/空态正常
 - 自适应图标：`mipmap-anydpi-v26`（奶油底 + 居中前景）
 
+## 1.4.4 字义同步验证（2026-11-29）
+
+- [x] `LexiconParseTest`：`all.json` 9,574 条解析通过；「亨」草稿简释/组词、
+  「鼙」小鼓释义/组词、新字空组词；一级 3,500 条与 `level1.json` 逐条相等
+- [x] release APK：`1.4.4 / 1004104`，正式 release keystore 签名，
+  非 debuggable；包内 `all.json` 699,042 B
+- [x] `check-android-sync.mjs --release` 通过（371 文件）
+- [ ] 真机 / KVM 模拟器 UI 回归：本机无 `/dev/kvm`，TCG 软件模拟下
+  `system_server` 被 Watchdog 杀死（`installd.createAppData` 超 60s），
+  APK 装不进去；需要在有 KVM 的机器或真机上补验
+
 ## 已知待办
 
 - [ ] 练习页平板双栏（详情/列表已分栏）
