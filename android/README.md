@@ -1,6 +1,7 @@
 # 字苗 · Android 版
 
-鸿蒙 1.4.1 的 Android 移植（Kotlin + Jetpack Compose）。与鸿蒙版：
+鸿蒙 1.4.3 的 Android 移植（Kotlin + Jetpack Compose）。1.4.4 起同步鸿蒙的
+全量字义（`all.json`，9,574 字），鸿蒙端仍是 1.4.3。与鸿蒙版：
 
 - 应用名：字苗
 - **applicationId**：`com.songwupei.zimiao.android`（可与鸿蒙版并存）
@@ -12,7 +13,7 @@
 ```bash
 cd ~/harmony/apps/zimiao/source/android
 ./build.sh debug      # 或 release
-# 产物：dist/字苗-1.4.1.android.apk（release 也用 debug 签名）
+# 产物：dist/字苗-1.4.4.android.apk（release 用正式 release keystore 签名）
 ```
 
 工具链复用咿呀毅芽那套（`~/harmony/apps/yiyayiya/.android-sdk`、`.gradle-dist`、
@@ -30,13 +31,13 @@ ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
 
 本工程已并入鸿蒙仓库（单仓双端）：`source/android/`，与 `entry/` 同一个 git。
 
-## 已实现（对齐鸿蒙 1.4.1）
+## 已实现（对齐鸿蒙 1.4.3 数据）
 
 | 模块 | 说明 |
 |---|---|
 | 字库 | 三档 9,574 / 27,506 / 70,226；70,226 外 49 个兼容/Ext C 只做角色层、不进列表；分片 LRU |
 | 列表 | 汉字 / 拼音 / 批量查字；1–48 画分段长列表（段头吸顶、段内按部首聚集、顶部笔画定位）；部首·笔画·规范级别·字形四类筛选（faceted）；繁/正/异/台角标；滚动收起「字苗」；简繁提示 |
-| 详情 | 田字格 + 逐笔动画（0.5×–2×，上一笔/下一笔/播放/重置）；字形卡；字义/组词/名句；无分笔字的整字描红态 |
+| 详情 | 田字格 + 逐笔动画（0.5×–2×，上一笔/下一笔/播放/重置）；字形卡；字义 9,574 字 / 组词一级字 / 名句 1,285 字；无分笔字的整字描红态 |
 | 练习 | 整字或逐笔提交、v2 结构评分（`StrokeScorer` 逐行移植）、回退、看示范、涂画提示 |
 | 描红 | 整字淡淡垫底 + 墨迹，清除重来 |
 | 记录 | 同字一条、+1、上限 500；今天/昨天/日期分组；删除/清空；CSV（BOM）/ TXT / STD-001 JSON 导出与导入（与鸿蒙版互通） |
@@ -58,7 +59,7 @@ ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
 
 - [ ] 练习页平板双栏（详情/列表已分栏）
 - [ ] 与鸿蒙版备份互导（Android 侧已导出/导入自测；鸿蒙包待互测）
-- [ ] release keystore（当前 release 也用 debug 签名）
+- [ ] 字义 6,072 条 draft 待人工审校（与鸿蒙共用同一份数据）
 
 ## 单元测试
 

@@ -1,17 +1,17 @@
 {
   "versionName": "1.4.3",
-  "dataVersion": "2026-11-27",
+  "dataVersion": "2026-11-28",
   "platforms": {
     "harmony": {
       "versionCode": 1004003,
       "artifact": "releases/1.4.3/字苗-1.4.3.app"
     },
     "android": {
-      "versionCode": 1004103,
+      "versionCode": 1004104,
       "build": 1,
-      "artifact": "releases/1.4.3/android/字苗-1.4.3.android.apk",
-      "versionName": "1.4.3"
+      "artifact": "releases/1.4.4/android/字苗-1.4.4.android.apk",
+      "versionName": "1.4.4"
     }
   },
-  "note": "versionName 两端共享 1.4.3；platforms.<端>.versionName 可覆盖（本轮两端同号，保留覆盖位备用）。versionCode 各端独立递增。"
+  "note": "1.4.3 鸿蒙包已签、待 AGC；Android 1.4.4 单独补字义同步（all.json 优先），两端版本号暂时不同。versionCode 各端独立递增。"
 }

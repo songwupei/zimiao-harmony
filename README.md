@@ -57,6 +57,11 @@
 完整签字文件：`../releases/1.4.3/RELEASE-SIGNOFF.md`、`RELEASE-SIGNOFF.json`。
 重新打包后必须重新签字。
 
+> **Android 1.4.3 未发布**：APK 里虽带 `all.json`，但 `LexiconRepository` 仍读
+> `level1.json`，详情页只有 3,500 字简释。Android 改出 **1.4.4 / 1004104** 补上
+> 全量字义（`all.json` 优先、`level1.json` 兜底），鸿蒙 1.4.3 包不动。详见
+> `TODO.md`「Android 1.4.4 · 字义同步」。
+
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
   展开态按窗口尺寸走响应式布局）

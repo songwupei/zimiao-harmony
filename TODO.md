@@ -3,9 +3,9 @@
 > 分两条线：**上架线**（只差 AGC/主体侧操作）与**工程线**。
 > 恢复工作的完整说明见 `HANDOFF.md`；动代码前先看 `NOTES.md`。
 
-**更新时间**：2026-11-27
-**状态**：**1.4.3 发布包已构建并完成版本级签字，待 AGC/Android 渠道提交；
-1.4.4 继续处理风险与 draft 简释。**
+**更新时间**：2026-11-28
+**状态**：**1.4.3 鸿蒙包已签，待 AGC；Android 1.4.3 未发布，改用 1.4.4
+补字义同步（F-Droid 源仍是 1.4.1）**。1.4.4 双端继续处理风险与 draft 简释。
 1.0.1 见第〇节，1.0.2 见第一节，1.0.3 见一之五，1.1.0 见一之六，1.1.1 见一之八，
 1.2.0 见一之九，1.2.1 见一之十，1.3.0 见一之十一。
 
@@ -60,10 +60,38 @@
 - [x] `check-android-sync.mjs --release` 通过（371 文件一致）
 - [x] Android APK 版本/签名/哈希核对通过
 - [ ] AGC 提审 1.4.3（用 `.app`，更新说明 `../store/新版本特性-1.4.3.md`）
-- [ ] Android 渠道发布前，在 Android 设备/模拟器安装运行回归（当前只验了包）
+- [x] Android 1.4.3 APK 未进 F-Droid（仓库仍是 1.4.1）；字义加载漏接线，
+      改出 Android 1.4.4，见下节
 - [ ] 1.4.4：处理 857 高风险、454 中风险，继续审校 6,072 条 draft
 
 **规则**：上面三个哈希是签字对象；只要重新打包/改数据，哈希变化，本签字作废，必须重新签。
+
+---
+
+## Android 1.4.4 · 字义同步（2026-11-28）—— 出包待发
+
+**背景**：鸿蒙 1.4.3 的 9,574 字字义（`lexicon/all.json`）虽然随
+`android/build.sh` 同步进了 APK，但 `LexiconRepository` 仍写死读
+`level1.json`，Android 1.4.3 实际只显示 3,500 个一级字的简释/组词；名句
+（1,285 字 / 2,062 句）走另一条链路，已同步。F-Droid 源里最新仍是 1.4.1，
+1.4.3 Android 包没有发布，因此不改 1.4.3，单独出 Android 1.4.4 补上。
+
+- [x] `LexiconRepository` 改 `all.json` 优先、`level1.json` 兜底
+      （与鸿蒙 `LexiconLoader` 同序；3,500 条老内容与 all.json 逐条一致）
+- [x] 版本：Android `1.4.4 / 1004104`；`shared/version.json` 用按端
+      versionName 覆盖；鸿蒙仍 `1.4.3 / 1004003`
+- [x] `DICTIONARY-NOTICE.txt` 第六节改 9,574（3,500 已审 + 6,072 draft +
+      167 占位），补 Unihan kDefinition 参考说明
+- [x] feature-matrix 补「字义数据」行；store/listing 版本与 9,574 文案；
+      Android README 对齐 1.4.4
+- [ ] 构建 debug，模拟器验收「亨」「鼙」「苗」与冷启动
+- [ ] 出 release、验签、归档 `releases/1.4.4/android/`、写 BUILD-android.json
+- [ ] 1.4.4 版本级签字（新 APK 哈希；接受范围同 1.4.3 数据）
+- [ ] F-Droid/Codeberg 发布（用户自己端源；先 `publish-android.sh --dry-run`）
+
+**注意**：鸿蒙 1.4.3 包内仍是旧版 DICTIONARY-NOTICE（一级 3500），1.4.3 已签、
+不重打；等鸿蒙 1.4.4 出包时带上新说明。`all.json` 是生成物（`.gitignore`），
+本次不重新生成，哈希以 `shared/data.sha256` 为准。
 
 ---
 
@@ -561,6 +589,11 @@ NFKC 后 14 个已在默认档可见表、8 个在基础表但当前档不可见
 - [ ] 人工审校 6,074 条（按批过 `reviewed=1`）；167 条确认是否保留占位
 - [ ] 审校完成后生成正式 `all.json`（draft=false）、版本/商店文案/详情页回归
 - [ ] 全量审完后生成正式 `all.json`（draft=false）、`verify-data` / 版本 / 商店文案
+
+**Android 同步（2026-11-28）**：
+- [x] `LexiconRepository` 改 `all.json` 优先、`level1.json` 兜底；Android 1.4.4
+      与鸿蒙 1.4.3 用同一份数据（9,574 条，3,502 reviewed / 6,072 draft）
+- [ ] Android 1.4.4 模拟器回归、release/归档、签字、F-Droid 发布
 
 **待你拍板**：
 - [ ] 范围：9,574（推荐）/ 27,506 / 70,226
