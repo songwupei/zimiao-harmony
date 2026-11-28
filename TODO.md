@@ -94,7 +94,9 @@
       APK 装不进去；需换有 KVM 的机器或真机补验「亨」「鼙」「苗」/冷启动
 - [ ] 1.4.4 版本级签字（`releases/1.4.4/RELEASE-SIGNOFF.*` 已建，待
       `songwupei` 确认新哈希；接受范围同 1.4.3 数据）
-- [ ] F-Droid/Codeberg 发布（用户自己端源；先 `publish-android.sh --dry-run`）
+- [x] `publish-android.sh --dry-run` 通过（未动 Codeberg/F-Droid）
+- [ ] F-Droid/Codeberg 发布（用户自己端源；先推 `40b143a`/`fe9425e` 到
+      Codeberg `main`，再跑正式命令）
 
 **注意**：鸿蒙 1.4.3 包内仍是旧版 DICTIONARY-NOTICE（一级 3500），1.4.3 已签、
 不重打；等鸿蒙 1.4.4 出包时带上新说明。`all.json` 是生成物（`.gitignore`），
