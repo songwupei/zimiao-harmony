@@ -83,6 +83,7 @@ ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
 - [x] release APK：`1.4.5 / 1004105`，39,459,694 B，正式 release keystore
   签名，非 debuggable；包内 `all.json` 699,042 B + 三份字体
   （SHA256 `78d9781e…`）
+- [x] 已发布：Codeberg release `v1.4.5`、F-Droid `1004105`
 - [x] `check-android-sync.mjs --release` 通过（371 文件）
 - [ ] 真机 / KVM 模拟器 UI 回归：本机无 `/dev/kvm`，TCG 软件模拟下
   `system_server` 被 Watchdog 杀死（`installd.createAppData` 超 60s），

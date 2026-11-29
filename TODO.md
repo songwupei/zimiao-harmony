@@ -4,9 +4,9 @@
 > 恢复工作的完整说明见 `HANDOFF.md`；动代码前先看 `NOTES.md`。
 
 **更新时间**：2026-11-29
-**状态**：**1.4.3 鸿蒙包已签，待 AGC；Android 1.4.5 已出包
-（字义 + 内置字形），待签字/发布；1.4.3/1.4.4 Android 未发布，
-F-Droid 源仍是 1.4.1**。1.4.5 之后双端继续处理风险与 draft 简释。
+**状态**：**1.4.3 鸿蒙包已签，待 AGC；Android 1.4.5 已发布到
+Codeberg/F-Droid（字义 + 内置字形），版本级签字原文待确认；
+1.4.3/1.4.4 Android 未发布**。1.4.5 之后双端继续处理风险与 draft 简释。
 1.0.1 见第〇节，1.0.2 见第一节，1.0.3 见一之五，1.1.0 见一之六，1.1.1 见一之八，
 1.2.0 见一之九，1.2.1 见一之十，1.3.0 见一之十一。
 
@@ -107,7 +107,7 @@ F-Droid 源仍是 1.4.1**。1.4.5 之后双端继续处理风险与 draft 简释
 
 ---
 
-## Android 1.4.5 · 字义 + 内置字形（2026-11-29）—— 已出包，待签字/发布
+## Android 1.4.5 · 字义 + 内置字形（2026-11-29）—— 已发布，待签字确认
 
 **目标**：在 1.4.4 的字义基础上，把 70,226 个可见字全部变成“有字形、可整字
 描红”；字体只用于字头/列表/描红，UI 正文保持系统字体。
@@ -127,8 +127,11 @@ F-Droid 源仍是 1.4.1**。1.4.5 之后双端继续处理风险与 draft 简释
 - [x] debug/release 构建、单测、验签、归档 `releases/1.4.5/android/`
       （APK `78d9781e…`，39,459,694 B，versionCode 1004105，非 debuggable）
 - [ ] 真机/KVM 模拟器 UI 回归（本机无 `/dev/kvm`，TCG 下装不进 APK）
-- [x] `publish-android.sh --dry-run` 通过（未动 Codeberg/F-Droid）
-- [ ] 1.4.5 版本级签字 + F-Droid/Codeberg 发布（用户端源）
+- [x] `publish-android.sh --dry-run` 通过
+- [x] 源码推 Codeberg `main`，建 release `v1.4.5` 并上传 APK/SHA256SUMS
+- [x] F-Droid 仓库更新并 push：CurrentVersionCode 1004105，
+      `latest.json` 已显示 1.4.5；Pages APK 返回 200
+- [ ] 1.4.5 版本级签字（发布已按 2026-11-29 指令执行，原文待确认）
 
 **注意**：字体是 Android 端资产，不放进 rawfile，鸿蒙 HAP 不会变大；鸿蒙端
 后续要用同一套字体，需要单独做 `FontCollection`/按字选择。

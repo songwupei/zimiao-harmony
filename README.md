@@ -63,9 +63,10 @@
 > 并内置三档字形字体（霞鹜文楷 + 遍黑体，70,226 字显示/描红），鸿蒙 1.4.3
 > 包不动。详见 `TODO.md`「Android 1.4.5」。
 >
-> 1.4.5 已出包：`../releases/1.4.5/android/`（39,459,694 B，release 签名、
-> 非 debuggable，SHA256 `78d9781e…`）。版本级签字与 F-Droid/Codeberg
-> 发布仍待 `songwupei` 确认/端源。
+> 1.4.5 已发布：`../releases/1.4.5/android/`（39,459,694 B，release 签名、
+> 非 debuggable，SHA256 `78d9781e…`）。Codeberg release
+> <https://codeberg.org/songwupei/zimiao-harmony/releases/tag/v1.4.5>，
+> F-Droid <https://songwupei.codeberg.page/fdroid/>。版本级签字原文待确认。
 
 - 包名：`com.songwupei.zimiao`
 - 目标：手机（phone）+ 平板（tablet）；折叠屏照常支持（折叠屏就是 phone，
