@@ -23,8 +23,8 @@ android {
         applicationId = "com.songwupei.zimiao.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1004104
-        versionName = "1.4.4"
+        versionCode = 1004105
+        versionName = "1.4.5"
     }
 
     signingConfigs {

@@ -60,7 +60,8 @@ fun TraceScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) {
                 "‹", fontSize = 30.sp, color = p.textPrimary,
                 modifier = Modifier.clickable { vm.back() }.padding(horizontal = 10.dp),
             )
-            Text("描红 · $char", fontSize = 20.sp, fontWeight = FontWeight.Medium, color = p.textPrimary)
+            Text("描红 · ", fontSize = 20.sp, fontWeight = FontWeight.Medium, color = p.textPrimary)
+            GlyphText(char, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = p.textPrimary)
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
             val sideDp = min(min(maxWidth.value, maxHeight.value) * 0.94f, 520f)
@@ -110,7 +111,7 @@ fun TraceScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) {
                     ) {
                         TianZiGe()
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
+                            GlyphText(
                                 char, fontSize = (sideDp.value * 0.72f).sp,
                                 color = p.guideFaint, textAlign = TextAlign.Center,
                             )

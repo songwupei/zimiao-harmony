@@ -240,7 +240,7 @@ private fun HistoryRowItem(vm: AppViewModel, row: HistoryRow) {
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(foldCompatChar(row.char), fontSize = 26.sp, color = p.textPrimary,
+        GlyphText(foldCompatChar(row.char), fontSize = 26.sp, color = p.textPrimary,
             modifier = Modifier.width(52.dp))
         Column(Modifier.weight(1f)) {
             Text(

@@ -1,7 +1,8 @@
 # 字苗 · Android 版
 
-鸿蒙 1.4.3 的 Android 移植（Kotlin + Jetpack Compose）。1.4.4 起同步鸿蒙的
-全量字义（`all.json`，9,574 字），鸿蒙端仍是 1.4.3。与鸿蒙版：
+鸿蒙 1.4.3 的 Android 移植（Kotlin + Jetpack Compose）。1.4.5 起同步鸿蒙的
+全量字义（`all.json`，9,574 字），并内置三档字形字体（70,226 字）；
+鸿蒙端仍是 1.4.3。与鸿蒙版：
 
 - 应用名：字苗
 - **applicationId**：`com.songwupei.zimiao.android`（可与鸿蒙版并存）
@@ -13,7 +14,7 @@
 ```bash
 cd ~/harmony/apps/zimiao/source/android
 ./build.sh debug      # 或 release
-# 产物：dist/字苗-1.4.4.android.apk（release 用正式 release keystore 签名）
+# 产物：dist/字苗-1.4.5.android.apk（release 用正式 release keystore 签名）
 ```
 
 工具链复用咿呀毅芽那套（`~/harmony/apps/yiyayiya/.android-sdk`、`.gradle-dist`、
@@ -55,12 +56,32 @@ ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
 - 平板分栏：`wm density 160`（1080dp 宽）下左列表 300dp + 右详情/空态正常
 - 自适应图标：`mipmap-anydpi-v26`（奶油底 + 居中前景）
 
-## 1.4.4 字义同步验证（2026-11-29）
+## 内置字形字体（1.4.5）
+
+三份字体只用于单字字形：列表字格、详情字头、无笔顺大字、描红底字、查字记录、
+简繁角标；UI 正文仍用系统字体。字体源文件、许可、SHA256、子集生成命令见
+`android/fonts/README.md`。
+
+| 档位 | 可见字 | 字体 | 原始体积 |
+|---|---:|---|---:|
+| 默认 | 9,574 | `LXGW-base.ttf`（霞鹜文楷，基础区 20,945 子集） | 12.6MB |
+| 扩展 A | 27,506 | + `LXGW-extA.ttf`（6,561） | 3.9MB |
+| 扩展 B | 70,226 | + `Plangothic-ExtB.ttf`（遍黑体，42,720） | 13.8MB |
+
+- `build.sh` 在 rawfile 同步后把 `android/fonts/*.ttf` 拷进 `assets/fonts/`，
+  并校验 `fonts/SHA256SUMS`；不装 fontTools 时跳过覆盖断言（release 前单独跑）。
+- `GlyphFonts` 按码位选字体，`GlyphText` 只替换单字显示；扩展 B 现在也能
+  整字描红，不再显示方框。
+- `android/fonts/verify.py` 断言 9,574 / 27,506 / 70,226 三档 0 缺字。
+
+## 1.4.5 字义 + 字体验证（2026-11-29）
 
 - [x] `LexiconParseTest`：`all.json` 9,574 条解析通过；「亨」草稿简释/组词、
   「鼙」小鼓释义/组词、新字空组词；一级 3,500 条与 `level1.json` 逐条相等
-- [x] release APK：`1.4.4 / 1004104`，正式 release keystore 签名，
-  非 debuggable；包内 `all.json` 699,042 B
+- [x] 字体覆盖：9,574 / 27,506 / 70,226 三档 0 缺字（`fonts/verify.py`）
+- [x] 字体文件 SHA256 与 `fonts/SHA256SUMS` 一致；三个子集共 30.7MB
+- [ ] release APK：`1.4.5 / 1004105`，正式 release keystore 签名，
+  非 debuggable；包内 `all.json` 699,042 B + 字体
 - [x] `check-android-sync.mjs --release` 通过（371 文件）
 - [ ] 真机 / KVM 模拟器 UI 回归：本机无 `/dev/kvm`，TCG 软件模拟下
   `system_server` 被 Watchdog 杀死（`installd.createAppData` 超 60s），

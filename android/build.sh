@@ -37,6 +37,23 @@ fi
 # Android 版隐私政策：平台托管声明那句话不适用，构建时覆盖进 assets
 cp "$(pwd)/privacy-android.txt" app/src/main/assets/licenses/PRIVACY-POLICY-ANDROID.txt
 
+# 内置字形字体：只在 Android 端，不进 rawfile（否则鸿蒙 HAP 也会带 30MB）
+FONT_SRC="$(pwd)/fonts"
+if [ -d "$FONT_SRC" ]; then
+  ( cd "$FONT_SRC" && sha256sum -c SHA256SUMS )
+  mkdir -p app/src/main/assets/fonts app/src/main/assets/licenses
+  cp "$FONT_SRC"/*.ttf app/src/main/assets/fonts/
+  cp "$FONT_SRC"/FONT-NOTICE.txt app/src/main/assets/licenses/FONT-NOTICE.txt
+  cp "$FONT_SRC"/OFL-LXGW.txt app/src/main/assets/licenses/OFL-LXGW.txt
+  cp "$FONT_SRC"/OFL-Plangothic.txt app/src/main/assets/licenses/OFL-Plangothic.txt
+  # 覆盖断言需要 fonttools；构建机没装时只提醒，release 前单独跑 verify.py
+  if python3 -c "import fontTools" >/dev/null 2>&1; then
+    python3 "$FONT_SRC/verify.py"
+  else
+    echo "! 没装 fontTools，跳过三档字体覆盖断言（android/fonts/verify.py）"
+  fi
+fi
+
 # 双端同步校验：版本名 + 字库/文案哈希（改数据后先跑 tools/check-android-sync.mjs --write）
 node "$ROOT/tools/check-android-sync.mjs"
 

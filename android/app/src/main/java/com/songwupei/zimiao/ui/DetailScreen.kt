@@ -100,7 +100,6 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
         }
         strokeCount = dict.getStrokeCount(char).let { if (it == 0) supplement?.strokeCount ?: 0 else it }
         tghz = dict.getTghzLevel(char)
-        glyphRisk = glyphRisk || dict.mayLackGlyph(char)
         if (!dict.hasStrokeData(char)) {
             noStrokes = true
             loaded = true
@@ -202,7 +201,7 @@ fun DetailScreen(vm: AppViewModel, char: String, modifier: Modifier = Modifier) 
                 "‹", fontSize = 30.sp, color = p.textPrimary,
                 modifier = Modifier.clickable { vm.back() }.padding(horizontal = 10.dp),
             )
-            Text(char, fontSize = 22.sp, fontWeight = FontWeight.Medium, color = p.textPrimary)
+            GlyphText(char, fontSize = 22.sp, fontWeight = FontWeight.Medium, color = p.textPrimary)
             Text(
                 if (pinyin.isNotEmpty()) pinyin else "",
                 fontSize = 12.sp, color = p.textSecondary,
@@ -375,7 +374,7 @@ private fun BoardSection(
             )
             if (glyphRisk) {
                 Text(
-                    "系统字体可能没有这个字的字形，格子里可能显示成方框。",
+                    "这个字不在内置字形表里，格子里可能显示成方框。",
                     fontSize = 12.sp, color = p.vermilion,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -393,7 +392,7 @@ private fun BoardSection(
                         onPlayFinished = onFinished,
                     )
                 } else if (noStrokes) {
-                    Text(
+                    GlyphText(
                         char,
                         fontSize = (side.value * 0.72f).sp,
                         color = p.guideFaint,
@@ -532,7 +531,7 @@ private fun Meaning(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(chip.label, fontSize = 10.sp, color = p.vermilion)
-                            Text(
+                            GlyphText(
                                 chip.char, fontSize = 20.sp, color = p.textPrimary,
                                 modifier = Modifier.padding(start = 5.dp),
                             )

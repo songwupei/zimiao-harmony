@@ -1,17 +1,17 @@
 {
   "versionName": "1.4.3",
-  "dataVersion": "2026-11-28",
+  "dataVersion": "2026-11-29",
   "platforms": {
     "harmony": {
       "versionCode": 1004003,
       "artifact": "releases/1.4.3/字苗-1.4.3.app"
     },
     "android": {
-      "versionCode": 1004104,
+      "versionCode": 1004105,
       "build": 1,
-      "artifact": "releases/1.4.4/android/字苗-1.4.4.android.apk",
-      "versionName": "1.4.4"
+      "artifact": "releases/1.4.5/android/字苗-1.4.5.android.apk",
+      "versionName": "1.4.5"
     }
   },
-  "note": "1.4.3 鸿蒙包已签、待 AGC；Android 1.4.4 单独补字义同步（all.json 优先），两端版本号暂时不同。versionCode 各端独立递增。"
+  "note": "1.4.3 鸿蒙包已签、待 AGC；Android 1.4.5 补字义同步与内置字形字体（70,226 字），两端版本号暂时不同。versionCode 各端独立递增。"
 }

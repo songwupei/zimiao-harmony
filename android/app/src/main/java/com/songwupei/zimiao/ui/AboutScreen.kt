@@ -45,6 +45,8 @@ fun AboutScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var strokeNotice by remember { mutableStateOf("") }
     var dictNotice by remember { mutableStateOf("") }
+    var fontNotice by remember { mutableStateOf("") }
+    var ofl by remember { mutableStateOf("") }
     var arphic by remember { mutableStateOf("") }
     var unicode by remember { mutableStateOf("") }
     var lgpl by remember { mutableStateOf("") }
@@ -59,6 +61,8 @@ fun AboutScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             fun read(path: String): String = runCatching { Assets.text(context, path) }.getOrDefault("")
             strokeNotice = read("licenses/STROKE-DATA-NOTICE.txt")
             dictNotice = read("licenses/DICTIONARY-NOTICE.txt")
+            fontNotice = read("licenses/FONT-NOTICE.txt")
+            ofl = read("licenses/OFL-LXGW.txt")
             arphic = read("licenses/ARPHICPL.TXT")
             unicode = read("licenses/UNICODE-LICENSE.txt")
             lgpl = read("licenses/LGPL.txt")
@@ -98,6 +102,8 @@ fun AboutScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             AboutSection("笔画数据来源与改动说明", strokeNotice)
             AboutSection("部首、拼音、规范级别、简释、组词与名句数据来源", dictNotice)
+            AboutSection("字体来源与许可", fontNotice)
+            AboutSection("SIL Open Font License 全文（霞鹜文楷/遍黑体）", ofl, small = true)
             AboutSection("Arphic Public License 全文", arphic, small = true)
             AboutSection("Unicode License 全文（Unihan 数据）", unicode, small = true)
             AboutSection("LGPL-3.0 全文", lgpl, small = true)

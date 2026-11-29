@@ -222,7 +222,7 @@ class DictRepository(private val context: Context) {
     fun mayLackGlyph(char: String): Boolean = origins[char] == ORIGIN_EXT_B
 
     fun canTrace(char: String): Boolean =
-        strokeChars.contains(char) || (metas.containsKey(char) && getCharTier(char) != ORIGIN_EXT_B)
+        strokeChars.contains(char) || metas.containsKey(char)
 
     suspend fun loadChar(char: String): CharStrokeData? {
         ensureIndex()

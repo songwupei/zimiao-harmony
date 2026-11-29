@@ -644,7 +644,7 @@ private fun CharCell(
 ) {
     val p = LocalPalette.current
     Box(Modifier.size(cell).clickable { onClick(ch) }) {
-        Text(
+        GlyphText(
             ch, fontSize = font, color = p.textPrimary,
             modifier = Modifier.align(Alignment.Center),
         )
@@ -811,7 +811,7 @@ private fun VariantHint(chips: List<VariantChip>, onClick: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(chip.label, fontSize = 9.sp, color = if (idx == 0) p.textSecondary else p.vermilion)
-                Text(
+                GlyphText(
                     chip.char, fontSize = 18.sp,
                     color = if (idx == 0) p.textPrimary else p.vermilion,
                     modifier = Modifier.padding(start = 3.dp),

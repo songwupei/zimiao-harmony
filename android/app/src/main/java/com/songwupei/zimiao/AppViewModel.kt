@@ -17,6 +17,7 @@ import com.songwupei.zimiao.data.RegionMode
 import com.songwupei.zimiao.data.SettingsRepository
 import com.songwupei.zimiao.data.ThemeMode
 import com.songwupei.zimiao.data.VariantRepository
+import com.songwupei.zimiao.ui.GlyphFonts
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -91,6 +92,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         try {
             dict.ensureIndex()
             dict.applyTiers(tier1, tier2)
+            // 默认档只加载基础字体；扩展 A 一并加载，扩展 B 等首屏后再加载
+            GlyphFonts.ensureTier(getApplication(), if (tier1) 1 else 0)
             variants.ensureLoaded()
             lexicon.ensureLoaded()
             poems.ensureLoaded()
@@ -98,6 +101,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             historyVersion++
             dataVersion++
             ready = true
+            if (tier2) {
+                // 扩展 B 的 42,720 字形较大，放到首屏之后加载；加载完再刷一次列表
+                viewModelScope.launch {
+                    GlyphFonts.ensureTier(getApplication(), 2)
+                    dataVersion++
+                }
+            }
         } catch (e: Exception) {
             loadError = e.message ?: "字库加载失败"
             ready = true
@@ -154,6 +164,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         settings.tier1 = tier1
         settings.tier2 = tier2
         viewModelScope.launch {
+            // 先把目标档字体装好，避免切到扩展 B 时整屏方框闪一下
+            GlyphFonts.ensureTier(getApplication(), if (tier2) 2 else if (tier1) 1 else 0)
             dict.applyTiers(tier1, tier2)
             dataVersion++
         }

@@ -1,0 +1,14 @@
+{
+  "app": "zimiao",
+  "generated": "2026-11-29",
+  "tiers": {
+    "9574": { "chars": 9574, "fonts": ["LXGW-base.ttf"], "missing": 0 },
+    "27506": { "chars": 27506, "fonts": ["LXGW-base.ttf", "LXGW-extA.ttf"], "missing": 0 },
+    "70226": { "chars": 70226, "fonts": ["LXGW-base.ttf", "LXGW-extA.ttf", "Plangothic-ExtB.ttf"], "missing": 0 }
+  },
+  "fonts": [
+    { "file": "LXGW-base.ttf", "covers": "base 20,945", "glyphs": 20949, "bytes": 12583556, "sha256": "48cb7c8d858ef54f8d3c7c57f6f50b7039f93a452a59db5c114f0abd8f3552d4" },
+    { "file": "LXGW-extA.ttf", "covers": "extA 6,561", "glyphs": 6563, "bytes": 4011764, "sha256": "e434fcd8aef944779ba11d992e4ba40a0ee079f1d0a868360c6e07603c9a3b20" },
+    { "file": "Plangothic-ExtB.ttf", "covers": "extB 42,720", "glyphs": 42708, "bytes": 13786944, "sha256": "7d6327dfc53c146537dff4555f3144bafd82ad3ae143b5c61f6c66c5c5f16439" }
+  ]
+}

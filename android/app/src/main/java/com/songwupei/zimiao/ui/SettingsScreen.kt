@@ -86,29 +86,19 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(p.hairline))
                 TierRow(
                     title = "扩展 B 区字库（实验）",
-                    desc = "再加 ${counts.extB} 字，只可查字",
+                    desc = "再加 ${counts.extB} 字，可查、可整字描红",
                     checked = vm.tier2,
                 ) { vm.setTier(2, it) }
             }
             Text(
                 "当前可用 $visible 字：默认 ${counts.strokes} 字有分笔笔顺；" +
-                    "扩展 A 区 ${counts.extA} 字可查、可整字描红；扩展 B 区 ${counts.extB} 字只可查字。",
+                    "扩展 A 区 ${counts.extA} 字可查、可整字描红；扩展 B 区 ${counts.extB} 字可查、可整字描红。",
                 fontSize = 13.sp, color = p.textPrimary, lineHeight = 21.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 14.dp)
                     .background(p.cardBg, RoundedCornerShape(10.dp))
                     .border(1.dp, p.hairline, RoundedCornerShape(10.dp))
                     .padding(14.dp),
             )
-            if (vm.tier2) {
-                Text(
-                    "提示：扩展 B 区的字在多数设备上会显示成方框 □，这是系统字体缺字，不是应用出错。",
-                    fontSize = 13.sp, color = p.vermilion, lineHeight = 20.sp,
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                        .background(p.cardBg, RoundedCornerShape(10.dp))
-                        .border(1.dp, p.hairline, RoundedCornerShape(10.dp))
-                        .padding(14.dp),
-                )
-            }
 
             SectionTitle("查字记录", top = 28.dp)
             Hint("查过的字会自动记在本机，方便回看。关掉只停止新增，已有记录不删。")
