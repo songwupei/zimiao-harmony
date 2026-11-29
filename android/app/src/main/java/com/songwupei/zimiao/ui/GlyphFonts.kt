@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -31,14 +33,15 @@ object GlyphFonts {
     @Volatile private var extB: Typeface? = null
 
     private val families = HashMap<Typeface, FontFamily>()
+    private val loadMutex = Mutex()
 
     private var versionState by mutableIntStateOf(0)
 
     /** GlyphText 读这个值来订阅“字体加载完成”，从而重组。 */
     val version: Int get() = versionState
 
-    /** 加载到指定档位；重复调用安全（已加载的会跳过）。 */
-    suspend fun ensureTier(context: Context, tier: Int) {
+    /** 加载到指定档位；重复调用安全（已加载的会跳过，并发调用串行）。 */
+    suspend fun ensureTier(context: Context, tier: Int) = loadMutex.withLock {
         val app = context.applicationContext
         if (base == null) base = load(app, BASE)
         if (tier >= 1 && extA == null) extA = load(app, EXT_A)
