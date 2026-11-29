@@ -80,8 +80,9 @@ ZIMIAO_ANDROID_USER_HOME=~/harmony/apps/zimiao/.android-home ./build.sh release
   「鼙」小鼓释义/组词、新字空组词；一级 3,500 条与 `level1.json` 逐条相等
 - [x] 字体覆盖：9,574 / 27,506 / 70,226 三档 0 缺字（`fonts/verify.py`）
 - [x] 字体文件 SHA256 与 `fonts/SHA256SUMS` 一致；三个子集共 30.7MB
-- [ ] release APK：`1.4.5 / 1004105`，正式 release keystore 签名，
-  非 debuggable；包内 `all.json` 699,042 B + 字体
+- [x] release APK：`1.4.5 / 1004105`，39,459,694 B，正式 release keystore
+  签名，非 debuggable；包内 `all.json` 699,042 B + 三份字体
+  （SHA256 `78d9781e…`）
 - [x] `check-android-sync.mjs --release` 通过（371 文件）
 - [ ] 真机 / KVM 模拟器 UI 回归：本机无 `/dev/kvm`，TCG 软件模拟下
   `system_server` 被 Watchdog 杀死（`installd.createAppData` 超 60s），
