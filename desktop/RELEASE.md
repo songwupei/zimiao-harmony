@@ -118,16 +118,31 @@ npm run tauri build -- --target universal-apple-darwin
 - Intel Mac 上只能运行验证 x86_64 那一半；arm64 只验证能编出来。
 - 磁盘：Xcode 约 12GB，安装过程要 20–30GB 空闲；8GB 内存首次 release 构建可能 30–60 分钟。
 - 分发时附 sha256，并在下载页写明上面的打开方式。
+- 上传到已有 Release（别新建 tag）：
+
+```bash
+CODEBERG_TOKEN=... ./packaging/publish-asset.sh v1.5.1 \
+  ../releases/1.5.1/desktop/zimiao_1.5.1_universal.dmg
+```
 
 ## 3. Windows
+
+一键（Windows 本机）：`powershell -ExecutionPolicy Bypass -File tools\windows-build.ps1`
 
 ```powershell
 npm run tauri build -- --bundles nsis
 ```
 
-- WebView2：`downloadBootstrapper`（Win11 自带；Win10 首次装会拉）。
+- WebView2：`downloadBootstrapper`（Win11 自带；Win10 首次装会拉运行时）。
 - 安装：NSIS per-user，无需管理员。
+- 未签名：SmartScreen「更多信息 → 仍要运行」，或 `Unblock-File .\<setup>.exe`；
+  下载页文案与检查清单见 [`packaging/windows/RELEASE-NOTES.md`](./packaging/windows/RELEASE-NOTES.md)。
 - 签名：Azure Trusted Signing 或 EV 证书；给 `.exe` 和安装包都签。
+- CI：`.github/workflows/windows.yml`（需把仓库镜像到 GitHub；公开仓库免费）。
+- 交叉编译（最后手段）：需要 `cargo-xwin`、`lld-link`、`makensis` + NSIS 的
+  Stubs/Plugins（Arch 官方仓库没有 nsis，AUR 有）：
+  `npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis`。
+  Tauri 官方明确不建议把它当常规路径；MSI 只能在 Windows 上出。
 - 发布：官网安装包 + `winget` manifest；Microsoft Store 以后再说。
 - 测试：微软拼音、125%/150% 缩放、Win10/11。
 

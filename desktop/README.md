@@ -62,6 +62,10 @@ npm run tauri build -- --bundles deb
       失败提示文案（npm）、Esc/焦点陷阱/aria、0 结果一键清筛选
 - [x] AUR `zimiao-bin`：PKGBUILD 解包官方 deb、依赖系统 `webkit2gtk-4.1`；
       本地 `makepkg` 验证通过（安装体积 61MB，`ldd` 无缺失库）
+- [x] macOS 未签名构建材料：`tools/mac-build.sh`（老 Mac / Monterey，补 all.json、
+      universal）+ `packaging/macos/RELEASE-NOTES.md`
+- [x] Windows 构建材料：`tools/windows-build.ps1`、`packaging/windows/RELEASE-NOTES.md`、
+      GitHub Actions 工作流（NSIS，未签名）
 - [x] 发布候选：release deb 28.70MiB，资源含字体/笔画/许可；已归档到
       `../releases/1.5.1/desktop/`
 - [ ] 签名/公证/上架：需 macOS/Windows 证书与对应系统；Linux AppImage 因
