@@ -82,6 +82,12 @@ npm run tauri build -- --target universal-apple-darwin
 适用：2015 款 Mac（最高 Monterey 12.7.6）、Xcode 14.2 / CLT 14.2、只自己用或内部分发。
 先把系统更到 12.7.6——界面用了 `color-mix()`，需要 Safari 16.2+ 的 WebKit。
 
+一键版：`./tools/mac-build.sh`（加 `--universal` 出通用包）。它会检查环境、缺 `all.json`
+时从 deb 里补、构建并打印 sha256。发布文案与检查清单见
+[`packaging/macos/RELEASE-NOTES.md`](./packaging/macos/RELEASE-NOTES.md)。
+
+手动步骤：
+
 ```bash
 # 1) 工具链
 xcode-select --install                 # 或装 Xcode 14.2（Monterey 最后一版）
