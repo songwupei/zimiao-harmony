@@ -1,0 +1,76 @@
+# 在 GitHub 的 macOS runner 上构建 universal dmg（未签名）。
+# 触发：Actions 手动运行，或推 v* tag。
+name: macos-dmg
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Seed all.json from the released deb
+        working-directory: .
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./desktop/package.json').version")"
+          URL="https://codeberg.org/songwupei/zimiao-harmony/releases/download/v${VERSION}/zimiao_${VERSION}_amd64.deb"
+          WORK="$RUNNER_TEMP/deb"
+          rm -rf "$WORK"; mkdir -p "$WORK/ar"
+          curl -fL --retry 3 -o "$WORK/app.deb" "$URL"
+          tar -xf "$WORK/app.deb" -C "$WORK/ar"
+          DATA="$(ls "$WORK"/ar/data.tar.* | head -1)"
+          mkdir -p "$WORK/tree"
+          tar -xf "$DATA" -C "$WORK/tree"
+          SRC="$WORK/tree/usr/lib/zimiao/resources/data/lexicon/all.json"
+          test -f "$SRC"
+          mkdir -p entry/src/main/resources/rawfile/lexicon
+          cp "$SRC" entry/src/main/resources/rawfile/lexicon/all.json
+          echo "all.json $(wc -c < entry/src/main/resources/rawfile/lexicon/all.json) bytes"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate data
+        run: npm run data
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build universal dmg
+        run: npm run tauri build -- --target universal-apple-darwin
+
+      - name: Record artifact hash
+        run: |
+          set -euo pipefail
+          find src-tauri/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -maxdepth 1 | while read -r f; do
+            echo "$f"
+            shasum -a 256 "$f"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zimiao-macos-dmg
+          path: desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
