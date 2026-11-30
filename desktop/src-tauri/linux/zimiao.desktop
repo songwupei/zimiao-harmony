@@ -1,0 +1,11 @@
+[Desktop Entry]
+Categories={{categories}}
+Comment={{comment}}
+Exec={{exec}}
+Icon={{icon}}
+Name=字苗
+Name[zh_CN]=字苗
+GenericName=汉字笔顺与备课字帖
+Terminal=false
+Type=Application
+StartupWMClass=zimiao-desktop

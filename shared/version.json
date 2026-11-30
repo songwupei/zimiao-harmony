@@ -1,7 +1,15 @@
 {
   "versionName": "1.4.3",
   "dataVersion": "2026-11-29",
+  "schemaVersion": 3,
   "platforms": {
+    "desktop": {
+      "versionName": "1.5.0",
+      "dataVersion": "2026-11-29",
+      "schemaVersion": 3,
+      "status": "rc1",
+      "artifact": "releases/1.5.0/desktop/字苗-1.5.0-linux-x86_64.deb"
+    },
     "harmony": {
       "versionCode": 1004003,
       "artifact": "releases/1.4.3/字苗-1.4.3.app"
@@ -13,5 +21,5 @@
       "versionName": "1.4.5"
     }
   },
-  "note": "1.4.3 鸿蒙包已签、待 AGC；Android 1.4.5 补字义同步与内置字形字体（70,226 字），两端版本号暂时不同。versionCode 各端独立递增。"
+  "note": "1.4.3 鸿蒙包已签、待 AGC；Android 1.4.5 补字义同步与内置字形字体（70,226 字），两端版本号暂时不同。versionCode 各端独立递增。桌面 1.5.0 发布候选：查字/备课/字帖/演示，Linux deb 已出；macOS/Windows 签名待对应系统。"
 }
