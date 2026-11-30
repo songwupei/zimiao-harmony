@@ -1,6 +1,6 @@
 # 字苗桌面版 · 发布说明
 
-> 版本：桌面 1.5.1 / 数据 2026-11-29 / schema 3
+> 版本：桌面 1.5.2 / 数据 2026-11-30 / schema 3
 > 产物：Linux `.deb`（本机已出，28.70MiB）、macOS `.dmg`、Windows NSIS（需对应系统签名）
 
 ## 0. 发布前
@@ -21,8 +21,8 @@ npm run build
 
 ```bash
 npm run tauri build -- --bundles deb
-# 产物：src-tauri/target/release/bundle/deb/zimiao_1.5.1_amd64.deb
-# 归档：../releases/1.5.1/desktop/字苗-1.5.1-linux-x86_64.deb
+# 产物：src-tauri/target/release/bundle/deb/zimiao_1.5.2_amd64.deb
+# 归档：../releases/1.5.2/desktop/字苗-1.5.2-linux-x86_64.deb
 ```
 
 AppImage（需要 `linuxdeploy`/`appimagetool`，CI 里更稳）：
@@ -96,12 +96,12 @@ rustup target add x86_64-apple-darwin aarch64-apple-darwin
 brew install node@22                   # 或 nvm 装 Node 22 LTS
 
 # 2) 代码
-git clone -b desktop/1.5.1-dev ssh://git@codeberg.org/songwupei/zimiao-harmony.git
+git clone -b desktop/1.5.2-dev ssh://git@codeberg.org/songwupei/zimiao-harmony.git
 cd zimiao-harmony/desktop
 
 # 3) all.json 不在 git 里：从已发布 deb 取回（与开发机逐字节一致）
 mkdir -p ../entry/src/main/resources/rawfile/lexicon
-bsdtar -xf ~/Downloads/zimiao_1.5.1_amd64.deb -C /tmp/zimiao-deb
+bsdtar -xf ~/Downloads/zimiao_1.5.2_amd64.deb -C /tmp/zimiao-deb
 bsdtar -xOf /tmp/zimiao-deb/data.tar.* \
   'usr/lib/zimiao/resources/data/lexicon/all.json' \
   > ../entry/src/main/resources/rawfile/lexicon/all.json
@@ -121,8 +121,8 @@ npm run tauri build -- --target universal-apple-darwin
 - 上传到已有 Release（别新建 tag）：
 
 ```bash
-CODEBERG_TOKEN=... ./packaging/publish-asset.sh v1.5.1 \
-  ../releases/1.5.1/desktop/zimiao_1.5.1_universal.dmg
+CODEBERG_TOKEN=... ./packaging/publish-asset.sh v1.5.2 \
+  ../releases/1.5.2/desktop/zimiao_1.5.2_universal.dmg
 ```
 
 ## 3. Windows
@@ -151,10 +151,10 @@ npm run tauri build -- --bundles nsis
 每个版本一个目录，产物命名：
 
 ```
-releases/1.5.1/desktop/
-  字苗-1.5.1-linux-x86_64.deb   # 已归档，sha256 见 BUILD.json
-  字苗-1.5.1-macos-universal.dmg
-  字苗-1.5.1-windows-x64-setup.exe
+releases/1.5.2/desktop/
+  字苗-1.5.2-linux-x86_64.deb   # 已归档，sha256 见 BUILD.json
+  字苗-1.5.2-macos-universal.dmg
+  字苗-1.5.2-windows-x64-setup.exe
   BUILD.json          # gitCommit / dataVersion / schemaVersion / sha256
   RELEASE-NOTES.md
 ```
@@ -170,7 +170,7 @@ releases/1.5.1/desktop/
 - 更新检查是**手动**菜单项（当前未接入），不后台轮询。
 - 隐私说明与移动端共用：字库、字义、简繁、字体都在本地。
 
-## 6. 已知限制（1.5.1）
+## 6. 已知限制（1.5.2）
 
 - 更新通道/自动更新未接入。
 - 字帖导出走系统打印对话框的“存为 PDF”；一键导出 PDF 放 1.5.x。

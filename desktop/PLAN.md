@@ -131,7 +131,7 @@ desktop/
 
 ### 5.2 版本
 
-- `versionName` 各端独立：desktop 1.5.1 / harmony 1.4.3 / android 1.4.5。
+- `versionName` 各端独立：desktop 1.5.2 / harmony 1.4.3 / android 1.4.5。
 - `dataVersion` 共享：`2026-11-29`。
 - `schemaVersion` 共享：当前 `3`（2026-11-29 数据布局）。
 - `shared/version.json` 记三端 + 兼容范围；每个 `BUILD.json` 记 `gitCommit + dataVersion + schemaVersion + sha256`。
@@ -247,7 +247,7 @@ Linux +2–3 周，Windows +2–3 周；全职总计 10–12 周，兼职 ×2。
 
 - `productName` 改 ASCII `zimiao`，修 Debian 包名；桌面入口 `Name=字苗` 用自定义
   `linux/zimiao.desktop` 模板。
-- release deb：`zimiao_1.5.1_amd64.deb` 28.72MiB，`Depends: libwebkit2gtk-4.1-0, libgtk-3-0`，
+- release deb：`zimiao_1.5.2_amd64.deb` 29.22MiB，`Depends: libwebkit2gtk-4.1-0, libgtk-3-0`，
   含 `resources/fonts/*`、`resources/data/strokes/*`、许可。
 - `RELEASE.md` 记录 macOS Developer ID/公证、Windows NSIS/WebView2/签名、归档与校验。
 - 未完成：macOS/Windows 实机签名与产物；AppImage（linuxdeploy 下载超时）；自动更新。

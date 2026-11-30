@@ -3,7 +3,7 @@
 #
 #   ./tools/mac-build.sh                # 只出本机架构，先验证能跑
 #   ./tools/mac-build.sh --universal    # 出 universal（Intel + Apple Silicon）
-#   ./tools/mac-build.sh --deb ~/Downloads/zimiao_1.5.1_amd64.deb
+#   ./tools/mac-build.sh --deb ~/Downloads/zimiao_<版本>_amd64.deb
 #
 # 要求：macOS 12+、Xcode 或 Command Line Tools、Rust stable、Node 20+。
 # all.json 不在 git 里：脚本会从 deb 里取回同一份，没有 deb 时自动从 Codeberg 下载。
@@ -14,7 +14,9 @@ REPO="$(cd "$ROOT/.." && pwd)"
 RAW="$REPO/entry/src/main/resources/rawfile"
 ALL="$RAW/lexicon/all.json"
 CACHE="$ROOT/.cache"
-RELEASE_URL="https://codeberg.org/songwupei/zimiao-harmony/releases/download/v1.5.1/zimiao_1.5.1_amd64.deb"
+VERSION="$(node -p "require('./package.json').version" 2>/dev/null || true)"
+VERSION="${VERSION:-1.5.2}"
+RELEASE_URL="https://codeberg.org/songwupei/zimiao-harmony/releases/download/v${VERSION}/zimiao_${VERSION}_amd64.deb"
 
 UNIVERSAL=0
 DEB="${DEB:-}"
@@ -66,7 +68,7 @@ else
   if [ -z "$DEB" ] || [ ! -f "$DEB" ]; then
     echo "  没找到 deb，从 Codeberg Release 下载（约 29MB）…"
     mkdir -p "$CACHE"
-    DEB="$CACHE/zimiao_1.5.1_amd64.deb"
+    DEB="$CACHE/zimiao_${VERSION}_amd64.deb"
     curl -fL --retry 2 --connect-timeout 20 -o "$DEB" "$RELEASE_URL"
   fi
   echo "  从 $DEB 取 all.json"

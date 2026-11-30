@@ -1,6 +1,6 @@
-# Windows 1.5.1 发布材料（未签名）
+# Windows 1.5.2 发布材料（未签名）
 
-产物：NSIS per-user 安装包 `zimiao_1.5.1_x64-setup.exe`，不需要管理员权限。
+产物：NSIS per-user 安装包 `zimiao_1.5.2_x64-setup.exe`，不需要管理员权限。
 WebView2 用 `downloadBootstrapper`：Win11 自带；Win10 首次安装会联网拉运行时。
 
 ## 一、怎么构建（三选一）
@@ -46,24 +46,24 @@ Tauri 官方明确说这不是常规路径，MSI 更是只能在 Windows 上出�
 - [ ] 备课、打印对话框「打印成 PDF」
 - [ ] 深色模式
 - [ ] 微软拼音输入、125% / 150% 缩放不糊不越界
-- [ ] 设置里版本 `1.5.1`
+- [ ] 设置里版本 `1.5.2`
 - [ ] 记录体积与 sha256
 
 ## 三、Release 追加段落
 
-贴到 `v1.5.1` Release（不要新建 tag）：
+贴到 `v1.5.2` Release（不要新建 tag）：
 
 ```markdown
 ### Windows 10/11（x64，未签名）
 
-- 下载：`zimiao_1.5.1_x64-setup.exe`（<体积>）
+- 下载：`zimiao_1.5.2_x64-setup.exe`（<体积>）
 - sha256：`<待填>`
 - 每用户安装，不需要管理员权限；Win10 首次装会联网获取 WebView2
 
 未签名安装包会触发 SmartScreen：
 
 1. 双击安装包 →「Windows 已保护你的电脑」→ **更多信息** → **仍要运行**；
-2. 或先在 PowerShell 里：`Unblock-File .\zimiao_1.5.1_x64-setup.exe`
+2. 或先在 PowerShell 里：`Unblock-File .\zimiao_1.5.2_x64-setup.exe`
 
 应用完全离线，不联网、不申请权限。
 ```

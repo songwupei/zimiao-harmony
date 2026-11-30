@@ -1,4 +1,4 @@
-# macOS 1.5.1 发布材料（未签名）
+# macOS 1.5.2 发布材料（未签名）
 
 产物由 `tools/mac-build.sh --universal` 在 macOS 12.7.6（2015 款 Intel Mac）上构建。
 没有 Apple 开发者账号，所以**不签名、不公证**，用户首次打开要手动放行。
@@ -13,7 +13,7 @@
 - [ ] 详情：笔顺播放、上一笔/下一笔、简繁异体卡
 - [ ] 备课：新建字表、批量粘贴、生成字帖、打印对话框「存为 PDF」
 - [ ] 深色模式切换后画布与文字颜色正常
-- [ ] 设置里显示版本 `1.5.1`、数据 `2026-11-29 · schema 3`
+- [ ] 设置里显示版本 `1.5.2`、数据 `2026-11-29 · schema 3`
 - [ ] 冷启动无网络请求（断网后重启仍可用）
 - [ ] 记录 dmg 的 sha256 与体积
 
@@ -21,12 +21,12 @@
 
 ## 二、Release 追加段落
 
-贴到现有 `v1.5.1` Release 说明的末尾（不要新建 tag）：
+贴到现有 `v1.5.2` Release 说明的末尾（不要新建 tag）：
 
 ```markdown
 ### macOS 12 及以上（Universal，未签名）
 
-- 下载：`zimiao_1.5.1_universal.dmg`（<体积>）
+- 下载：`zimiao_1.5.2_universal.dmg`（<体积>）
 - sha256：`<待填>`
 - 覆盖 Intel 与 Apple Silicon；在 macOS 12.7.6 上验证
 
@@ -44,9 +44,9 @@
 
 上传要点：
 
-- 附件名统一 ASCII：`zimiao_1.5.1_universal.dmg`（Tauri 默认产物名可能是
-  `zimiao_1.5.1_universal.dmg` 或带架构后缀，上传时改成这个）。
-- 传到**现有** `v1.5.1` Release，tag 不动；Linux deb 已在里面。
+- 附件名统一 ASCII：`zimiao_1.5.2_universal.dmg`（Tauri 默认产物名可能是
+  `zimiao_1.5.2_universal.dmg` 或带架构后缀，上传时改成这个）。
+- 传到**现有** `v1.5.2` Release，tag 不动；Linux deb 已在里面。
 - 传完把体积、sha256 回填到上面段落。
 
 ## 三、下载页文案
@@ -56,7 +56,7 @@
 ```markdown
 ### macOS 12+
 
-[zimiao_1.5.1_universal.dmg](<release 链接>) · Universal（Intel / Apple Silicon）· 未签名
+[zimiao_1.5.2_universal.dmg](<release 链接>) · Universal（Intel / Apple Silicon）· 未签名
 
 首次打开：右键 → 打开。若提示“已损坏”：
 `xattr -dr com.apple.quarantine /Applications/字苗.app`
