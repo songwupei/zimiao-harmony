@@ -77,6 +77,42 @@ npm run tauri build -- --target universal-apple-darwin
 - 更新：Tauri updater（minisign）尚未接入；首发用下载页手动更新。
 - Mac App Store 暂不做（沙箱/审核另算）。
 
+### 2.1 没有开发者账号：老 Mac 本机构建（未签名）
+
+适用：2015 款 Mac（最高 Monterey 12.7.6）、Xcode 14.2 / CLT 14.2、只自己用或内部分发。
+先把系统更到 12.7.6——界面用了 `color-mix()`，需要 Safari 16.2+ 的 WebKit。
+
+```bash
+# 1) 工具链
+xcode-select --install                 # 或装 Xcode 14.2（Monterey 最后一版）
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup target add x86_64-apple-darwin aarch64-apple-darwin
+brew install node@22                   # 或 nvm 装 Node 22 LTS
+
+# 2) 代码
+git clone -b desktop/1.5.1-dev ssh://git@codeberg.org/songwupei/zimiao-harmony.git
+cd zimiao-harmony/desktop
+
+# 3) all.json 不在 git 里：从已发布 deb 取回（与开发机逐字节一致）
+mkdir -p ../entry/src/main/resources/rawfile/lexicon
+bsdtar -xf ~/Downloads/zimiao_1.5.1_amd64.deb -C /tmp/zimiao-deb
+bsdtar -xOf /tmp/zimiao-deb/data.tar.* \
+  'usr/lib/zimiao/resources/data/lexicon/all.json' \
+  > ../entry/src/main/resources/rawfile/lexicon/all.json
+
+# 4) 构建：先只出本机架构验证，再出 universal
+npm ci && npm run data && npm run check
+npm run tauri build
+npm run tauri build -- --target universal-apple-darwin
+```
+
+- 产物：`src-tauri/target/universal-apple-darwin/release/bundle/dmg/`。
+- 未签名首次打开：**右键 → 打开**；若提示“已损坏”，
+  `xattr -dr com.apple.quarantine /Applications/字苗.app`。
+- Intel Mac 上只能运行验证 x86_64 那一半；arm64 只验证能编出来。
+- 磁盘：Xcode 约 12GB，安装过程要 20–30GB 空闲；8GB 内存首次 release 构建可能 30–60 分钟。
+- 分发时附 sha256，并在下载页写明上面的打开方式。
+
 ## 3. Windows
 
 ```powershell
