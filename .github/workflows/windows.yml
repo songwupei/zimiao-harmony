@@ -1,3 +1,4 @@
+# CI: Windows NSIS installer (GitHub mirror)
 # 在 GitHub 镜像上构建 Windows NSIS 安装包（Codeberg 没有 Windows runner）。
 #
 # 触发：Actions 页面手动运行，或推 v* tag。
