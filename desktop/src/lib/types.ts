@@ -62,9 +62,17 @@ export interface Lesson {
   updatedAt: string;
 }
 
+export type VariantGroup = "script" | "variant" | "region" | "alias";
+
+/** 一条字形关系：对方字 + 分组 + 方向标签（简/繁/异体/正字/台湾常用…）。 */
+export interface VariantRelation {
+  char: string;
+  group: VariantGroup;
+  label: string;
+}
+
 export interface VariantInfo {
-  badges: string[];
-  related: string[];
+  relations: VariantRelation[];
 }
 
 export interface StrokeCanvasApi {

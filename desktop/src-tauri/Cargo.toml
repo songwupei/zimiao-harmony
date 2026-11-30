@@ -1,6 +1,6 @@
 [package]
 name = "zimiao-desktop"
-version = "1.5.1"
+version = "1.5.2"
 description = "字苗 · 汉字笔顺与书写练习（桌面版）"
 authors = ["songwupei"]
 edition = "2021"

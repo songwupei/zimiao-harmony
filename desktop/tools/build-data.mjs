@@ -138,16 +138,22 @@ if (dict.tghz && dict.tghz.length !== dict.count) {
 }
 const strokeCount = dict.hasStrokes ? dict.hasStrokes.filter(Boolean).length : 0;
 if (strokeCount !== 9574) fail(`dict.json 可分笔字数 ${strokeCount}，期望 9574`);
-if (lexicon.count !== 9574) fail(`lexicon 条数 ${lexicon.count}，期望 9574`);
+if (lexicon.count < counts.tier1) {
+  fail(`lexicon 条数 ${lexicon.count}，少于默认档 ${counts.tier1}`);
+}
+const lexiconChars = new Set(lexicon.chars);
+const missingTier1 = index.chars.filter((char) => !lexiconChars.has(char)).length;
+if (missingTier1 > 0) fail(`lexicon 缺默认档 ${missingTier1} 字`);
 
 // ---- manifest ----
 const manifest = {
   appVersion: PKG.version,
-  dataVersion: VERSION.dataVersion,
+  dataVersion: VERSION.platforms?.desktop?.dataVersion ?? VERSION.dataVersion,
   schemaVersion: VERSION.schemaVersion ?? 3,
   generatedAt: new Date().toISOString(),
   withStrokes: WITH_STROKES,
   counts,
+  lexiconTotal: lexicon.count,
   files: {},
 };
 

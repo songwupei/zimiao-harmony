@@ -10,6 +10,7 @@ import type {
   RawMeta,
   Tier,
   VariantInfo,
+  VariantRelation,
 } from "./types";
 
 const tierCache = new Map<Tier, Promise<CharEntry[]>>();
@@ -222,6 +223,61 @@ interface TraditionalRow {
   simplified: string[];
 }
 
+interface RegionRef {
+  char: string;
+  status?: string;
+  level?: string;
+}
+
+interface RegionRow {
+  standard: string;
+  cnTrad: RegionRef[];
+  cnVariants: RegionRef[];
+  cnAliases: RegionRef[];
+  twStandard: RegionRef[];
+  conflict?: string;
+}
+
+type RegionRole = "trad" | "variant" | "alias" | "tw";
+
+interface RegionIndex {
+  byStandard: Map<string, RegionRow>;
+  reverse: Map<string, { row: RegionRow; role: RegionRole }[]>;
+}
+
+let regionPromise: Promise<RegionIndex> | null = null;
+
+/** variants-region.json：大陆规范/繁体/异体/别名 + 台湾标准，双向索引。 */
+function loadRegion(): Promise<RegionIndex> {
+  regionPromise ??= readJson<{ entries: RegionRow[] }>("data/variants-region.json").then((raw) => {
+    const byStandard = new Map<string, RegionRow>();
+    const reverse = new Map<string, { row: RegionRow; role: RegionRole }[]>();
+    const add = (char: string, row: RegionRow, role: RegionRole) => {
+      const list = reverse.get(char);
+      if (list) list.push({ row, role });
+      else reverse.set(char, [{ row, role }]);
+    };
+
+    for (const row of raw.entries) {
+      byStandard.set(row.standard, row);
+      for (const item of row.cnTrad ?? []) {
+        if (item.char !== row.standard) add(item.char, row, "trad");
+      }
+      for (const item of row.cnVariants ?? []) {
+        if (item.char !== row.standard) add(item.char, row, "variant");
+      }
+      for (const item of row.cnAliases ?? []) {
+        if (item.char !== row.standard) add(item.char, row, "alias");
+      }
+      for (const item of row.twStandard ?? []) {
+        if (item.char !== row.standard) add(item.char, row, "tw");
+      }
+    }
+    return { byStandard, reverse };
+  });
+  return regionPromise;
+}
+
 function loadTraditional() {
   traditionalPromise ??= readJson<{ chars: (string | number | string[])[][] }>(
     "data/traditional-library.json",
@@ -249,24 +305,70 @@ function loadTraditional() {
   return traditionalPromise;
 }
 
-/** 字形卡：角色标签 + 简繁/异体互链。 */
+/**
+ * 字形关系：简繁（script）、异体（variant）、地区标准（region）、别名（alias）。
+ * 优先用 variants-region 的明确字段；缺数据时退回 traditional-library。
+ */
 export async function variantInfoFor(char: string): Promise<VariantInfo> {
-  const { byChar, reverse } = await loadTraditional();
-  const self = byChar.get(char);
-  const badges: string[] = [];
+  try {
+    const { byStandard, reverse } = await loadRegion();
+    const relations: VariantRelation[] = [];
+    const seen = new Set<string>();
+    const push = (relation: VariantRelation) => {
+      if (relation.char === char || seen.has(relation.char)) return;
+      seen.add(relation.char);
+      relations.push(relation);
+    };
 
-  if (self) {
-    if (self.cn.includes("trad")) badges.push("繁体");
-    if (self.cn.includes("variant")) badges.push("异体");
-    if (self.cn.includes("alias")) badges.push("别名");
-    if (self.tw.includes("variant")) badges.push("台湾异体");
+    const self = byStandard.get(char);
+    if (self) {
+      for (const item of self.cnTrad ?? []) {
+        push({ char: item.char, group: "script", label: "繁体" });
+      }
+      for (const item of self.cnVariants ?? []) {
+        push({ char: item.char, group: "variant", label: "异体" });
+      }
+      for (const item of self.cnAliases ?? []) {
+        push({ char: item.char, group: "alias", label: "别名" });
+      }
+      for (const item of self.twStandard ?? []) {
+        push({
+          char: item.char,
+          group: "region",
+          label: item.level === "common" ? "台湾常用" : "台湾次常用",
+        });
+      }
+    }
+
+    for (const ref of reverse.get(char) ?? []) {
+      if (ref.role === "trad") {
+        push({ char: ref.row.standard, group: "script", label: "简体" });
+      } else if (ref.role === "variant" || ref.role === "alias") {
+        push({ char: ref.row.standard, group: "variant", label: "正字" });
+      } else if (ref.role === "tw") {
+        push({ char: ref.row.standard, group: "region", label: "大陆规范" });
+      }
+    }
+
+    if (relations.length) return { relations };
+  } catch {
+    /* 地区数据缺失或损坏时退回旧库 */
   }
 
-  const related = new Set<string>(self?.simplified ?? []);
+  const { byChar, reverse } = await loadTraditional();
+  const self = byChar.get(char);
+  const relations: VariantRelation[] = [];
+  const seen = new Set<string>();
+  const simplified = new Set(self?.simplified ?? []);
+  const related = new Set<string>(simplified);
   for (const traditional of reverse.get(char) ?? []) related.add(traditional);
   related.delete(char);
-
-  return { badges, related: [...related].slice(0, 10) };
+  for (const other of [...related].slice(0, 10)) {
+    if (seen.has(other)) continue;
+    seen.add(other);
+    relations.push({ char: other, group: "script", label: simplified.has(other) ? "简体" : "繁体" });
+  }
+  return { relations };
 }
 
 export interface StrokeGroup {

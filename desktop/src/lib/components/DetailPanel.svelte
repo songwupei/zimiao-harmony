@@ -6,6 +6,7 @@
     StrokeCanvasApi,
     StrokeState,
     VariantInfo,
+    VariantRelation,
   } from "../types";
   import { loadCharStrokes, variantInfoFor } from "../catalog";
   import Glyph from "./Glyph.svelte";
@@ -33,7 +34,7 @@
   let strokeData = $state<CharStrokeData | null>(null);
   let loadingStrokes = $state(false);
   let strokeError = $state("");
-  let variant = $state<VariantInfo>({ badges: [], related: [] });
+  let variant = $state<VariantInfo>({ relations: [] });
 
   let drawn = $state(0);
   let current = $state(0);
@@ -59,7 +60,7 @@
     strokeData = null;
     loadingStrokes = false;
     strokeError = "";
-    variant = { badges: [], related: [] };
+    variant = { relations: [] };
     api = null;
     drawn = 0;
     current = 0;
@@ -102,6 +103,17 @@
       cancelled = true;
     };
   });
+
+  const groups = $derived.by(() => {
+    const out: Record<string, VariantRelation[]> = {
+      script: [],
+      variant: [],
+      region: [],
+      alias: [],
+    };
+    for (const relation of variant.relations) out[relation.group].push(relation);
+    return out;
+  });
 </script>
 
 <aside class="detail" class:empty={!entry}>
@@ -143,9 +155,6 @@
       {:else}
         <span class="muted">无分笔</span>
       {/if}
-      {#each variant.badges as badge}
-        <span class="badge">{badge}</span>
-      {/each}
     </div>
 
     {#if strokeData}
@@ -194,16 +203,77 @@
       <button class="lesson-btn" onclick={() => onaddlesson?.(entry.ch)}>加入备课</button>
     </div>
 
-    {#if variant.related.length}
+    {#if variant.relations.length}
       <div class="section">
-        <h3>简繁 / 异体</h3>
-        <div class="related">
-          {#each variant.related as related (related)}
-            <button class="related-char" onclick={() => onPick?.(related)} title={`查看 ${related}`}>
-              <Glyph ch={related} cp={related.codePointAt(0) ?? 0} size={30} />
-            </button>
-          {/each}
-        </div>
+        <h3>字形关系</h3>
+        {#if groups.script.length}
+          <div class="relation-row">
+            <span class="relation-kind">简繁</span>
+            <div class="related">
+              {#each groups.script as item (item.char + item.label)}
+                <button
+                  class="related-char"
+                  onclick={() => onPick?.(item.char)}
+                  title={`${item.label}：${item.char}`}
+                >
+                  <Glyph ch={item.char} cp={item.char.codePointAt(0) ?? 0} size={26} />
+                  <small>{item.label}</small>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+        {#if groups.variant.length}
+          <div class="relation-row">
+            <span class="relation-kind">异体</span>
+            <div class="related">
+              {#each groups.variant as item (item.char + item.label)}
+                <button
+                  class="related-char"
+                  onclick={() => onPick?.(item.char)}
+                  title={`${item.label}：${item.char}`}
+                >
+                  <Glyph ch={item.char} cp={item.char.codePointAt(0) ?? 0} size={26} />
+                  <small>{item.label}</small>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+        {#if groups.region.length}
+          <div class="relation-row">
+            <span class="relation-kind">地区</span>
+            <div class="related">
+              {#each groups.region as item (item.char + item.label)}
+                <button
+                  class="related-char"
+                  onclick={() => onPick?.(item.char)}
+                  title={`${item.label}：${item.char}`}
+                >
+                  <Glyph ch={item.char} cp={item.char.codePointAt(0) ?? 0} size={26} />
+                  <small>{item.label}</small>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+        {#if groups.alias.length}
+          <div class="relation-row">
+            <span class="relation-kind">别名</span>
+            <div class="related">
+              {#each groups.alias as item (item.char + item.label)}
+                <button
+                  class="related-char"
+                  onclick={() => onPick?.(item.char)}
+                  title={`${item.label}：${item.char}`}
+                >
+                  <Glyph ch={item.char} cp={item.char.codePointAt(0) ?? 0} size={26} />
+                  <small>{item.label}</small>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
       </div>
     {/if}
 
@@ -312,10 +382,6 @@
     color: var(--green);
   }
 
-  .tags .badge {
-    border-color: color-mix(in srgb, var(--vermilion) 30%, transparent);
-    color: var(--vermilion);
-  }
 
   .tags .muted {
     opacity: 0.7;
@@ -463,16 +529,39 @@
     gap: 6px;
   }
 
+  .relation-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .relation-kind {
+    flex: none;
+    width: 26px;
+    padding-top: 8px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
   .related-char {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    gap: 2px;
+    width: 46px;
+    height: 58px;
+    padding: 3px 0 2px;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--paper);
     color: var(--ink);
+  }
+
+  .related-char small {
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1;
   }
 
   .related-char:hover {
