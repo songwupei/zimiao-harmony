@@ -1,0 +1,5 @@
+# 本地构建产物（deb 源包、makepkg 中间目录与成品）
+*.deb
+*.pkg.tar.*
+src/
+pkg/
