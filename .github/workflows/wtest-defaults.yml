@@ -1,0 +1,10 @@
+name: wtest-defaults
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - run: echo hi
