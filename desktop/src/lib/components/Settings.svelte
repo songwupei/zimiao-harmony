@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { Manifest } from "../types";
   import type { Theme } from "../theme";
 
@@ -21,14 +21,34 @@
     { value: "dark", label: "深色" },
   ];
 
-  function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape") onclose();
-  }
+  let dialogEl = $state<HTMLDivElement | null>(null);
 
   onMount(() => {
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const previous = document.activeElement as HTMLElement | null;
+    tick().then(() => dialogEl?.focus());
+    return () => {
+      if (previous && document.contains(previous)) previous.focus();
+    };
   });
+
+  function trapFocus(event: KeyboardEvent) {
+    if (event.key !== "Tab" || !dialogEl) return;
+    const nodes = [
+      ...dialogEl.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ];
+    if (nodes.length === 0) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 </script>
 
 <div
@@ -38,7 +58,15 @@
     if (event.target === event.currentTarget) onclose();
   }}
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="设置">
+  <div
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-label="设置"
+    tabindex="-1"
+    bind:this={dialogEl}
+    onkeydown={trapFocus}
+  >
     <header>
       <h2>设置</h2>
       <button onclick={onclose} aria-label="关闭设置">×</button>
@@ -50,6 +78,7 @@
         {#each THEMES as item (item.value)}
           <button
             class:active={theme === item.value}
+            aria-pressed={theme === item.value}
             onclick={() => onchange(item.value)}
           >{item.label}</button>
         {/each}
@@ -61,11 +90,11 @@
       <h3>版本</h3>
       <dl>
         <dt>字苗桌面版</dt>
-        <dd>{manifest?.appVersion ?? "1.5.0"}</dd>
+        <dd>{manifest?.appVersion ?? "—"}</dd>
         <dt>数据</dt>
-        <dd>{manifest?.dataVersion ?? "2026-11-29"} · schema {manifest?.schemaVersion ?? 3}</dd>
+        <dd>{manifest?.dataVersion ?? "—"} · schema {manifest?.schemaVersion ?? "—"}</dd>
         <dt>字库</dt>
-        <dd>{manifest?.counts?.tier3?.toLocaleString() ?? "70,226"} 字可查</dd>
+        <dd>{manifest?.counts?.tier3?.toLocaleString() ?? "—"} 字可查</dd>
       </dl>
     </section>
 

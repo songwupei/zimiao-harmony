@@ -159,7 +159,7 @@
     </div>
 
     {#if lessons.length === 0}
-      <p class="side-empty">还没有字表。新建一个，或从查字页点「加入备课」。</p>
+      <p class="side-empty">还没有字表</p>
     {/if}
 
     <div class="lesson-list">
@@ -330,7 +330,10 @@
       {/if}
     {:else}
       <div class="empty-work">
-        <p>左侧新建一个字表，或从查字页点「加入备课」。</p>
+        <div class="empty-mark" aria-hidden="true"><Glyph ch="字" cp={0x5b57} size={64} /></div>
+        <h2>还没有字表</h2>
+        <p>新建一个字表开始备课，或先去查字页把字逐个「加入备课」。</p>
+        <button class="empty-cta" onclick={createLesson}>新建字表</button>
       </div>
     {/if}
   </section>
@@ -623,11 +626,56 @@
 
   .empty-work {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     height: 100%;
+    padding: 32px;
     color: var(--muted);
-    font-size: 14px;
+    text-align: center;
+  }
+
+  .empty-mark {
+    display: grid;
+    place-items: center;
+    width: 108px;
+    height: 108px;
+    margin-bottom: 10px;
+    border: 1px dashed var(--line);
+    border-radius: 18px;
+    background: var(--paper-2);
+    color: color-mix(in srgb, var(--ink) 24%, transparent);
+  }
+
+  .empty-work h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .empty-work p {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .empty-cta {
+    height: 34px;
+    margin-top: 14px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--green);
+    color: var(--paper-2);
+    font-size: 13px;
+  }
+
+  .empty-cta:hover {
+    background: color-mix(in srgb, var(--green) 86%, #000);
   }
 
   .modal {

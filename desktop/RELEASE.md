@@ -1,6 +1,6 @@
 # 字苗桌面版 · 发布说明
 
-> 版本：桌面 1.5.0 / 数据 2026-11-29 / schema 3
+> 版本：桌面 1.5.1 / 数据 2026-11-29 / schema 3
 > 产物：Linux `.deb`（本机已出，28.70MiB）、macOS `.dmg`、Windows NSIS（需对应系统签名）
 
 ## 0. 发布前
@@ -21,8 +21,8 @@ npm run build
 
 ```bash
 npm run tauri build -- --bundles deb
-# 产物：src-tauri/target/release/bundle/deb/zimiao_1.5.0_amd64.deb
-# 归档：../releases/1.5.0/desktop/字苗-1.5.0-linux-x86_64.deb
+# 产物：src-tauri/target/release/bundle/deb/zimiao_1.5.1_amd64.deb
+# 归档：../releases/1.5.1/desktop/字苗-1.5.1-linux-x86_64.deb
 ```
 
 AppImage（需要 `linuxdeploy`/`appimagetool`，CI 里更稳）：
@@ -81,10 +81,10 @@ npm run tauri build -- --bundles nsis
 每个版本一个目录，产物命名：
 
 ```
-releases/1.5.0/desktop/
-  字苗-1.5.0-linux-x86_64.deb   # 已归档，sha256 见 BUILD.json
-  字苗-1.5.0-macos-universal.dmg
-  字苗-1.5.0-windows-x64-setup.exe
+releases/1.5.1/desktop/
+  字苗-1.5.1-linux-x86_64.deb   # 已归档，sha256 见 BUILD.json
+  字苗-1.5.1-macos-universal.dmg
+  字苗-1.5.1-windows-x64-setup.exe
   BUILD.json          # gitCommit / dataVersion / schemaVersion / sha256
   RELEASE-NOTES.md
 ```
@@ -100,7 +100,7 @@ releases/1.5.0/desktop/
 - 更新检查是**手动**菜单项（当前未接入），不后台轮询。
 - 隐私说明与移动端共用：字库、字义、简繁、字体都在本地。
 
-## 6. 已知限制（1.5.0）
+## 6. 已知限制（1.5.1）
 
 - 更新通道/自动更新未接入。
 - 字帖导出走系统打印对话框的“存为 PDF”；一键导出 PDF 放 1.5.x。

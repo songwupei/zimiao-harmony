@@ -16,6 +16,7 @@
   import VirtualGrid from "./lib/components/VirtualGrid.svelte";
   import DetailPanel from "./lib/components/DetailPanel.svelte";
   import PrepPanel from "./lib/components/PrepPanel.svelte";
+  import RadicalPicker from "./lib/components/RadicalPicker.svelte";
   import Settings from "./lib/components/Settings.svelte";
   import { applyTheme, loadTheme, type Theme } from "./lib/theme";
 
@@ -69,14 +70,17 @@
 
   let radicalOptions = $derived.by(() => {
     const counts = new Map<string, number>();
+    const pinyin = new Map<string, string>();
     for (const entry of entries) {
+      pinyin.set(entry.ch, entry.pinyinSearch);
       const key = entry.radicalMain || entry.radical;
       if (!key) continue;
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     return [...counts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh"))
-      .slice(0, 320);
+      .slice(0, 320)
+      .map(([ch, count]) => ({ ch, count, pin: pinyin.get(ch) ?? "" }));
   });
 
   let filtered = $derived(filterEntries(entries, query, filters));
@@ -94,7 +98,7 @@
   });
 
   let resetKey = $derived(
-    `${tier}|${query}|${levelFilter}|${strokeFilter}|${radicalFilter}|${onlyStrokes}|${columns}`,
+    `${tier}|${query}|${levelFilter}|${strokeFilter}|${radicalFilter}|${onlyStrokes}`,
   );
 
   onMount(() => {
@@ -149,6 +153,10 @@
         searchEl?.select();
       }
       if (event.key === "Escape") {
+        if (tag === "INPUT" || tag === "TEXTAREA") {
+          (event.target as HTMLElement).blur();
+          return;
+        }
         query = "";
         selected = null;
         lexicon = null;
@@ -329,6 +337,16 @@
     if (level === null) return "全部";
     return ["表外", "一级", "二级", "三级"][level] ?? "表外";
   }
+
+  function clearFilters() {
+    query = "";
+    levelFilter = null;
+    strokeFilter = 0;
+    radicalFilter = "";
+    onlyStrokes = false;
+    selected = null;
+    lexicon = null;
+  }
 </script>
 
 <div class="app">
@@ -382,9 +400,17 @@
   {#if view === "search"}
   <div class="filters">
     <span class="filter-label">规范级别</span>
-    <button class:active={levelFilter === null} onclick={() => (levelFilter = null)}>全部</button>
+    <button
+      class:active={levelFilter === null}
+      aria-pressed={levelFilter === null}
+      onclick={() => (levelFilter = null)}>全部</button
+    >
     {#each [1, 2, 3, 0] as level}
-      <button class:active={levelFilter === level} onclick={() => (levelFilter = level)}>
+      <button
+        class:active={levelFilter === level}
+        aria-pressed={levelFilter === level}
+        onclick={() => (levelFilter = level)}
+      >
         {levelName(level)}
       </button>
     {/each}
@@ -406,17 +432,11 @@
     <span class="sep"></span>
 
     <span class="filter-label">部首</span>
-    <select
-      class="radical-select"
+    <RadicalPicker
+      options={radicalOptions}
       value={radicalFilter}
-      onchange={(event) => (radicalFilter = event.currentTarget.value)}
-      aria-label="部首筛选"
-    >
-      <option value="">全部</option>
-      {#each radicalOptions as [radical, count] (radical)}
-        <option value={radical}>{radical} · {count}</option>
-      {/each}
-    </select>
+      onchange={(value) => (radicalFilter = value)}
+    />
 
     <label class="check">
       <input type="checkbox" bind:checked={onlyStrokes} />
@@ -435,10 +455,13 @@
       {:else if error}
         <div class="state error">
           字库载入失败：{error}
-          <small>先在 desktop 目录跑 <code>pnpm data</code>，再用 <code>pnpm desktop</code> 启动。</small>
+          <small>先在 desktop 目录跑 <code>npm run data</code>，再用 <code>npm run desktop</code> 启动。</small>
         </div>
       {:else if filtered.length === 0}
-        <div class="state">没有匹配的字</div>
+        <div class="state">
+          <span>没有匹配的字</span>
+          <button class="clear-filters" onclick={clearFilters}>清除搜索和筛选</button>
+        </div>
       {:else}
         <VirtualGrid
           {rows}
@@ -473,8 +496,8 @@
   {/if}
 
   <footer class="statusbar">
-    <span>字苗 {manifest?.appVersion ?? "1.5.0"}</span>
-    <span>数据 {manifest?.dataVersion ?? "2026-11-29"} · schema {manifest?.schemaVersion ?? 3}</span>
+    <span>字苗 {manifest?.appVersion ?? "—"}</span>
+    <span>数据 {manifest?.dataVersion ?? "—"} · schema {manifest?.schemaVersion ?? "—"}</span>
     <span>{entries.length.toLocaleString()} 字 · {lessons.length} 张字表 · 离线</span>
   </footer>
 
@@ -682,10 +705,6 @@
     color: var(--ink);
   }
 
-  .filters select.radical-select {
-    font-family: var(--font-glyph);
-  }
-
   .sep {
     width: 1px;
     height: 16px;
@@ -757,6 +776,20 @@
   .state small {
     color: var(--muted);
     font-size: 12px;
+  }
+
+  .clear-filters {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  .clear-filters:hover {
+    background: var(--hover);
   }
 
   .state code {

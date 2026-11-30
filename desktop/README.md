@@ -1,4 +1,4 @@
-# 字苗 · 桌面版（发布候选 1.5.0）
+# 字苗 · 桌面版（1.5.1）
 
 Tauri 2 + Svelte 5 的桌面壳，目标平台 macOS → Linux → Windows。
 产品范围只做**查字 / 演示 / 备课**；练习、评分、描红留在移动端。
@@ -27,7 +27,7 @@ npm run dev
 npm run data       # 目录/字义/简繁/笔画分片（约 36MB）
 npm run check      # svelte-check
 npm run tauri build -- --bundles deb
-# Linux：src-tauri/target/release/bundle/deb/zimiao_1.5.0_amd64.deb
+# Linux：src-tauri/target/release/bundle/deb/zimiao_1.5.1_amd64.deb
 # macOS / Windows 的签名步骤见 RELEASE.md
 ```
 
@@ -58,8 +58,10 @@ npm run tauri build -- --bundles deb
 - [x] W4 验收：60 字生成 2 页字帖、60 个描红、PDF 2 页 A4；批量计数正确
 - [x] W5：设置面板（主题跟随系统/浅色/深色）、主题切换重绘画布、离线/许可说明
 - [x] W6：发布配置（deb 包名 `zimiao`、中文桌面入口、WebView2 引导）、[RELEASE.md](./RELEASE.md)
+- [x] 1.5.1 体验修复：部首改可搜索面板、备课空状态重做、拖动窗口不再把列表弹回顶部、
+      失败提示文案（npm）、Esc/焦点陷阱/aria、0 结果一键清筛选
 - [x] 发布候选：release deb 28.70MiB，资源含字体/笔画/许可；已归档到
-      `../releases/1.5.0/desktop/`
+      `../releases/1.5.1/desktop/`
 - [ ] 签名/公证/上架：需 macOS/Windows 证书与对应系统；Linux AppImage 因
       `linuxdeploy` 下载超时未出，CI 里补
 
@@ -80,4 +82,8 @@ macOS 需要 Xcode Command Line Tools；Windows 需要 WebView2（Win11 自带�
   devDependencies，用 `NODE_ENV=development npm install`（或 `--include=dev`）。
 - 只读 HOME / 沙箱里 `npm run desktop` 报 “只读文件系统”：把
   `XDG_DATA_HOME`、`XDG_CONFIG_HOME`、`XDG_CACHE_HOME` 指到可写目录再启动。
+- 只读 HOME / 沙箱里打 `.deb` 报 `Failed to copy the asset GStreamer plugin:
+  Read-only file system`：Tauri 会从 GitHub 拉 GStreamer 插件并缓存到 `$HOME/.cache/tauri`。
+  把 `HOME`（或至少 `XDG_CACHE_HOME`）指到可写目录；同时把 `CARGO_HOME` 指到可写目录，
+  并用 `RUSTUP_HOME=~/.rustup` 保住工具链，否则 cargo 拉不到依赖。
 - Tauri 首次编译较慢；`cargo check` 与 `tauri build` 共用 `target/`，第二次会快很多。
