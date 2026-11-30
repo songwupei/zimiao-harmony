@@ -39,10 +39,13 @@ if (-not (Test-Path $All)) {
   $Tmp = Join-Path $Root ".cache\deb"
   Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
-  tar -xf $Deb -C $Tmp
+  $Tar = Join-Path $env:SystemRoot "System32\tar.exe"
+  & $Tar -xf $Deb -C $Tmp
+  if ($LASTEXITCODE -ne 0) { Fail "tar 解 deb 失败" }
   $DataTar = Get-ChildItem $Tmp -Filter "data.tar.*" | Select-Object -First 1
   if (-not $DataTar) { Fail "deb 里没有 data.tar.*" }
-  tar -xf $DataTar.FullName -C $Tmp
+  & $Tar -xf $DataTar.FullName -C $Tmp
+  if ($LASTEXITCODE -ne 0) { Fail "tar 解 data.tar 失败" }
   $Inner = Join-Path $Tmp "usr\lib\zimiao\resources\data\lexicon\all.json"
   if (-not (Test-Path $Inner)) { Fail "deb 里没有 $Inner" }
   New-Item -ItemType Directory -Force -Path (Split-Path $All) | Out-Null
