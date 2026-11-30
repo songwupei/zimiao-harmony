@@ -49,6 +49,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tar 解 deb 失败" }
           $dataTar = Get-ChildItem "$work\ar\data.tar.*" | Select-Object -First 1
           if (-not $dataTar) { Get-ChildItem "$work\ar" | ForEach-Object { Write-Host $_.Name }; throw "deb 里没有 data.tar.*" }
+          New-Item -ItemType Directory -Force -Path "$work\tree" | Out-Null
           & $tar -xf $dataTar.FullName -C "$work\tree"
           if ($LASTEXITCODE -ne 0) { throw "tar 解 data.tar 失败" }
           $src = Join-Path "$work\tree" "usr\lib\zimiao\resources\data\lexicon\all.json"
