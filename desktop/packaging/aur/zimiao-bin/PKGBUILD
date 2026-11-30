@@ -1,4 +1,4 @@
-# Maintainer: songwupei (提交 AUR 前请补上邮箱)
+# Maintainer: songwupei <songwupei@163.com>
 pkgname=zimiao-bin
 pkgver=1.5.1
 pkgrel=1

@@ -4,6 +4,24 @@ Arch 用户的安装方式：`yay -S zimiao-bin`（发布到 AUR 后），或在
 `-bin` 的做法是把官方 Linux `.deb` 解包复刻安装树，用户侧直接用系统的
 WebKitGTK / GTK，不必在 Arch 上重编 Rust + npm。
 
+## 安装
+
+```bash
+# 1) 已发布到 AUR 之后
+yay -S zimiao-bin
+yay -Syu                 # 跟随系统升级
+yay -Rns zimiao-bin      # 卸载
+
+# 2) 发布之前：直接从已构建好的包安装（最快）
+sudo pacman -U ~/harmony/apps/zimiao/source/.cache/aur/zimiao-bin/zimiao-bin-1.5.1-1-x86_64.pkg.tar.zst
+
+# 3) 发布之前：让 yay 现场构建（先把 deb 放到本目录并改成 PKGBUILD 认的名字）
+cp ~/harmony/apps/zimiao/releases/1.5.1/desktop/字苗-1.5.1-linux-x86_64.deb ./zimiao-1.5.1-linux-x86_64.deb
+yay -Bi .
+```
+
+安装后命令是 `zimiao-desktop`，菜单里显示「字苗」，卸载用 `pacman -Rns zimiao-bin`。
+
 ## 依赖
 
 - `webkit2gtk-4.1`、`gtk3`：Tauri 的 WebView 运行时。
