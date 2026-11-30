@@ -39,6 +39,19 @@ npm run tauri build -- --bundles appimage
 - 建议发布：`.deb` + AppImage + Flathub；AUR 可选。
 - 本机 AppImage 构建因 `linuxdeploy` 下载超时未出；在 CI 或网络好的机器上补。
 
+Arch / AUR（`zimiao-bin`）：
+
+```bash
+# 源码在 desktop/packaging/aur/zimiao-bin/，做法是把 deb 解包复刻安装树
+cd packaging/aur/zimiao-bin
+makepkg -f            # 产出 zimiao-bin-<版本>-1-x86_64.pkg.tar.zst
+makepkg --printsrcinfo > .SRCINFO
+```
+
+- Codeberg Release 上传的资产名要用 Tauri 原始产物名 `zimiao_<版本>_amd64.deb`，
+  `PKGBUILD` 的 `source` URL 依赖它；本地归档仍用中文名。
+- 发版时同步改 `pkgver`、`sha256sums`、`.SRCINFO`；提交 AUR 前补 Maintainer 邮箱。
+
 ## 2. macOS
 
 ```bash

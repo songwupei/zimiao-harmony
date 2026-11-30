@@ -1,0 +1,23 @@
+# Maintainer: songwupei (提交 AUR 前请补上邮箱)
+pkgname=zimiao-bin
+pkgver=1.5.1
+pkgrel=1
+pkgdesc='字苗桌面版：汉字笔顺、字义与备课字帖（离线、零权限，预编译）'
+arch=('x86_64')
+url='https://songwupei.codeberg.page/zimiao-harmony/'
+license=('MIT' 'custom')
+depends=('webkit2gtk-4.1' 'gtk3' 'hicolor-icon-theme')
+provides=('zimiao')
+conflicts=('zimiao')
+options=('!strip')
+# 发布 1.5.x 时把 deb 以 zimiao_<版本>_amd64.deb 的名字传到 Codeberg Release，
+# 下面 URL 与 sha256sums 跟着更新即可。
+source=("zimiao-${pkgver}-linux-x86_64.deb::https://codeberg.org/songwupei/zimiao-harmony/releases/download/v${pkgver}/zimiao_${pkgver}_amd64.deb")
+sha256sums=('7107476233ed7a4f56380851366dfd5e05edaf2f729c20dae1d65e8d02933124')
+
+package() {
+  # .deb 是 ar 归档：control.tar.* + data.tar.*；直接铺 data.tar 就等于复刻 deb 安装树，
+  # 保留 /usr/bin/zimiao-desktop、/usr/lib/zimiao/resources、桌面入口与 hicolor 图标。
+  bsdtar --no-same-owner -xf "$srcdir/zimiao-${pkgver}-linux-x86_64.deb" -C "$srcdir"
+  bsdtar --no-same-owner -xf "$srcdir"/data.tar.* -C "$pkgdir"
+}

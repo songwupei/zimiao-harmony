@@ -60,6 +60,8 @@ npm run tauri build -- --bundles deb
 - [x] W6：发布配置（deb 包名 `zimiao`、中文桌面入口、WebView2 引导）、[RELEASE.md](./RELEASE.md)
 - [x] 1.5.1 体验修复：部首改可搜索面板、备课空状态重做、拖动窗口不再把列表弹回顶部、
       失败提示文案（npm）、Esc/焦点陷阱/aria、0 结果一键清筛选
+- [x] AUR `zimiao-bin`：PKGBUILD 解包官方 deb、依赖系统 `webkit2gtk-4.1`；
+      本地 `makepkg` 验证通过（安装体积 61MB，`ldd` 无缺失库）
 - [x] 发布候选：release deb 28.70MiB，资源含字体/笔画/许可；已归档到
       `../releases/1.5.1/desktop/`
 - [ ] 签名/公证/上架：需 macOS/Windows 证书与对应系统；Linux AppImage 因
