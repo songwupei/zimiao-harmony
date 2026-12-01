@@ -1,0 +1,85 @@
+# 把已构建好的 GitHub Actions artifact 传到 Codeberg Release。
+# 用途：本机 IP 被 Codeberg 阻断时，借 runner 的干净出口完成发布。
+name: publish-to-codeberg
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_id:
+        description: "GitHub artifact ID（macos-dmg 构建产物）"
+        required: true
+        default: "15365241338"
+      release_id:
+        description: "Codeberg release 数字 ID"
+        required: true
+        default: "14092813"
+      asset_name:
+        description: "上传后的附件名（ASCII）"
+        required: true
+        default: "zimiao_1.5.2_universal.dmg"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact from this repository
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 \
+            -H "Authorization: token ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            -o artifact.zip \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/${{ inputs.artifact_id }}/zip"
+          unzip -o artifact.zip -d artifact
+          ls -l artifact
+          sha256sum artifact/*
+
+      - name: Upload to Codeberg release
+        env:
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          set -euo pipefail
+          FILE="$(find artifact -maxdepth 1 -type f | head -1)"
+          NAME="${{ inputs.asset_name }}"
+          echo "uploading $FILE as $NAME"
+          CODE=$(curl -s -o resp.json -w '%{http_code}' \
+            -X POST -H "Authorization: token $CODEBERG_TOKEN" \
+            -F "attachment=@$FILE;filename=$NAME" \
+            "https://codeberg.org/api/v1/repos/songwupei/zimiao-harmony/releases/${{ inputs.release_id }}/assets?name=$NAME")
+          echo "http=$CODE"
+          cat resp.json
+          test "$CODE" = "201" || test "$CODE" = "409"
+
+      - name: Append macOS section to release notes
+        env:
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          set -euo pipefail
+          RELEASE_ID="${{ inputs.release_id }}"
+          API="https://codeberg.org/api/v1/repos/songwupei/zimiao-harmony/releases/$RELEASE_ID"
+          curl -fsS -H "Authorization: token $CODEBERG_TOKEN" "$API" -o release.json
+          python3 - <<'PY'
+          import json, os
+          data = json.load(open("release.json", encoding="utf-8"))
+          body = data["body"]
+          if "macOS 12+" not in body or "构建中" in body:
+              section = """### macOS 12+（Universal，未签名）
+
+          - 下载：`zimiao_1.5.2_universal.dmg`（33,172,388 字节）
+          - sha256：`0466bc185b68050bb3b431aa35cfde54b7815c1995fadcfc2cfbc6fff7a6c3ba`
+          - Universal（Intel / Apple Silicon），GitHub Actions macos-latest 构建
+
+          未签名，首次打开会被 Gatekeeper 拦下：Finder 里**右键 → 打开**；
+          若提示“已损坏”，执行 `xattr -dr com.apple.quarantine /Applications/字苗.app`。
+          """
+              body = body.replace("构建中（老 Mac 本机 universal），完成后补 dmg。", "").rstrip() + "\n\n" + section
+              json.dump({"body": body}, open("body.json", "w", encoding="utf-8"), ensure_ascii=False)
+          PY
+          if [ -f body.json ]; then
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH \
+              -H "Authorization: token $CODEBERG_TOKEN" -H 'Content-Type: application/json' \
+              --data-binary @body.json "$API")
+            echo "patch http=$CODE"
+          else
+            echo "release notes already contain macOS section"
+          fi
