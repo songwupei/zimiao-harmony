@@ -74,8 +74,10 @@ npm run tauri build -- --bundles deb
       universal）+ `packaging/macos/RELEASE-NOTES.md`
 - [x] Windows 构建材料：`tools/windows-build.ps1`、`packaging/windows/RELEASE-NOTES.md`、
       GitHub Actions 工作流（NSIS，未签名）
-- [x] 1.5.4 发布候选：release deb 29.68MiB（含 70,226 条全量字义），已归档到
-      `../releases/1.5.4/desktop/`
+- [x] 1.5.4 发布候选：Linux deb 29.68MiB + Windows NSIS 25.28MB + macOS
+      universal dmg 33.67MB（均含 70,226 条全量字义，未签名）；已归档到
+      `../releases/1.5.4/{desktop,windows,macos}/`，Codeberg release
+      <https://codeberg.org/songwupei/zimiao-harmony/releases/tag/v1.5.4>
 - [x] 1.5.3 发布候选（已被 1.5.4 取代）：deb 28.70MiB，字义仅 9,574 条
 - [x] 1.5.2 发布候选：release deb 29.22MiB，已归档到 `../releases/1.5.2/desktop/`
 - [ ] 签名/公证/上架：需 macOS/Windows 证书与对应系统；Linux AppImage 因
