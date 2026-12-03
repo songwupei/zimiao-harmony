@@ -70,8 +70,9 @@ npm run tauri build -- --bundles deb
       universal）+ `packaging/macos/RELEASE-NOTES.md`
 - [x] Windows 构建材料：`tools/windows-build.ps1`、`packaging/windows/RELEASE-NOTES.md`、
       GitHub Actions 工作流（NSIS，未签名）
-- [x] 发布候选：release deb 29.22MiB（含 3.8MB 全量字义），资源含字体/笔画/许可；已归档到
-      `../releases/1.5.3/desktop/`
+- [x] 1.5.3 发布候选：release deb 28.70MiB（含全量字义），资源含字体/笔画/许可；
+      已归档到 `../releases/1.5.3/desktop/`
+- [x] 1.5.2 发布候选：release deb 29.22MiB，已归档到 `../releases/1.5.2/desktop/`
 - [ ] 签名/公证/上架：需 macOS/Windows 证书与对应系统；Linux AppImage 因
       `linuxdeploy` 下载超时未出，CI 里补
 
