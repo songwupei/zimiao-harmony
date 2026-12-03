@@ -4,11 +4,11 @@
   "schemaVersion": 3,
   "platforms": {
     "desktop": {
-      "versionName": "1.5.3",
+      "versionName": "1.5.4",
       "dataVersion": "2026-12-03",
       "schemaVersion": 3,
       "status": "rc1",
-      "artifact": "releases/1.5.3/desktop/字苗-1.5.3-linux-x86_64.deb"
+      "artifact": "releases/1.5.4/desktop/字苗-1.5.4-linux-x86_64.deb"
     },
     "harmony": {
       "versionCode": 1004004,
