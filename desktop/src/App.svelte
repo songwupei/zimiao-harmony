@@ -86,6 +86,21 @@
   let filtered = $derived(filterEntries(entries, query, filters));
   let groups = $derived(groupByStrokes(filtered));
 
+  // 笔画下拉不能写死 1–48：全量档有 52 画（䨻）和 64 画（𪚥、𠔻）。
+  // 按当前字库档统计；切档后选项和字数一起变，搜索/其它筛选不会把选项筛没。
+  let strokeOptions = $derived.by(() =>
+    groupByStrokes(entries)
+      .filter((group) => group.strokes > 0)
+      .map((group) => ({ strokes: group.strokes, count: group.items.length })),
+  );
+
+  // 切档后原来选中的笔画可能已经不存在（例如 64 画切回默认档），回“全部”。
+  $effect(() => {
+    if (strokeFilter !== 0 && !strokeOptions.some((item) => item.strokes === strokeFilter)) {
+      strokeFilter = 0;
+    }
+  });
+
   let rows = $derived.by((): GridRow[] => {
     const out: GridRow[] = [];
     for (const group of groups) {
@@ -222,10 +237,19 @@
   });
 
   // 单字精确搜索时直接开详情，省一次点击。
+  // 只对“查询词变化”自动打开一次：点字形关系里的繁体/异体时，selected 会变，
+  // 但 query 没变，不能把它抢回原来的字（否则笔画数看起来一直不变）。
+  let lastAutoQuery = "";
   $effect(() => {
-    if (filtered.length !== 1) return;
+    const q = query.trim();
+    if (filtered.length !== 1) {
+      lastAutoQuery = "";
+      return;
+    }
     const only = filtered[0];
-    if (query.trim() === only.ch && selected?.ch !== only.ch) void select(only);
+    if (q !== only.ch || lastAutoQuery === q) return;
+    lastAutoQuery = q;
+    if (selected?.ch !== only.ch) void select(only);
   });
 
   function showToast(message: string) {
@@ -424,8 +448,8 @@
       aria-label="笔画筛选"
     >
       <option value={0}>全部</option>
-      {#each Array.from({ length: 48 }, (_, index) => index + 1) as strokes}
-        <option value={strokes}>{strokes} 画</option>
+      {#each strokeOptions as option (option.strokes)}
+        <option value={option.strokes}>{option.strokes} 画 · {option.count.toLocaleString()} 字</option>
       {/each}
     </select>
 

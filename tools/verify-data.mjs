@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinyinPairError } from './lib/pinyin.mjs';
 import { syncSources } from './lib/sync-sources.mjs';
 
 syncSources(['PathParser']);
@@ -29,6 +30,22 @@ console.log(`字表 ${index.count} 字，strokeCounts ${index.strokeCounts.lengt
 
 if (index.chars.length !== index.count || index.strokeCounts.length !== index.count) {
   fail('index 的 count 与 chars/strokeCounts 长度不一致');
+}
+
+// 默认档拼音单独校验：骉/驫 这类字不在默认档，但 meta 的派生口径必须一致。
+const metaPath = path.join(DIR, 'meta.json');
+if (!fs.existsSync(metaPath)) {
+  fail('meta.json 缺失');
+} else {
+  const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+  if (meta.chars.length !== meta.count || meta.pinyin.length !== meta.count ||
+      meta.pinyinSearch.length !== meta.count) {
+    fail('meta 的 count 与 chars/pinyin/pinyinSearch 长度不一致');
+  }
+  for (let i = 0; i < meta.count; i++) {
+    const error = pinyinPairError(meta.pinyin[i], meta.pinyinSearch[i], meta.chars[i]);
+    if (error) fail(`meta ${error}`);
+  }
 }
 
 // 分片整体读入（353 个文件约 29MB，node 侧没问题）
@@ -55,6 +72,26 @@ if (!fs.existsSync(dictPath)) {
   }
   const dictSet = new Set(dict.chars);
   if (dictSet.size !== dict.count) fail(`dict.chars 有重复：${dict.count - dictSet.size} 个`);
+
+  // 黄金字：锁住这次修复的源头（Unihan 补拼音 + NFD 去声调）。
+  const pinyinGolden = [
+    ['骉', 'biāo', 'biao'],
+    ['驫', 'biāo', 'biao'],
+    ['丆', 'hǎn', 'han'],
+    ['乾', 'qián gān', 'qian gan'],
+    ['了', 'le liǎo', 'le liao'],
+    ['淼', 'miǎo', 'miao'],
+    ['国', 'guó', 'guo'],
+  ];
+  for (const [ch, pinyin, search] of pinyinGolden) {
+    const i = dict.chars.indexOf(ch);
+    if (i < 0) {
+      fail(`黄金字「${ch}」不在 dict.json`);
+    } else if (dict.pinyin[i] !== pinyin || dict.pinyinSearch[i] !== search) {
+      fail(`黄金字「${ch}」拼音不对：${JSON.stringify(dict.pinyin[i])} / ` +
+        `${JSON.stringify(dict.pinyinSearch[i])}，应为 ${JSON.stringify(pinyin)} / ${JSON.stringify(search)}`);
+    }
+  }
 
   // 主部首/来源：0 = GF 0012，1 = 康熙/Unihan；扩展区应全为 1
   const mains = dict.radicalMains ?? [];
@@ -95,6 +132,8 @@ if (!fs.existsSync(dictPath)) {
     if (!/^[a-z ]*$/.test(dict.pinyinSearch[i])) {
       fail(`「${ch}」拼音搜索串异常：${dict.pinyinSearch[i]}`);
     }
+    const pinyinError = pinyinPairError(dict.pinyin[i], dict.pinyinSearch[i], ch);
+    if (pinyinError) fail(pinyinError);
     if (dict.pinyinSearch[i].length > 0 && dict.pinyin[i].length === 0) {
       fail(`「${ch}」有搜索拼音但无声调拼音`);
     }
@@ -204,6 +243,8 @@ if (!fs.existsSync(dictPath)) {
       if (sources[i] !== '1') fail(`${name} 的「${ch}」部首来源应为康熙（1），实际 ${sources[i]}`);
       if (d.hasStrokes[i] !== 0) withGeometry++;
       if (!/^[a-z ]*$/.test(d.pinyinSearch[i])) fail(`${name} 的「${ch}」拼音搜索串异常`);
+      const pinyinError = pinyinPairError(d.pinyin[i], d.pinyinSearch[i], ch);
+      if (pinyinError) fail(`${name} ${pinyinError}`);
       if (d.pinyinSearch[i].length > 0 && d.pinyin[i].length === 0) {
         fail(`${name} 的「${ch}」有搜索拼音但无声调拼音`);
       }

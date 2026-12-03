@@ -1,4 +1,4 @@
-# 字苗 · 桌面版（1.5.2）
+# 字苗 · 桌面版（1.5.3）
 
 Tauri 2 + Svelte 5 的桌面壳，目标平台 macOS → Linux → Windows。
 产品范围只做**查字 / 演示 / 备课**；练习、评分、描红留在移动端。
@@ -27,7 +27,7 @@ npm run dev
 npm run data       # 目录/字义/简繁/笔画分片（约 36MB）
 npm run check      # svelte-check
 npm run tauri build -- --bundles deb
-# Linux：src-tauri/target/release/bundle/deb/zimiao_1.5.2_amd64.deb
+# Linux：src-tauri/target/release/bundle/deb/zimiao_1.5.3_amd64.deb
 # macOS / Windows 的签名步骤见 RELEASE.md
 ```
 
@@ -58,6 +58,8 @@ npm run tauri build -- --bundles deb
 - [x] W4 验收：60 字生成 2 页字帖、60 个描红、PDF 2 页 A4；批量计数正确
 - [x] W5：设置面板（主题跟随系统/浅色/深色）、主题切换重绘画布、离线/许可说明
 - [x] W6：发布配置（deb 包名 `zimiao`、中文桌面入口、WebView2 引导）、[RELEASE.md](./RELEASE.md)
+- [x] 1.5.3 修复：拼音搜索串去掉音节内空格（骉 biao 可查）；笔画筛选按字表
+      派生到 52/64 画并显示每画字数；点字形关系不再被单字自动打开抢回
 - [x] 1.5.2 数据与字形关系：扩展字释义从 0 扩到 26,008 条（grounded-only）、
       「字形关系」拆成简繁/异体/地区/别名并给每项加方向标签、dataVersion 2026-11-30
 - [x] 1.5.1 体验修复：部首改可搜索面板、备课空状态重做、拖动窗口不再把列表弹回顶部、
@@ -69,7 +71,7 @@ npm run tauri build -- --bundles deb
 - [x] Windows 构建材料：`tools/windows-build.ps1`、`packaging/windows/RELEASE-NOTES.md`、
       GitHub Actions 工作流（NSIS，未签名）
 - [x] 发布候选：release deb 29.22MiB（含 3.8MB 全量字义），资源含字体/笔画/许可；已归档到
-      `../releases/1.5.2/desktop/`
+      `../releases/1.5.3/desktop/`
 - [ ] 签名/公证/上架：需 macOS/Windows 证书与对应系统；Linux AppImage 因
       `linuxdeploy` 下载超时未出，CI 里补
 

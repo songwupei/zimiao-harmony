@@ -468,7 +468,7 @@ private fun matchesKeyword(
     if (kw.isEmpty()) return true
     if (byPinyin) {
         val meta = metaFor(vm, ch) ?: return false
-        return meta.pinyinSearch.split(' ').any { it.isNotEmpty() && it.contains(py) }
+        return pinyinMatches(meta.pinyinSearch, py)
     }
     if (family.isNotEmpty()) return family.contains(ch)
     return ch.contains(kw)

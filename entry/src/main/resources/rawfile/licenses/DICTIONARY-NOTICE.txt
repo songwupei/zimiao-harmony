@@ -27,7 +27,7 @@ kRSUnicode（扩展区部首）、kTotalStrokes（笔画数）。
 完整许可文本见同目录 UNICODE-LICENSE.txt。
 
 四、本应用中的改动
-2026-11-09，由 tools/extract-dict.mjs 抽取上述字段，合并为与字表对齐的 JSON 数组：
+2026-12-03，由 tools/extract-dict.mjs 抽取上述字段，合并为与字表对齐的 JSON 数组：
   · strokes/dict.json：CJK 基本区 U+4E00–U+9FA5 共 20902 字，
     后面保留原字库已有的 43 个部首补充/扩展 A 部件字；
   · strokes/dict-ext-a.json：扩展 A 区在基本区之外的 6561 字；

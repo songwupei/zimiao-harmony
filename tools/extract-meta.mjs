@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertPinyinTable, stripTone } from './lib/pinyin.mjs';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,11 +32,6 @@ const GF0011_GROUPS = path.join(ROOT, 'tools/data/radicals/gf0011-groups.json');
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const log = (m) => console.log(`[meta] ${m}`);
-
-/** 拼音去声调：NFD 拆分后去掉组合符号（ü→u 自动完成） */
-function stripTone(s) {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
 
 function loadDictionary() {
   const argIdx = process.argv.indexOf('--source');
@@ -193,6 +189,8 @@ for (const [name, arr] of [['pinyin', pinyin], ['pinyinSearch', pinyinSearch],
 if (gfCovered !== chars.length) {
   log(`GF 0012 覆盖 ${gfCovered}/${chars.length} 字，其余 ${chars.length - gfCovered} 字沿用 MMAH 康熙部首`);
 }
+
+assertPinyinTable('meta.json', { chars, pinyin, pinyinSearch });
 
 fs.writeFileSync(OUT, JSON.stringify({
   meta: `Pinyin from Make Me a Hanzi dictionary.txt (Unihan/CJKlib derived, LGPL-3.0-or-later); ` +

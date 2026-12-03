@@ -1,25 +1,25 @@
 {
-  "versionName": "1.4.3",
-  "dataVersion": "2026-11-29",
+  "versionName": "1.4.4",
+  "dataVersion": "2026-12-03",
   "schemaVersion": 3,
   "platforms": {
     "desktop": {
-      "versionName": "1.5.2",
-      "dataVersion": "2026-11-30",
+      "versionName": "1.5.3",
+      "dataVersion": "2026-12-03",
       "schemaVersion": 3,
       "status": "rc1",
-      "artifact": "releases/1.5.2/desktop/字苗-1.5.2-linux-x86_64.deb"
+      "artifact": "releases/1.5.3/desktop/字苗-1.5.3-linux-x86_64.deb"
     },
     "harmony": {
-      "versionCode": 1004003,
-      "artifact": "releases/1.4.3/字苗-1.4.3.app"
+      "versionCode": 1004004,
+      "artifact": "releases/1.4.4/字苗-1.4.4.app"
     },
     "android": {
-      "versionCode": 1004105,
+      "versionCode": 1004106,
       "build": 1,
-      "artifact": "releases/1.4.5/android/字苗-1.4.5.android.apk",
-      "versionName": "1.4.5"
+      "artifact": "releases/1.4.6/android/字苗-1.4.6.android.apk",
+      "versionName": "1.4.6"
     }
   },
-  "note": "1.4.3 鸿蒙包已签、待 AGC；Android 1.4.5 补字义同步与内置字形字体（70,226 字），两端版本号暂时不同。versionCode 各端独立递增。桌面 1.5.1 体验修复版：查字/备课/字帖/演示，Linux deb 已出；macOS/Windows 签名待对应系统。"
+  "note": "2026-12-03 数据修正：扩展字库 16,454 条拼音搜索串去掉错误的音节内空格（骉 biao 可搜），并补双端去空白兜底；桌面 1.5.3 笔画筛选按字表派生（全量到 64 画）并显示每画字数。鸿蒙 1.4.4、Android 1.4.6、桌面 1.5.3。"
 }

@@ -3,12 +3,24 @@ package com.songwupei.zimiao.ui
 import com.songwupei.zimiao.data.CharMeta
 import java.text.Normalizer
 
-/** 搜索词归一化：去声调小写、v→u（与数据管线的 stripTone 一致） */
+/** 搜索词归一化：去声调小写、v→u（与 tools/lib/pinyin.mjs 的 stripTone 一致） */
 fun normalizeSearch(s: String): String =
     Normalizer.normalize(s, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "")
         .lowercase()
         .replace('v', 'u')
+
+/**
+ * 拼音匹配：先去掉所有空白再包含匹配。
+ *
+ * 数据里的空格只分隔多音字读音（le liao）；旧数据有 "bia o" 这种坏串，
+ * 按空格切会漏掉 biao。去空白后两种数据都能命中，和桌面 normPinyin 同口径。
+ */
+fun pinyinMatches(search: String, needle: String): Boolean {
+    val haystack = search.filterNot { it.isWhitespace() }
+    val query = needle.filterNot { it.isWhitespace() }
+    return query.isNotEmpty() && haystack.contains(query)
+}
 
 fun isAsciiLetters(s: String): Boolean {
     for (c in s) {

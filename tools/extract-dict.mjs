@@ -33,6 +33,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertPinyinTable, stripTone } from './lib/pinyin.mjs';
 import { execFileSync } from 'node:child_process';
 
 const UCD_VERSION = '16.0.0';
@@ -100,16 +101,6 @@ function ensureUnihan() {
     radicals,
     license: path.join(CACHE, 'unicode-license.txt')
   };
-}
-
-/** 拼音去声调：NFD 拆掉组合符号（ü→u），只留小写字母和空格 */
-function stripTone(s) {
-  return s
-    .normalize('NFD')
-    .toLowerCase()
-    .replace(/[^a-z ]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ');
 }
 
 /** Unihan 行格式：U+XXXX\t字段\t值 */
@@ -305,6 +296,7 @@ function checkPack(label, table) {
 
 function writePack(file, tier, start, end, table, note) {
   checkPack(note, table);
+  assertPinyinTable(note, table);
   fs.writeFileSync(file, JSON.stringify({
     meta: `${note} (${table.chars.length} chars, ${codePointKey(start)}-${codePointKey(end)}). ` +
       `Pinyin/radical/stroke count from Unihan ${UCD_VERSION} ` +
@@ -495,6 +487,7 @@ function main() {
       throw new Error(`拼音搜索串异常：「${chars[i]}」${pinyinSearch[i]}`);
     }
   }
+  assertPinyinTable('dict.json', { chars, pinyin, pinyinSearch });
   for (const [name, arr] of [['pinyin', pinyin], ['pinyinSearch', pinyinSearch],
     ['radicals', radicals], ['radicalMains', radicalMains], ['radicalSources', radicalSources],
     ['strokeCounts', strokeCounts], ['hasStrokes', hasStrokes], ['tghz', tghzLevels]]) {
@@ -599,11 +592,15 @@ function main() {
     `三级字表由 Unihan kTGHZ2013 全集减去一级、二级得出，并与公开转录交叉核对。\n` +
     `字典包的 tghz 字段逐字记录 0–3，0 表示未收入该表。\n` +
     `该表是公开发布的国家语言文字规范，本应用只做事实性标注。\n\n` +
-    `六、简释与组词（一级字 3500 字）\n` +
-    `简释：本应用原创撰写，先由语言模型起草，再逐条人工审校；\n` +
+    `六、简释与组词（9,574 个可见字）\n` +
+    `简释：3,500 个一级字先由语言模型起草、逐条人工审校；2026-11-27 起另外\n` +
+    `6,074 个字参考 Unicode Unihan ${UCD_VERSION} 的 kDefinition 与公开词典的义项，\n` +
+    `由语言模型改写为 10–30 字的一句话简释，标为 draft，继续人工审校。\n` +
     `不复制任何字典、词典的释义原文。\n` +
-    `组词：用 jieba 中文分词词典（MIT 许可）的词语和词频辅助筛选常用词，\n` +
-    `再经人工删改；发布包只保存最终词条，不包含 jieba 的释义或词频数据。\n\n` +
+    `组词：一级 3,500 字配 3–4 个常用词；用 jieba 中文分词词典（MIT 许可）的\n` +
+    `词语和词频辅助筛选常用词，再经人工删改；发布包只保存最终词条，不包含\n` +
+    `jieba 的释义或词频数据。\n` +
+    `167 个无可靠来源的字暂用「生僻字，暂时没有简释」占位，后续补充。\n\n` +
     `七、简繁对照\n` +
     `来源：Unicode 字符数据库 Unihan ${UCD_VERSION} 的 kTraditionalVariant 与\n` +
     `kSimplifiedVariant 字段。收录《通用规范汉字表》一至三级字中、Unihan 给出\n` +

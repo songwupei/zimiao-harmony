@@ -57,7 +57,7 @@ class SectionSource implements IDataSource {
 
 /**
  * 搜索词归一化：去声调小写、v→u（便于用 "nv" 搜到 女）。
- * 与 tools/extract-meta.mjs 的 stripTone 保持一致。
+ * 与 tools/lib/pinyin.mjs 的 stripTone 保持一致。
  */
 function normalizeSearch(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/v/g, 'u');
@@ -421,13 +421,11 @@ export struct CharListPage {
     }
     if (byPinyin) {
       const meta: CharMeta | undefined = StrokeDataLoader.get().getMeta(ch);
-      const search: string = meta === undefined ? '' : meta.pinyinSearch;
-      for (const reading of search.split(' ')) {
-        if (reading.length > 0 && reading.indexOf(py) >= 0) {
-          return true;
-        }
-      }
-      return false;
+      // 数据里的空格只分隔多音字读音；旧数据有 "bia o" 这种坏串，
+      // 按空格切会漏掉 biao。这里先把空白去掉再比，和桌面 normPinyin 同口径。
+      const search: string = meta === undefined ? '' : meta.pinyinSearch.replace(/\s+/g, '');
+      const needle: string = py.replace(/\s+/g, '');
+      return needle.length > 0 && search.length > 0 && search.indexOf(needle) >= 0;
     }
     // 单字查字：规范字与繁体形互通（「国」也能搜到「國」）
     if (family.size > 0) {
