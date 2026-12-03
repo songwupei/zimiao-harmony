@@ -35,6 +35,8 @@ SIGNED="$OUT_DIR/entry-default-signed.hap"
 BUNDLE="com.songwupei.zimiao"
 
 build() {
+  # all.json 是 gitignore 生成物：缺了先从种子展开，条数不对直接失败
+  node "$PWD/tools/prepare-lexicon.mjs"
   echo "==> 编译"
   hvigorw assembleHap --no-daemon
 }

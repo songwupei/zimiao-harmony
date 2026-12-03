@@ -32,6 +32,8 @@ UNSIGNED="$OUT_DIR/entry-default-unsigned.hap"
 SIGNED="$OUT_DIR/entry-default-signed.hap"
 VERSION="$(grep -o '"versionName": *"[^"]*"' AppScope/app.json5 | cut -d'"' -f4)"
 LEXICON="entry/src/main/resources/rawfile/lexicon/level1.json"
+# all.json 是 gitignore 生成物：缺了先从种子展开，条数不对直接失败
+node tools/prepare-lexicon.mjs
 
 # 简释与组词：draft=true 是样例/未审数据，绝不能进发布包。
 # 正式数据由 `node tools/build-lexicon.mjs` 在全量审校后生成。

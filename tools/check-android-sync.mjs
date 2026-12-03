@@ -20,6 +20,24 @@ const MANIFEST = join(ROOT, 'shared/data.sha256');
 const DATA_DIRS = ['strokes', 'lexicon', 'licenses'];
 const args = new Set(process.argv.slice(2));
 
+// all.json 是生成物：先给一个能照着做的报错，而不是只报“哈希不一致/缺文件”。
+const ALL_JSON = join(RAW, 'lexicon/all.json');
+if (!existsSync(ALL_JSON)) {
+  console.error('✗ 缺 lexicon/all.json：先跑 node tools/prepare-lexicon.mjs（种子在 tools/data/lexicon/）');
+  process.exit(1);
+}
+try {
+  const all = JSON.parse(readFileSync(ALL_JSON, 'utf8'));
+  if (all.count !== 70226 || all.chars.length !== 70226) {
+    console.error(`✗ lexicon/all.json 只有 ${all.count} 条，应为 70,226；` +
+      '删除后重跑 node tools/prepare-lexicon.mjs 从种子展开');
+    process.exit(1);
+  }
+} catch (error) {
+  console.error(`✗ lexicon/all.json 读取失败：${error.message}`);
+  process.exit(1);
+}
+
 function sha256(file) {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }

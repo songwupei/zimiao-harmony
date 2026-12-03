@@ -27,6 +27,8 @@ fi
 
 # 字库/笔顺/许可：与鸿蒙工程同一份 rawfile
 SRC="$ROOT/entry/src/main/resources/rawfile"
+# all.json 是生成物：缺了先从种子展开，条数不对直接失败（别再发只有 9,574 条的包）
+node "$ROOT/tools/prepare-lexicon.mjs"
 mkdir -p app/src/main/assets
 if command -v rsync >/dev/null 2>&1; then
   rsync -a --delete "$SRC/" app/src/main/assets/

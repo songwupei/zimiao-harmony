@@ -291,3 +291,15 @@ node tools/poem-lines.mjs --book ... --check   # 只报覆盖率/校验，不写
 - 一句能读完，不堆义项；多义字最多带一个「也指……」；
 - 不写文言例句，不引《说文》《诗经》；
 - 虚词用「放在……后面/末尾，表示……」的句式。
+
+## 全量字义种子（2026-12-03）
+
+`all-70226.json.gz` 是 `rawfile/lexicon/all.json` 的 gzip 快照（70,226 条，
+约 1.3MB）。`all.json` 本身 gitignore，换机/切分支容易丢；构建脚本会先跑：
+
+```bash
+node tools/prepare-lexicon.mjs
+```
+
+缺 `all.json` 就从种子展开；条数不是 70,226 会直接失败，避免再打出
+「骉没有字义」的包。

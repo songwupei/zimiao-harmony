@@ -7,6 +7,7 @@
 // 数据只在鸿蒙工程的 rawfile 里改，这里不维护第二份。
 
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -28,6 +29,12 @@ const OUT = resolve(DESKTOP, "src-tauri/resources/data");
 const VERSION = JSON.parse(readFileSync(resolve(SOURCE, "shared/version.json"), "utf8"));
 const PKG = JSON.parse(readFileSync(resolve(DESKTOP, "package.json"), "utf8"));
 const WITH_STROKES = !process.argv.includes("--no-strokes");
+
+// 先确保 rawfile 里是全量 70,226 条字义；缺了会从 tools/data 的种子展开。
+// 桌面 1.5.3 就是因为这里拿到旧的 9,574 条，骉才没有「简释」。
+execFileSync(process.execPath, [resolve(SOURCE, "tools/prepare-lexicon.mjs")], {
+  stdio: "inherit",
+});
 
 function fail(message) {
   console.error(`✗ ${message}`);

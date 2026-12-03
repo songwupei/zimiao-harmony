@@ -35,6 +35,8 @@ npm run tauri build -- --bundles deb
 
 - **唯一事实源**：`../entry/src/main/resources/rawfile/`（鸿蒙工程）。
 - 桌面端不维护第二份数据；`npm run data` 只是复制 + 校验 + 生成 `manifest.json`。
+- `npm run data` 会先跑 `tools/prepare-lexicon.mjs`：缺 `lexicon/all.json` 时从
+  `tools/data/lexicon/all-70226.json.gz` 展开；条数不是 70,226 直接失败。
 - 默认档 9,574；扩展 27,506；全量 70,226。
 - `src-tauri/resources/data/` 是生成物，已在 `.gitignore` 里。
 - 字体在 `src-tauri/resources/fonts/`，来源/许可/重新生成见 [FONTS.md](./FONTS.md)。
