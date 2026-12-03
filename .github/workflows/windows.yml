@@ -31,32 +31,9 @@ jobs:
         with:
           workspaces: desktop/src-tauri
 
-      - name: Seed all.json from the released deb
-        shell: pwsh
+      - name: Prepare lexicon (70,226 glosses)
         working-directory: .
-        run: |
-          $ErrorActionPreference = "Stop"
-          $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
-          $url = "https://codeberg.org/songwupei/zimiao-harmony/releases/download/v$version/zimiao_${version}_amd64.deb"
-          $work = Join-Path $env:RUNNER_TEMP "deb"
-          Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path "$work\ar" | Out-Null
-          $deb = Join-Path $work "app.deb"
-          Invoke-WebRequest -Uri $url -OutFile $deb
-          # Windows 自带的 tar.exe 是 bsdtar，能直接读 ar 归档与 xz 压缩
-          $tar = Join-Path $env:SystemRoot "System32\tar.exe"
-          & $tar -xf $deb -C "$work\ar"
-          if ($LASTEXITCODE -ne 0) { throw "tar 解 deb 失败" }
-          $dataTar = Get-ChildItem "$work\ar\data.tar.*" | Select-Object -First 1
-          if (-not $dataTar) { Get-ChildItem "$work\ar" | ForEach-Object { Write-Host $_.Name }; throw "deb 里没有 data.tar.*" }
-          New-Item -ItemType Directory -Force -Path "$work\tree" | Out-Null
-          & $tar -xf $dataTar.FullName -C "$work\tree"
-          if ($LASTEXITCODE -ne 0) { throw "tar 解 data.tar 失败" }
-          $src = Join-Path "$work\tree" "usr\lib\zimiao\resources\data\lexicon\all.json"
-          if (-not (Test-Path $src)) { throw "没找到 $src" }
-          New-Item -ItemType Directory -Force -Path "entry\src\main\resources\rawfile\lexicon" | Out-Null
-          Copy-Item $src "entry\src\main\resources\rawfile\lexicon\all.json"
-          Write-Host ("all.json {0:N0} 字节" -f (Get-Item "entry\src\main\resources\rawfile\lexicon\all.json").Length)
+        run: node tools/prepare-lexicon.mjs
 
       - name: Install dependencies
         run: npm ci
